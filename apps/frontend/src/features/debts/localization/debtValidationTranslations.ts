@@ -12,8 +12,12 @@ export const debtValidationTranslations = {
     [debtRequestValidationCode.debtDescriptionTooLong]: 'Description must be 200 characters or fewer.',
     [debtRequestValidationCode.debtDueDateInvalid]: 'Enter a valid due date.',
     [debtRequestValidationCode.debtDueDateRequired]: 'Due date is required.',
+    [debtRequestValidationCode.debtScheduleItemAmountBelowPaid]:
+      'This installment amount must be at least the amount already received.',
     [debtPlanIssueCode.scheduleItemAmountDoesNotMatchTotal]: 'Payment amount must match the debt total.',
     [debtRequestValidationCode.debtScheduleItemAmountInvalid]: 'Enter a valid payment amount.',
+    [debtRequestValidationCode.debtScheduleItemAmountLocked]:
+      'A fully paid installment amount cannot be changed.',
     [debtPlanIssueCode.scheduleItemAmountNotPositive]: 'Payment amount must be greater than zero.',
     [debtPlanIssueCode.scheduleItemCountInvalid]: 'The payment plan has an invalid number of payments.',
     [debtPlanIssueCode.scheduleItemDueDateInvalid]: 'Enter a valid due date.',
@@ -28,8 +32,12 @@ export const debtValidationTranslations = {
     [debtRequestValidationCode.debtDescriptionTooLong]: 'Açıklama en fazla 200 karakter olabilir.',
     [debtRequestValidationCode.debtDueDateInvalid]: 'Geçerli bir vade tarihi girin.',
     [debtRequestValidationCode.debtDueDateRequired]: 'Vade tarihi zorunludur.',
+    [debtRequestValidationCode.debtScheduleItemAmountBelowPaid]:
+      'Taksit tutarı, alınan ödeme tutarından düşük olamaz.',
     [debtPlanIssueCode.scheduleItemAmountDoesNotMatchTotal]: 'Ödeme tutarı borç toplamıyla eşleşmelidir.',
     [debtRequestValidationCode.debtScheduleItemAmountInvalid]: 'Geçerli bir ödeme tutarı girin.',
+    [debtRequestValidationCode.debtScheduleItemAmountLocked]:
+      'Tamamı ödenmiş bir taksidin tutarı değiştirilemez.',
     [debtPlanIssueCode.scheduleItemAmountNotPositive]: 'Ödeme tutarı sıfırdan büyük olmalıdır.',
     [debtPlanIssueCode.scheduleItemCountInvalid]: 'Ödeme planındaki ödeme sayısı geçersiz.',
     [debtPlanIssueCode.scheduleItemDueDateInvalid]: 'Geçerli bir vade tarihi girin.',
@@ -44,8 +52,12 @@ export const debtValidationTranslations = {
     [debtRequestValidationCode.debtDescriptionTooLong]: 'يجب ألا يتجاوز الوصف 200 حرف.',
     [debtRequestValidationCode.debtDueDateInvalid]: 'أدخل تاريخ استحقاق صالحًا.',
     [debtRequestValidationCode.debtDueDateRequired]: 'تاريخ الاستحقاق مطلوب.',
+    [debtRequestValidationCode.debtScheduleItemAmountBelowPaid]:
+      'يجب ألا يقل مبلغ القسط عن المبلغ المستلم بالفعل.',
     [debtPlanIssueCode.scheduleItemAmountDoesNotMatchTotal]: 'يجب أن يطابق مبلغ الدفعة إجمالي الدين.',
     [debtRequestValidationCode.debtScheduleItemAmountInvalid]: 'أدخل مبلغ دفعة صالحًا.',
+    [debtRequestValidationCode.debtScheduleItemAmountLocked]:
+      'لا يمكن تغيير مبلغ قسط تم سداده بالكامل.',
     [debtPlanIssueCode.scheduleItemAmountNotPositive]: 'يجب أن يكون مبلغ الدفعة أكبر من صفر.',
     [debtPlanIssueCode.scheduleItemCountInvalid]: 'عدد الدفعات في خطة الدفع غير صالح.',
     [debtPlanIssueCode.scheduleItemDueDateInvalid]: 'أدخل تاريخ استحقاق صالحًا.',

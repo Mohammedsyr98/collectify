@@ -4,6 +4,7 @@ import {
   currencySchema,
   debtDescriptionSchema,
   debtDueDateSchema,
+  debtRequestValidationCode,
   debtScheduleItemAmountSchema,
   debtTotalAmountSchema,
   debtPlanIssueCode,
@@ -18,6 +19,7 @@ import {
   validateDebtPlan,
   type DebtPlan,
 } from '@collectify/domain/debt-plan';
+import { parseMoney } from '@collectify/domain/money';
 
 const debtDraftInputSchema = z.object({
   description: z.string(),
@@ -96,40 +98,92 @@ export function getDebtDraftDefaultValues(
   };
 }
 
-export const debtDraftSchema = debtDraftInputSchema.transform((draft, context) => {
-  const description = descriptionDraftSchema.safeParse(draft);
-  const debtPlan =
-    draft.paymentPlan === 'onePayment'
-      ? onePaymentPlanSchema.safeParse(draft)
-      : draft.installmentPlan.mode === 'automatic'
-        ? automaticPlanSchema.safeParse(draft)
-        : manualPlanSchema.safeParse(draft);
+export type PaidScheduleItemConstraint = {
+  readonly id: string;
+  readonly amount: string;
+  readonly paidAmount: string;
+};
 
-  for (const result of [description, debtPlan]) {
-    if (result.success) {
-      continue;
+export function createDebtDraftSchema(
+  paidScheduleItems: readonly PaidScheduleItemConstraint[] = [],
+) {
+  const paidScheduleItemsById = new Map(
+    paidScheduleItems.map((item) => [item.id, item]),
+  );
+
+  return debtDraftInputSchema.transform((draft, context) => {
+    const description = descriptionDraftSchema.safeParse(draft);
+    const debtPlan =
+      draft.paymentPlan === 'onePayment'
+        ? onePaymentPlanSchema.safeParse(draft)
+        : draft.installmentPlan.mode === 'automatic'
+          ? automaticPlanSchema.safeParse(draft)
+          : manualPlanSchema.safeParse(draft);
+
+    for (const result of [description, debtPlan]) {
+      if (result.success) {
+        continue;
+      }
+
+      for (const issue of result.error.issues) {
+        context.addIssue({
+          code: 'custom',
+          path: [...issue.path],
+          message: issue.message,
+        });
+      }
     }
 
-    for (const issue of result.error.issues) {
-      context.addIssue({
-        code: 'custom',
-        path: [...issue.path],
-        message: issue.message,
+    let hasPaidAmountIssue = false;
+    if (draft.paymentPlan === 'installment' && draft.installmentPlan.mode === 'manual') {
+      draft.installmentPlan.manual.scheduleItems.forEach((item, index) => {
+        if (item.savedScheduleItemId === undefined) {
+          return;
+        }
+
+        const payment = paidScheduleItemsById.get(item.savedScheduleItemId);
+        const amount = debtScheduleItemAmountSchema.safeParse(item.amount);
+        if (payment === undefined || !amount.success) {
+          return;
+        }
+
+        const amountMinor = parseMoney(amount.data);
+        const paidMinor = parseMoney(payment.paidAmount);
+        const currentAmountMinor = parseMoney(payment.amount);
+        const isFullyPaid = paidMinor === currentAmountMinor;
+        const violatesPaidAmountRule = isFullyPaid
+          ? amountMinor !== currentAmountMinor
+          : amountMinor < paidMinor;
+
+        if (!violatesPaidAmountRule) {
+          return;
+        }
+
+        hasPaidAmountIssue = true;
+        context.addIssue({
+          code: 'custom',
+          path: ['installmentPlan', 'manual', 'scheduleItems', index, 'amount'],
+          message: isFullyPaid
+            ? debtRequestValidationCode.debtScheduleItemAmountLocked
+            : debtRequestValidationCode.debtScheduleItemAmountBelowPaid,
+        });
       });
     }
-  }
 
-  if (!description.success || !debtPlan.success) {
-    return z.NEVER;
-  }
+    if (!description.success || !debtPlan.success || hasPaidAmountIssue) {
+      return z.NEVER;
+    }
 
-  return {
-    description: description.data.description,
-    totalAmount: debtPlan.data.totalAmount,
-    currency: draft.currency,
-    scheduleItems: debtPlan.data.scheduleItems,
-  } satisfies CreateDebtRequest;
-});
+    return {
+      description: description.data.description,
+      totalAmount: debtPlan.data.totalAmount,
+      currency: draft.currency,
+      scheduleItems: debtPlan.data.scheduleItems,
+    } satisfies CreateDebtRequest;
+  });
+}
+
+export const debtDraftSchema = createDebtDraftSchema();
 
 type AutomaticSchedulePreviewDraft = {
   readonly totalAmount: string;

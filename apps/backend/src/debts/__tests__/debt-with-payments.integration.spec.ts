@@ -291,6 +291,88 @@ describe('debt changes with recorded payments', () => {
       });
       expect(await readDebtWithScheduleRows('debt_amount_lock')).toEqual(before);
     });
+
+    it('rejects changing a fully paid installment amount while the debt remains unpaid', async () => {
+      const owner = await signUpOwner('debt-paid-row-amount-lock-owner@example.com');
+      await insertCustomer(owner.ownerProfileId);
+      await insertDebt({
+        id: 'debt_paid_row_amount_lock',
+        createdAt: '2026-09-10 10:00:00',
+        totalAmount: '100.00',
+        scheduleItems: [
+          { id: 'debt_paid_row_amount_lock_paid', amount: '40.00', dueDate: '2026-09-30' },
+          { id: 'debt_paid_row_amount_lock_unpaid', amount: '60.00', dueDate: '2026-10-30' },
+        ],
+      });
+      await insertPayment({
+        id: 'payment_paid_row_amount_lock',
+        scheduleItemId: 'debt_paid_row_amount_lock_paid',
+        amount: '40.00',
+        idempotencyKey: '00000000-0000-4000-8000-000000000031',
+      });
+      const before = await readDebtWithScheduleRows('debt_paid_row_amount_lock');
+
+      const response = await replaceDebtRequest(owner.cookieHeader, 'debt_paid_row_amount_lock', {
+        expectedVersion: 1,
+        description: 'Change paid installment amount',
+        totalAmount: '100.00',
+        currency: 'USD',
+        scheduleItems: [
+          { id: 'debt_paid_row_amount_lock_paid', amount: '45.00', dueDate: '2026-09-30' },
+          { id: 'debt_paid_row_amount_lock_unpaid', amount: '55.00', dueDate: '2026-10-30' },
+        ],
+      });
+
+      expect(response.status).toBe(409);
+      await expect(response.json()).resolves.toMatchObject({
+        code: 'DEBT_SCHEDULE_ITEM_AMOUNT_LOCKED',
+      });
+      expect(await readDebtWithScheduleRows('debt_paid_row_amount_lock')).toEqual(before);
+    });
+
+    it('allows adding an unpaid installment while retaining a fully paid installment amount', async () => {
+      const owner = await signUpOwner('debt-paid-row-add-owner@example.com');
+      await insertCustomer(owner.ownerProfileId);
+      await insertDebt({
+        id: 'debt_paid_row_add',
+        createdAt: '2026-09-10 10:00:00',
+        totalAmount: '100.00',
+        scheduleItems: [
+          { id: 'debt_paid_row_add_paid', amount: '40.00', dueDate: '2026-09-30' },
+          { id: 'debt_paid_row_add_unpaid', amount: '60.00', dueDate: '2026-10-30' },
+        ],
+      });
+      await insertPayment({
+        id: 'payment_paid_row_add',
+        scheduleItemId: 'debt_paid_row_add_paid',
+        amount: '40.00',
+        idempotencyKey: '00000000-0000-4000-8000-000000000032',
+      });
+
+      const response = await replaceDebtRequest(owner.cookieHeader, 'debt_paid_row_add', {
+        expectedVersion: 1,
+        description: 'Add an unpaid installment',
+        totalAmount: '100.00',
+        currency: 'USD',
+        scheduleItems: [
+          { id: 'debt_paid_row_add_paid', amount: '40.00', dueDate: '2026-10-01' },
+          { id: 'debt_paid_row_add_unpaid', amount: '30.00', dueDate: '2026-10-30' },
+          { amount: '30.00', dueDate: '2026-11-30' },
+        ],
+      });
+
+      expect(response.status).toBe(200);
+      await expect(response.json()).resolves.toMatchObject({
+        totalAmount: '100.00',
+        paidAmount: '40.00',
+        remainingAmount: '60.00',
+        scheduleItems: [
+          { id: 'debt_paid_row_add_paid', amount: '40.00', dueDate: '2026-10-01' },
+          { id: 'debt_paid_row_add_unpaid', amount: '30.00' },
+          { amount: '30.00', paymentState: 'unpaid' },
+        ],
+      });
+    });
   });
 
   describe('allowed edits after payments are recorded', () => {

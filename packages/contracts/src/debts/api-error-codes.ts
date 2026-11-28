@@ -7,6 +7,7 @@ export const debtApiErrorCode = {
   debtPaymentPlanChangeBlocked: 'DEBT_PAYMENT_PLAN_CHANGE_BLOCKED',
   debtScheduleItemHasPayments: 'DEBT_SCHEDULE_ITEM_HAS_PAYMENTS',
   debtScheduleItemAmountBelowPaid: 'DEBT_SCHEDULE_ITEM_AMOUNT_BELOW_PAID',
+  debtScheduleItemAmountLocked: 'DEBT_SCHEDULE_ITEM_AMOUNT_LOCKED',
   debtTotalAmountBelowPaid: 'DEBT_TOTAL_AMOUNT_BELOW_PAID',
   debtFullyPaidReopenBlocked: 'DEBT_FULLY_PAID_REOPEN_BLOCKED',
 } as const;
@@ -20,6 +21,7 @@ export const debtApiErrorCodes = [
   debtApiErrorCode.debtPaymentPlanChangeBlocked,
   debtApiErrorCode.debtScheduleItemHasPayments,
   debtApiErrorCode.debtScheduleItemAmountBelowPaid,
+  debtApiErrorCode.debtScheduleItemAmountLocked,
   debtApiErrorCode.debtTotalAmountBelowPaid,
   debtApiErrorCode.debtFullyPaidReopenBlocked,
 ] as const;
