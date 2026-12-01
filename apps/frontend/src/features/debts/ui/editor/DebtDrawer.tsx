@@ -47,22 +47,25 @@ export function DebtDrawer(props: DebtDrawerProps) {
   const formatValidationError = useDebtValidationErrorFormatter();
   const hasPayments = props.mode === 'edit' && props.debt.paymentCount > 0;
   const isFullyPaid = props.mode === 'edit' && props.debt.paymentState === 'paid';
-  const installmentPaymentConstraints = useMemo<PaidScheduleItemConstraint[]>(
+  const installmentPaymentsById = useMemo<
+    ReadonlyMap<string, PaidScheduleItemConstraint>
+  >(
     () =>
       props.mode === 'edit' && props.debt.paymentPlanType === 'installment'
-        ? props.debt.scheduleItems
-            .filter(({ paymentCount }) => paymentCount > 0)
-            .map(({ id, amount, paidAmount }) => ({ id, amount, paidAmount }))
-        : [],
+        ? new Map(
+            props.debt.scheduleItems
+              .filter(({ paymentCount }) => paymentCount > 0)
+              .map(({ id, amount, paidAmount }) => [
+                id,
+                { id, amount, paidAmount },
+              ]),
+          )
+        : new Map(),
     [props.debt, props.mode],
   );
-  const installmentPaymentsById = useMemo(
-    () => new Map(installmentPaymentConstraints.map((item) => [item.id, item])),
-    [installmentPaymentConstraints],
-  );
   const draftSchema = useMemo(
-    () => createDebtDraftSchema(installmentPaymentConstraints),
-    [installmentPaymentConstraints],
+    () => createDebtDraftSchema(installmentPaymentsById),
+    [installmentPaymentsById],
   );
   const descriptionKey =
     props.mode === 'edit'

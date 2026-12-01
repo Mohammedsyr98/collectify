@@ -105,12 +105,8 @@ export type PaidScheduleItemConstraint = {
 };
 
 export function createDebtDraftSchema(
-  paidScheduleItems: readonly PaidScheduleItemConstraint[] = [],
+  paidScheduleItemsById: ReadonlyMap<string, PaidScheduleItemConstraint> = new Map(),
 ) {
-  const paidScheduleItemsById = new Map(
-    paidScheduleItems.map((item) => [item.id, item]),
-  );
-
   return debtDraftInputSchema.transform((draft, context) => {
     const description = descriptionDraftSchema.safeParse(draft);
     const debtPlan =
