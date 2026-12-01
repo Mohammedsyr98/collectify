@@ -11,6 +11,7 @@ import {
   type CreateDebtRequest,
   type Currency,
   type DebtResponse,
+  type PaymentState,
 } from '@collectify/contracts';
 import {
   generateInstallmentSchedule,
@@ -102,6 +103,7 @@ export type PaidScheduleItemConstraint = {
   readonly id: string;
   readonly amount: string;
   readonly paidAmount: string;
+  readonly paymentState: PaymentState;
 };
 
 export function createDebtDraftSchema(
@@ -146,7 +148,7 @@ export function createDebtDraftSchema(
         const amountMinor = parseMoney(amount.data);
         const paidMinor = parseMoney(payment.paidAmount);
         const currentAmountMinor = parseMoney(payment.amount);
-        const isFullyPaid = paidMinor === currentAmountMinor;
+        const isFullyPaid = payment.paymentState === 'paid';
         const violatesPaidAmountRule = isFullyPaid
           ? amountMinor !== currentAmountMinor
           : amountMinor < paidMinor;

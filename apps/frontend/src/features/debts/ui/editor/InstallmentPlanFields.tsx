@@ -207,35 +207,25 @@ export function InstallmentPlanFields({
           <div className="grid gap-3">
             {fields.map((field, index) => {
               const dateBounds = getManualDateBounds(manualScheduleItems, index);
-              const installmentHasPayments =
-                field.savedScheduleItemId !== undefined &&
-                installmentPaymentsById.has(field.savedScheduleItemId);
               const installmentPayment =
                 field.savedScheduleItemId === undefined
                   ? undefined
                   : installmentPaymentsById.get(field.savedScheduleItemId);
-              const fullyPaidAmount =
-                installmentPayment !== undefined &&
-                parseMoney(installmentPayment.paidAmount) ===
-                  parseMoney(installmentPayment.amount);
+              const installmentHasPayments = installmentPayment !== undefined;
+              const fullyPaidAmount = installmentPayment?.paymentState === 'paid';
               const baseAmountLabel = t('debts.form.installmentAmountFieldLabel', {
                 number: index + 1,
               });
-              const amountLabel =
-                installmentPayment === undefined
-                  ? baseAmountLabel
-                  : fullyPaidAmount
-                    ? t('debts.form.installmentPaidAmountLabel', {
-                        label: baseAmountLabel,
-                      })
-                    : t('debts.form.installmentMinimumAmountLabel', {
-                        label: baseAmountLabel,
-                        amount: formatCurrencyAmount(
-                          installmentPayment.paidAmount,
-                          currency,
-                          locale,
-                        ),
-                      });
+              const amountLabel = getInstallmentAmountLabel(
+                installmentPayment,
+                baseAmountLabel,
+                (label) => t('debts.form.installmentPaidAmountLabel', { label }),
+                (label, paidAmount) =>
+                  t('debts.form.installmentMinimumAmountLabel', {
+                    label,
+                    amount: formatCurrencyAmount(paidAmount, currency, locale),
+                  }),
+              );
 
               return (
                 <div className="grid gap-2" key={field.id}>
@@ -329,12 +319,29 @@ function getEqualSplitAmountsRespectingPayments(
     const proposedAmount = parseMoney(amount);
     const paidAmount = parseMoney(payment.paidAmount);
     const currentAmount = parseMoney(payment.amount);
-    const isFullyPaid = paidAmount === currentAmount;
+    const isFullyPaid = payment.paymentState === 'paid';
 
     return proposedAmount >= paidAmount && (!isFullyPaid || proposedAmount === currentAmount);
   });
 
   return respectsPaymentConstraints ? amounts : undefined;
+}
+
+function getInstallmentAmountLabel(
+  payment: PaidScheduleItemConstraint | undefined,
+  baseLabel: string,
+  getPaidLabel: (label: string) => string,
+  getMinimumLabel: (label: string, paidAmount: string) => string,
+): string {
+  if (payment?.paymentState === 'paid') {
+    return getPaidLabel(baseLabel);
+  }
+
+  if (payment?.paymentState === 'partiallyPaid') {
+    return getMinimumLabel(baseLabel, payment.paidAmount);
+  }
+
+  return baseLabel;
 }
 
 function ManualInstallmentSummary({

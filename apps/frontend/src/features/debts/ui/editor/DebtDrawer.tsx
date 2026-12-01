@@ -55,9 +55,9 @@ export function DebtDrawer(props: DebtDrawerProps) {
         ? new Map(
             props.debt.scheduleItems
               .filter(({ paymentCount }) => paymentCount > 0)
-              .map(({ id, amount, paidAmount }) => [
+              .map(({ id, amount, paidAmount, paymentState }) => [
                 id,
-                { id, amount, paidAmount },
+                { id, amount, paidAmount, paymentState },
               ]),
           )
         : new Map(),
