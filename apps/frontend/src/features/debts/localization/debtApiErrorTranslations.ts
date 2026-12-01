@@ -19,6 +19,8 @@ export const debtApiErrorTranslations = {
       'A schedule item with recorded payments cannot be removed.',
     [debtApiErrorCode.debtScheduleItemAmountBelowPaid]:
       'A schedule item amount cannot be reduced below payments received.',
+    [debtApiErrorCode.debtScheduleItemAmountLocked]:
+      'A fully paid installment amount cannot be changed.',
     [debtApiErrorCode.debtTotalAmountBelowPaid]:
       'Debt total cannot be reduced below payments received.',
     [debtApiErrorCode.debtFullyPaidReopenBlocked]:
@@ -34,6 +36,8 @@ export const debtApiErrorTranslations = {
       'Kay\u0131tl\u0131 \u00f6demesi olan taksit kald\u0131r\u0131lamaz.',
     [debtApiErrorCode.debtScheduleItemAmountBelowPaid]:
       'Taksit tutar\u0131 al\u0131nan \u00f6demelerin alt\u0131na indirilemez.',
+    [debtApiErrorCode.debtScheduleItemAmountLocked]:
+      'Tamamı ödenmiş bir taksidin tutarı değiştirilemez.',
     [debtApiErrorCode.debtTotalAmountBelowPaid]:
       'Bor\u00e7 toplam\u0131 al\u0131nan \u00f6demelerin alt\u0131na indirilemez.',
     [debtApiErrorCode.debtVersionConflict]:
@@ -53,6 +57,8 @@ export const debtApiErrorTranslations = {
       '\u0644\u0627 \u064a\u0645\u0643\u0646 \u062d\u0630\u0641 \u0628\u0646\u062f \u062c\u062f\u0648\u0644 \u0628\u0647 \u062f\u0641\u0639\u0627\u062a \u0645\u0633\u062c\u0644\u0629.',
     [debtApiErrorCode.debtScheduleItemAmountBelowPaid]:
       '\u0644\u0627 \u064a\u0645\u0643\u0646 \u062e\u0641\u0636 \u0645\u0628\u0644\u063a \u0627\u0644\u0628\u0646\u062f \u0625\u0644\u0649 \u0623\u0642\u0644 \u0645\u0646 \u0627\u0644\u062f\u0641\u0639\u0627\u062a \u0627\u0644\u0645\u0633\u062a\u0644\u0645\u0629.',
+    [debtApiErrorCode.debtScheduleItemAmountLocked]:
+      '\u0644\u0627 \u064a\u0645\u0643\u0646 \u062a\u063a\u064a\u064a\u0631 \u0645\u0628\u0644\u063a \u0642\u0633\u0637 \u062a\u0645 \u0633\u062f\u0627\u062f\u0647 \u0628\u0627\u0644\u0643\u0627\u0645\u0644.',
     [debtApiErrorCode.debtTotalAmountBelowPaid]:
       '\u0644\u0627 \u064a\u0645\u0643\u0646 \u062e\u0641\u0636 \u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u062f\u064a\u0646 \u0625\u0644\u0649 \u0623\u0642\u0644 \u0645\u0646 \u0627\u0644\u062f\u0641\u0639\u0627\u062a \u0627\u0644\u0645\u0633\u062a\u0644\u0645\u0629.',
     [debtApiErrorCode.debtVersionConflict]:

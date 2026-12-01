@@ -123,11 +123,7 @@ describe('DebtDrawer', () => {
     const description = within(drawer).getByLabelText(debtMessages.form.descriptionLabel);
     const dueDate = within(drawer).getByLabelText(debtMessages.form.dueDateLabel);
 
-    expect(
-      within(drawer).getByText(
-        'Payments are recorded. Currency and payment plan are locked. The total must stay at least the amount already paid.',
-      ),
-    ).toBeInTheDocument();
+    expect(within(drawer).getByText(debtMessages.drawer.paymentRestrictions)).toBeInTheDocument();
     expect(currency).toBeDisabled();
     expect(
       within(drawer).getByRole('button', { name: debtMessages.form.onePaymentOption }),
@@ -210,6 +206,10 @@ describe('DebtDrawer', () => {
     ).toBeInTheDocument();
     expect(within(drawer).getByLabelText(debtMessages.form.currencyLabel)).toBeDisabled();
     expect(within(drawer).getByLabelText(debtMessages.form.totalAmountLabel)).toBeDisabled();
+    expect(within(drawer).getByLabelText(/Installment 1 amount · Paid in full/)).toHaveProperty(
+      'readOnly',
+      true,
+    );
     expect(
       within(drawer).getByRole('button', { name: debtMessages.form.installmentsOption }),
     ).toBeDisabled();
@@ -273,6 +273,9 @@ describe('DebtDrawer', () => {
     expect(screen.getByRole('note')).toHaveTextContent(
       debtMessages.drawer.installmentsWithPaymentsCannotBeRemoved,
     );
+    expect(within(drawer).getByLabelText(/Installment 1 amount · Min\. \$20\.00/)).toHaveValue(
+      '40.00',
+    );
     const paidInstallmentRemoveButton = within(drawer).getByRole('button', {
       name: debtMessages.form.removeInstallment.replace('{{number}}', '1'),
     });
@@ -287,33 +290,165 @@ describe('DebtDrawer', () => {
     ).toBeEnabled();
   });
 
+  it('blocks an installment amount below its received minimum through field validation', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn<(request: ReplaceDebtRequest) => Promise<void>>(
+      async () => undefined,
+    );
+    const debt = createInstallmentDebtFixture('customer_123', {
+      totalAmount: '100.00',
+      paidAmount: '20.00',
+      remainingAmount: '80.00',
+      paymentState: 'partiallyPaid',
+      paymentCount: 1,
+      scheduleItems: [
+        {
+          id: 'schedule_paid_minimum',
+          position: 1,
+          amount: '40.00',
+          dueDate: '2026-09-30',
+          timing: 'overdue',
+          paidAmount: '20.00',
+          remainingAmount: '20.00',
+          paymentState: 'partiallyPaid',
+          paymentCount: 1,
+        },
+        {
+          id: 'schedule_unpaid_minimum',
+          position: 2,
+          amount: '60.00',
+          dueDate: '2026-10-30',
+          timing: 'upcoming',
+        },
+      ],
+    });
+
+    renderWithAppProviders(
+      <DebtDrawer
+        debt={debt}
+        isSubmitting={false}
+        mode="edit"
+        onClose={vi.fn()}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    const drawer = screen.getByRole('dialog', { name: debtMessages.drawer.editTitle });
+    const amount = within(drawer).getByLabelText(/Installment 1 amount/);
+
+    await user.clear(amount);
+    await user.type(amount, '19.99');
+    await user.click(within(drawer).getByRole('button', { name: debtMessages.form.save }));
+
+    expect(amount).toHaveAccessibleDescription(
+      'This installment amount must be at least the amount already received.',
+    );
+    expect(amount).toHaveFocus();
+    expect(amount).toHaveValue('19.99');
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('allows adding an unpaid installment while a debt remains partially paid', async () => {
+    const user = userEvent.setup();
+    const debt = createInstallmentDebtFixture('customer_123', {
+      totalAmount: '100.00',
+      paidAmount: '20.00',
+      remainingAmount: '80.00',
+      paymentState: 'partiallyPaid',
+      paymentCount: 1,
+      scheduleItems: [
+        {
+          id: 'schedule_paid_add',
+          position: 1,
+          amount: '40.00',
+          dueDate: '2026-09-30',
+          timing: 'upcoming',
+          paidAmount: '20.00',
+          remainingAmount: '20.00',
+          paymentState: 'partiallyPaid',
+          paymentCount: 1,
+        },
+        {
+          id: 'schedule_unpaid_add',
+          position: 2,
+          amount: '60.00',
+          dueDate: '2026-10-30',
+          timing: 'upcoming',
+        },
+      ],
+    });
+
+    renderWithAppProviders(
+      <DebtDrawer
+        debt={debt}
+        isSubmitting={false}
+        mode="edit"
+        onClose={vi.fn()}
+        onSubmit={vi.fn(async () => undefined)}
+      />,
+    );
+
+    const drawer = within(screen.getByRole('dialog', { name: debtMessages.drawer.editTitle }));
+    const addButton = drawer.getByRole('button', { name: debtMessages.form.addInstallment });
+
+    expect(addButton).toBeEnabled();
+    await user.click(addButton);
+
+    expect(drawer.getByLabelText(/Installment 3 amount/)).toBeInTheDocument();
+  });
+
   it.each([
     {
       locale: 'en',
       notice: debtResources.en.common.debts.drawer.paymentRestrictions,
       direction: 'ltr',
+      minimumCue: 'Min.',
     },
     {
       locale: 'tr',
       notice: debtResources.tr.common.debts.drawer.paymentRestrictions,
       direction: 'ltr',
+      minimumCue: 'En az',
     },
     {
       locale: 'ar',
       notice: debtResources.ar.common.debts.drawer.paymentRestrictions,
       direction: 'rtl',
+      minimumCue: 'الحد الأدنى',
     },
-  ])('renders the payment restrictions in $locale with the correct direction', ({
+  ])('renders payment restrictions and the received amount in $locale with the correct direction', ({
     locale,
     notice,
     direction,
+    minimumCue,
   }) => {
     window.localStorage.setItem(localeStorageKey, locale);
-    const debt = createDebtFixture('customer_123', {
+    const debt = createInstallmentDebtFixture('customer_123', {
+      totalAmount: '100.00',
       paymentCount: 1,
-      paidAmount: '25.00',
-      remainingAmount: '100.50',
+      paidAmount: '20.00',
+      remainingAmount: '80.00',
       paymentState: 'partiallyPaid',
+      scheduleItems: [
+        {
+          id: 'schedule_paid_label',
+          position: 1,
+          amount: '40.00',
+          dueDate: '2026-09-30',
+          timing: 'upcoming',
+          paidAmount: '20.00',
+          remainingAmount: '20.00',
+          paymentState: 'partiallyPaid',
+          paymentCount: 1,
+        },
+        {
+          id: 'schedule_unpaid_label',
+          position: 2,
+          amount: '60.00',
+          dueDate: '2026-10-30',
+          timing: 'upcoming',
+        },
+      ],
     });
 
     renderWithAppProviders(
@@ -327,6 +462,9 @@ describe('DebtDrawer', () => {
     );
 
     expect(screen.getByRole('note')).toHaveTextContent(notice);
+    const amountInput = screen.getByRole('textbox', { name: new RegExp(minimumCue) });
+    expect(amountInput).toHaveValue('40.00');
+    expect(amountInput).toHaveAccessibleName(/20[.,]00/);
     expect(document.documentElement).toHaveAttribute('dir', direction);
   });
 

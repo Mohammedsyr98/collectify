@@ -6,6 +6,7 @@ type DebtChangeConflictCode =
   | typeof debtApiErrorCode.debtPaymentPlanChangeBlocked
   | typeof debtApiErrorCode.debtScheduleItemHasPayments
   | typeof debtApiErrorCode.debtScheduleItemAmountBelowPaid
+  | typeof debtApiErrorCode.debtScheduleItemAmountLocked
   | typeof debtApiErrorCode.debtTotalAmountBelowPaid
   | typeof debtApiErrorCode.debtFullyPaidReopenBlocked;
 
@@ -28,7 +29,7 @@ type DebtChangeInput = {
     currency: string;
     totalAmount: string;
   };
-  currentScheduleItems: readonly { id: string }[];
+  currentScheduleItems: readonly { id: string; amount: string }[];
   paidTotalsByScheduleItemId: ReadonlyMap<string, string>;
   change: DebtChange;
 };
@@ -67,11 +68,20 @@ export function checkDebtChange(input: DebtChangeInput): DebtChangeConflictCode 
   }
 
   for (const [scheduleItemId, receivedAmount] of input.paidTotalsByScheduleItemId) {
+    const currentItem = input.currentScheduleItems.find(({ id }) => id === scheduleItemId);
     const replacementItem = input.change.replacement.scheduleItems.find(
       ({ id }) => id === scheduleItemId,
     );
     if (!replacementItem) {
       return debtApiErrorCode.debtScheduleItemHasPayments;
+    }
+
+    if (
+      currentItem &&
+      toMinorUnits(receivedAmount) === toMinorUnits(currentItem.amount) &&
+      toMinorUnits(replacementItem.amount) !== toMinorUnits(currentItem.amount)
+    ) {
+      return debtApiErrorCode.debtScheduleItemAmountLocked;
     }
 
     if (toMinorUnits(replacementItem.amount) < toMinorUnits(receivedAmount)) {

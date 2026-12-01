@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { checkDebtChange } from '../debt-change-policy';
 
 const currentDebt = { currency: 'USD', totalAmount: '100.00' };
-const onePaymentSchedule = [{ id: 'schedule_one' }];
+const onePaymentSchedule = [{ id: 'schedule_one', amount: '100.00' }];
 
 function facts(
   entries: ReadonlyArray<readonly [string, string]>,
@@ -104,8 +104,8 @@ describe('checkDebtChange', () => {
       checkDebtChange({
         currentDebt,
         currentScheduleItems: [
-          { id: 'schedule_one' },
-          { id: 'schedule_two' },
+          { id: 'schedule_one', amount: '50.00' },
+          { id: 'schedule_two', amount: '50.00' },
         ],
         paidTotalsByScheduleItemId: facts([['schedule_one', '25.00']]),
         change: {
@@ -141,13 +141,37 @@ describe('checkDebtChange', () => {
     ).toBe(debtApiErrorCode.debtScheduleItemAmountBelowPaid);
   });
 
+  it('rejects changing a fully paid schedule item amount while the debt is still partially unpaid', () => {
+    expect(
+      checkDebtChange({
+        currentDebt,
+        currentScheduleItems: [
+          { id: 'schedule_paid', amount: '40.00' },
+          { id: 'schedule_unpaid', amount: '60.00' },
+        ],
+        paidTotalsByScheduleItemId: facts([['schedule_paid', '40.00']]),
+        change: {
+          kind: 'replace',
+          replacement: {
+            currency: 'USD',
+            totalAmount: '100.00',
+            scheduleItems: [
+              { id: 'schedule_paid', amount: '45.00' },
+              { id: 'schedule_unpaid', amount: '55.00' },
+            ],
+          },
+        },
+      }),
+    ).toBe('DEBT_SCHEDULE_ITEM_AMOUNT_LOCKED');
+  });
+
   it('rejects reducing the debt total below all recorded payments', () => {
     expect(
       checkDebtChange({
         currentDebt,
         currentScheduleItems: [
-          { id: 'schedule_one' },
-          { id: 'schedule_two' },
+          { id: 'schedule_one', amount: '30.00' },
+          { id: 'schedule_two', amount: '30.00' },
         ],
         paidTotalsByScheduleItemId: facts([
           ['schedule_one', '30.00'],

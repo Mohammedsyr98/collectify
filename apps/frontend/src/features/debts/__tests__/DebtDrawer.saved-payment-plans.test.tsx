@@ -8,7 +8,7 @@ import type { DebtResponse, ReplaceDebtRequest } from '@collectify/contracts';
 import { renderWithAppProviders } from './render';
 import { DebtDrawer } from '../ui/editor/DebtDrawer';
 import { debtResources } from '../localization/resources';
-import { createDebtFixture } from './debtTestData';
+import { createDebtFixture, createInstallmentDebtFixture } from './debtTestData';
 
 const debtMessages = debtResources.en.common.debts;
 const installmentAmountLabel = (number: number) =>
@@ -391,6 +391,99 @@ describe('DebtDrawer saved payment plans', () => {
     await user.type(totalAmount, '0.03');
 
     expect(splitButton).toBeEnabled();
+  });
+
+  it.each([
+    {
+      name: 'a partially paid installment floor',
+      debt: createInstallmentDebtFixture('customer_123', {
+        totalAmount: '100.00',
+        paidAmount: '40.00',
+        remainingAmount: '60.00',
+        paymentState: 'partiallyPaid',
+        paymentCount: 1,
+        scheduleItems: [
+          {
+            id: 'schedule_partial_floor',
+            position: 1,
+            amount: '60.00',
+            dueDate: '2026-10-01',
+            timing: 'upcoming',
+            paidAmount: '40.00',
+            remainingAmount: '20.00',
+            paymentState: 'partiallyPaid',
+            paymentCount: 1,
+          },
+          {
+            id: 'schedule_partial_unpaid_1',
+            position: 2,
+            amount: '20.00',
+            dueDate: '2026-11-01',
+            timing: 'upcoming',
+          },
+          {
+            id: 'schedule_partial_unpaid_2',
+            position: 3,
+            amount: '20.00',
+            dueDate: '2026-12-01',
+            timing: 'upcoming',
+          },
+        ],
+      }),
+    },
+    {
+      name: 'a fully paid installment amount',
+      debt: createInstallmentDebtFixture('customer_123', {
+        totalAmount: '100.00',
+        paidAmount: '40.00',
+        remainingAmount: '60.00',
+        paymentState: 'partiallyPaid',
+        paymentCount: 1,
+        scheduleItems: [
+          {
+            id: 'schedule_full_lock',
+            position: 1,
+            amount: '40.00',
+            dueDate: '2026-10-01',
+            timing: 'upcoming',
+            paidAmount: '40.00',
+            remainingAmount: '0.00',
+            paymentState: 'paid',
+            paymentCount: 1,
+          },
+          {
+            id: 'schedule_full_unpaid_1',
+            position: 2,
+            amount: '30.00',
+            dueDate: '2026-11-01',
+            timing: 'upcoming',
+          },
+          {
+            id: 'schedule_full_unpaid_2',
+            position: 3,
+            amount: '30.00',
+            dueDate: '2026-12-01',
+            timing: 'upcoming',
+          },
+        ],
+      }),
+    },
+  ])('disables equal splitting when it would change $name', ({ debt }) => {
+    renderWithAppProviders(
+      <DebtDrawer
+        debt={debt}
+        isSubmitting={false}
+        mode="edit"
+        onClose={vi.fn()}
+        onSubmit={vi.fn(async () => undefined)}
+      />,
+    );
+
+    const drawer = within(screen.getByRole('dialog', { name: debtMessages.drawer.editTitle }));
+
+    expect(
+      drawer.getByRole('button', { name: debtMessages.form.splitAmountsEqually }),
+    ).toBeDisabled();
   });
 
   it('preserves both edited plan drafts across repeated plan switches', async () => {

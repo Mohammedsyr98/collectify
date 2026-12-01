@@ -9,6 +9,7 @@ import {
   summarizeDebtPlanAmounts,
   type InstallmentDueDateRange,
 } from '@collectify/domain/debt-plan';
+import { parseMoney } from '@collectify/domain/money';
 
 import { formatCurrencyAmount, useLocalization } from '@/shared/localization';
 import { FormInput } from '@/shared/ui/form';
@@ -17,6 +18,7 @@ import {
   buildAutomaticSchedulePreview,
   getManualScheduleMaximum,
   type DebtDraft,
+  type PaidScheduleItemConstraint,
 } from '../../model/debt-draft';
 import { InstallmentSchedulePreview } from './InstallmentSchedulePreview';
 
@@ -25,15 +27,16 @@ export function InstallmentPlanFields({
   addInstallmentDisabled,
   formatError,
   isSubmitting,
-  installmentIdsWithRecordedPayments,
+  installmentPaymentsById,
 }: {
   allowScheduleGeneration: boolean;
   addInstallmentDisabled: boolean;
   formatError: (error: string) => string;
   isSubmitting: boolean;
-  installmentIdsWithRecordedPayments: ReadonlySet<string>;
+  installmentPaymentsById: ReadonlyMap<string, PaidScheduleItemConstraint>;
 }) {
   const { t } = useTranslation();
+  const { locale } = useLocalization();
   const {
     control,
     formState: { errors, isSubmitted },
@@ -93,14 +96,18 @@ export function InstallmentPlanFields({
     setValue('installmentPlan.mode', 'automatic');
   };
 
-  const splitAmountsEqually = () => {
-    const amounts = getEqualInstallmentAmounts(totalAmount, fields.length);
+  const equalSplitAmounts = getEqualSplitAmountsRespectingPayments(
+    totalAmount,
+    manualScheduleItems ?? [],
+    installmentPaymentsById,
+  );
 
-    if (amounts === undefined) {
+  const splitAmountsEqually = () => {
+    if (equalSplitAmounts === undefined) {
       return;
     }
 
-    amounts.forEach((amount, index) => {
+    equalSplitAmounts.forEach((amount, index) => {
       setValue(`installmentPlan.manual.scheduleItems.${index}.amount`, amount, {
         shouldDirty: true,
         shouldValidate: isSubmitted,
@@ -112,8 +119,7 @@ export function InstallmentPlanFields({
   const minimumInstallmentCount = 2;
   const isAddDisabled =
     isSubmitting || addInstallmentDisabled || maximum === undefined || fields.length >= maximum;
-  const isSplitDisabled =
-    isSubmitting || getEqualInstallmentAmounts(totalAmount, fields.length) === undefined;
+  const isSplitDisabled = isSubmitting || equalSplitAmounts === undefined;
   const manualCountGuidance =
     maximum === undefined || maximum < minimumInstallmentCount
       ? t('debts.form.installmentsUnavailable')
@@ -201,18 +207,40 @@ export function InstallmentPlanFields({
           <div className="grid gap-3">
             {fields.map((field, index) => {
               const dateBounds = getManualDateBounds(manualScheduleItems, index);
-              const installmentHasPayments =
-                field.savedScheduleItemId !== undefined &&
-                installmentIdsWithRecordedPayments.has(field.savedScheduleItemId);
+              const installmentPayment =
+                field.savedScheduleItemId === undefined
+                  ? undefined
+                  : installmentPaymentsById.get(field.savedScheduleItemId);
+              const installmentHasPayments = installmentPayment !== undefined;
+              const fullyPaidAmount = installmentPayment?.paymentState === 'paid';
+              const baseAmountLabel = t('debts.form.installmentAmountFieldLabel', {
+                number: index + 1,
+              });
+              const amountLabel = getInstallmentAmountLabel(
+                installmentPayment,
+                baseAmountLabel,
+                (label) => t('debts.form.installmentPaidAmountLabel', { label }),
+                (label, paidAmount) =>
+                  t('debts.form.installmentMinimumAmountLabel', {
+                    label,
+                    amount: formatCurrencyAmount(paidAmount, currency, locale),
+                  }),
+              );
 
               return (
                 <div className="grid gap-2" key={field.id}>
                   <FormInput<DebtDraft>
+                    className={
+                      fullyPaidAmount
+                        ? 'read-only:cursor-not-allowed read-only:text-muted-foreground'
+                        : undefined
+                    }
                     disabled={isSubmitting}
                     formatError={formatError}
                     inputMode="decimal"
-                    label={t('debts.form.installmentAmountFieldLabel', { number: index + 1 })}
+                    label={amountLabel}
                     name={`installmentPlan.manual.scheduleItems.${index}.amount`}
+                    readOnly={fullyPaidAmount}
                     type="text"
                   />
                   <FormInput<DebtDraft>
@@ -266,15 +294,54 @@ export function InstallmentPlanFields({
   );
 }
 
-function getEqualInstallmentAmounts(
+function getEqualSplitAmountsRespectingPayments(
   totalAmount: string,
-  installmentCount: number,
+  scheduleItems: DebtDraft['installmentPlan']['manual']['scheduleItems'],
+  installmentPaymentsById: ReadonlyMap<string, PaidScheduleItemConstraint>,
 ): readonly string[] | undefined {
+  let amounts: readonly string[];
   try {
-    return allocateInstallmentAmounts(totalAmount, installmentCount);
+    amounts = allocateInstallmentAmounts(totalAmount, scheduleItems.length);
   } catch {
     return undefined;
   }
+
+  const respectsPaymentConstraints = amounts.every((amount, index) => {
+    const savedScheduleItemId = scheduleItems[index]?.savedScheduleItemId;
+    const payment =
+      savedScheduleItemId === undefined
+        ? undefined
+        : installmentPaymentsById.get(savedScheduleItemId);
+    if (payment === undefined) {
+      return true;
+    }
+
+    const proposedAmount = parseMoney(amount);
+    const paidAmount = parseMoney(payment.paidAmount);
+    const currentAmount = parseMoney(payment.amount);
+    const isFullyPaid = payment.paymentState === 'paid';
+
+    return proposedAmount >= paidAmount && (!isFullyPaid || proposedAmount === currentAmount);
+  });
+
+  return respectsPaymentConstraints ? amounts : undefined;
+}
+
+function getInstallmentAmountLabel(
+  payment: PaidScheduleItemConstraint | undefined,
+  baseLabel: string,
+  getPaidLabel: (label: string) => string,
+  getMinimumLabel: (label: string, paidAmount: string) => string,
+): string {
+  if (payment?.paymentState === 'paid') {
+    return getPaidLabel(baseLabel);
+  }
+
+  if (payment?.paymentState === 'partiallyPaid') {
+    return getMinimumLabel(baseLabel, payment.paidAmount);
+  }
+
+  return baseLabel;
 }
 
 function ManualInstallmentSummary({

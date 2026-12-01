@@ -148,7 +148,7 @@ export class DebtsService {
       }
 
       const scheduleItems = await tx
-        .select({ id: debtScheduleItems.id })
+        .select({ id: debtScheduleItems.id, amount: debtScheduleItems.amount })
         .from(debtScheduleItems)
         .where(eq(debtScheduleItems.debtId, ownedDebt.id))
         .orderBy(asc(debtScheduleItems.id))

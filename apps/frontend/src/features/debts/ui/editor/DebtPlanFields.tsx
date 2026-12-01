@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import type { PaidScheduleItemConstraint } from '../../model/debt-draft';
 import { FormInput } from '@/shared/ui/form';
 import { SegmentedControl } from '@/shared/ui/segmented-control';
 import type { DebtDraft } from '../../model/debt-draft';
@@ -14,14 +15,14 @@ export function DebtPlanFields({
   isPlanSelectionDisabled,
   isSubmitting,
   mode,
-  installmentIdsWithRecordedPayments,
+  installmentPaymentsById,
 }: {
   addInstallmentDisabled: boolean;
   formatError: (error: string) => string;
   isPlanSelectionDisabled: boolean;
   isSubmitting: boolean;
   mode: 'create' | 'edit';
-  installmentIdsWithRecordedPayments: ReadonlySet<string>;
+  installmentPaymentsById: ReadonlyMap<string, PaidScheduleItemConstraint>;
 }) {
   const { t } = useTranslation();
   const { control, setValue } = useFormContext<DebtDraft>();
@@ -83,7 +84,7 @@ export function DebtPlanFields({
           addInstallmentDisabled={addInstallmentDisabled}
           formatError={formatError}
           isSubmitting={isSubmitting}
-          installmentIdsWithRecordedPayments={installmentIdsWithRecordedPayments}
+          installmentPaymentsById={installmentPaymentsById}
         />
       )}
     </div>

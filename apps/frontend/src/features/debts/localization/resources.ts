@@ -30,9 +30,9 @@ export const debtResources = {
           editTitle: 'Edit debt',
           createTitle: 'Add debt',
           paymentRestrictions:
-            'Payments are recorded. Currency and payment plan are locked. The total must stay at least the amount already paid.',
+            'Currency and payment plan are locked. Keep the total at least the amount paid. Partially paid installments cannot go below the amount received; fully paid amounts are locked, but due dates remain editable.',
           fullyPaidRestrictions:
-            'This debt is paid in full. Currency, payment plan, and total amount are locked, and you can’t add installments. Create a new debt for additional money owed.',
+            'This debt is paid in full. Currency, plan, total, and installment amounts are locked; due dates remain editable. You can’t add installments. Create a new debt for any additional amount.',
           installmentsWithPaymentsCannotBeRemoved:
             'Installments with recorded payments cannot be removed.',
         },
@@ -51,6 +51,8 @@ export const debtResources = {
           installmentCountLabel: 'Installment count',
           installmentCountGuidance: 'Choose between {{minimum}} and {{maximum}} installments.',
           installmentAmountFieldLabel: 'Installment {{number}} amount',
+          installmentMinimumAmountLabel: '{{label}} · Min. {{amount}}',
+          installmentPaidAmountLabel: '{{label}} · Paid in full',
           installmentDueDateLabel: 'Due date',
           installmentDueDateFieldLabel: 'Installment {{number}} due date',
           installmentNumberLabel: 'Installment',
@@ -124,9 +126,9 @@ export const debtResources = {
           editTitle: 'Borcu düzenle',
           createTitle: 'Borç ekle',
           paymentRestrictions:
-            'Ödemeler kaydedildi. Para birimi ve ödeme planı kilitlendi. Toplam, ödenen tutardan düşük olamaz.',
+            'Para birimi ve ödeme planı kilitlidir. Toplam, alınan tutardan düşük olamaz. Kısmen ödenmiş taksit alınan tutarın altına indirilemez; tamamen ödenmiş taksidin tutarı kilitli, vadesi düzenlenebilir.',
           fullyPaidRestrictions:
-            'Bu borç tamamen ödendi. Para birimi, ödeme planı ve toplam tutar kilitlendi; yeni taksit eklenemez. Ek tutar için yeni bir borç oluşturun.',
+            'Bu borç tamamen ödendi. Para birimi, plan, toplam ve taksit tutarları kilitli; vade tarihleri düzenlenebilir. Yeni taksit ekleyemezsiniz. Ek tutar için yeni bir borç oluşturun.',
           installmentsWithPaymentsCannotBeRemoved:
             'Kaydedilmiş ödemesi olan taksitler kaldırılamaz.',
         },
@@ -144,6 +146,8 @@ export const debtResources = {
           installmentCountLabel: 'Taksit sayısı',
           installmentCountGuidance: '{{minimum}} ile {{maximum}} arasında taksit seçin.',
           installmentAmountFieldLabel: '{{number}}. taksit tutarı',
+          installmentMinimumAmountLabel: '{{label}} · En az {{amount}}',
+          installmentPaidAmountLabel: '{{label}} · Tamamı ödendi',
           installmentDueDateLabel: 'Vade tarihi',
           installmentDueDateFieldLabel: '{{number}}. taksit vade tarihi',
           installmentNumberLabel: 'Taksit',
@@ -218,9 +222,9 @@ export const debtResources = {
           editTitle: 'تحرير الدين',
           createTitle: 'إضافة دين',
           paymentRestrictions:
-            'تم تسجيل مدفوعات. تم قفل العملة وخطة الدفع. يجب ألا يقل الإجمالي عن المبلغ المدفوع.',
+            'العملة وخطة الدفع مقفلتان. يجب ألا يقل الإجمالي عن المبلغ المدفوع. لا يمكن خفض مبلغ القسط المدفوع جزئيًا عن المبلغ المستلم؛ مبلغ القسط المسدد بالكامل مقفل مع إمكانية تعديل تاريخ استحقاقه.',
           fullyPaidRestrictions:
-            'تم سداد هذا الدين بالكامل. تم قفل العملة وخطة الدفع والمبلغ الإجمالي، ولا يمكن إضافة أقساط. أنشئ دينًا جديدًا لأي مبلغ إضافي.',
+            'تم سداد هذا الدين بالكامل. العملة والخطة والإجمالي ومبالغ الأقساط مقفلة، ويمكن تعديل تواريخ الاستحقاق. لا يمكن إضافة أقساط. أنشئ دينًا جديدًا لأي مبلغ إضافي.',
           installmentsWithPaymentsCannotBeRemoved:
             'لا يمكن إزالة الأقساط التي لديها مدفوعات مسجلة.',
         },
@@ -238,6 +242,8 @@ export const debtResources = {
           installmentCountLabel: 'عدد الأقساط',
           installmentCountGuidance: 'اختر بين {{minimum}} و{{maximum}} أقساط.',
           installmentAmountFieldLabel: 'مبلغ القسط {{number}}',
+          installmentMinimumAmountLabel: '{{label}} · الحد الأدنى {{amount}}',
+          installmentPaidAmountLabel: '{{label}} · مدفوع بالكامل',
           installmentDueDateLabel: 'تاريخ الاستحقاق',
           installmentDueDateFieldLabel: 'تاريخ استحقاق القسط {{number}}',
           installmentNumberLabel: 'القسط',

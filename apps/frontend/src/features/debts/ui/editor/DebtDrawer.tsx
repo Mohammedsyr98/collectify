@@ -1,7 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CircleDollarSign, FileText, X } from 'lucide-react';
-import { type RefObject } from 'react';
+import { type RefObject, useMemo } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -17,8 +17,9 @@ import { useDebtValidationErrorFormatter } from '../../localization/useDebtValid
 import { DebtPlanFields } from './DebtPlanFields';
 import {
   getDebtDraftDefaultValues,
-  debtDraftSchema,
+  createDebtDraftSchema,
   type DebtDraft,
+  type PaidScheduleItemConstraint,
 } from '../../model/debt-draft';
 
 type DebtDrawerProps = {
@@ -46,14 +47,26 @@ export function DebtDrawer(props: DebtDrawerProps) {
   const formatValidationError = useDebtValidationErrorFormatter();
   const hasPayments = props.mode === 'edit' && props.debt.paymentCount > 0;
   const isFullyPaid = props.mode === 'edit' && props.debt.paymentState === 'paid';
-  const installmentIdsWithRecordedPayments: ReadonlySet<string> =
-    props.mode === 'edit' && props.debt.paymentPlanType === 'installment'
-      ? new Set(
-          props.debt.scheduleItems
-            .filter(({ paymentCount }) => paymentCount > 0)
-            .map(({ id }) => id),
-        )
-      : new Set();
+  const installmentPaymentsById = useMemo<
+    ReadonlyMap<string, PaidScheduleItemConstraint>
+  >(
+    () =>
+      props.mode === 'edit' && props.debt.paymentPlanType === 'installment'
+        ? new Map(
+            props.debt.scheduleItems
+              .filter(({ paymentCount }) => paymentCount > 0)
+              .map(({ id, amount, paidAmount, paymentState }) => [
+                id,
+                { id, amount, paidAmount, paymentState },
+              ]),
+          )
+        : new Map(),
+    [props.debt, props.mode],
+  );
+  const draftSchema = useMemo(
+    () => createDebtDraftSchema(installmentPaymentsById),
+    [installmentPaymentsById],
+  );
   const descriptionKey =
     props.mode === 'edit'
       ? props.debt.paymentPlanType === 'installment'
@@ -67,7 +80,7 @@ export function DebtDrawer(props: DebtDrawerProps) {
         : { defaultCurrency: props.defaultCurrency, mode: 'create' },
     ),
     criteriaMode: 'all',
-    resolver: zodResolver(debtDraftSchema),
+    resolver: zodResolver(draftSchema),
     shouldUnregister: false,
   });
 
@@ -143,7 +156,7 @@ export function DebtDrawer(props: DebtDrawerProps) {
                   ? 'debts.drawer.fullyPaidRestrictions'
                   : 'debts.drawer.paymentRestrictions',
               )}
-              {installmentIdsWithRecordedPayments.size > 0 ? (
+              {installmentPaymentsById.size > 0 ? (
                 <span className="block">
                   {t('debts.drawer.installmentsWithPaymentsCannotBeRemoved')}
                 </span>
@@ -209,7 +222,7 @@ export function DebtDrawer(props: DebtDrawerProps) {
                 isPlanSelectionDisabled={hasPayments}
                 isSubmitting={isSubmitting}
                 mode={mode}
-                installmentIdsWithRecordedPayments={installmentIdsWithRecordedPayments}
+                installmentPaymentsById={installmentPaymentsById}
               />
               {form.formState.errors.root?.message ? (
                 <p

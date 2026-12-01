@@ -57,6 +57,13 @@ const debtApiErrors = {
     },
     status: HttpStatus.CONFLICT,
   },
+  [debtApiErrorCode.debtScheduleItemAmountLocked]: {
+    response: {
+      code: debtApiErrorCode.debtScheduleItemAmountLocked,
+      message: 'A fully paid schedule item amount cannot be changed.',
+    },
+    status: HttpStatus.CONFLICT,
+  },
   [debtApiErrorCode.debtTotalAmountBelowPaid]: {
     response: {
       code: debtApiErrorCode.debtTotalAmountBelowPaid,
@@ -79,6 +86,10 @@ const debtValidationMessages = {
     'Description must be 200 characters or fewer.',
   [debtRequestValidationCode.debtDueDateInvalid]: 'Enter a valid due date.',
   [debtRequestValidationCode.debtDueDateRequired]: 'Due date is required.',
+  [debtRequestValidationCode.debtScheduleItemAmountBelowPaid]:
+    'Installment amount cannot be lower than the amount received.',
+  [debtRequestValidationCode.debtScheduleItemAmountLocked]:
+    'A fully paid installment amount cannot be changed.',
   [debtPlanIssueCode.scheduleItemAmountDoesNotMatchTotal]:
     'Payment amount must match the debt total.',
   [debtPlanIssueCode.scheduleTotalAmountMismatch]:
@@ -116,6 +127,7 @@ export function debtException(
     | typeof debtApiErrorCode.debtPaymentPlanChangeBlocked
     | typeof debtApiErrorCode.debtScheduleItemHasPayments
     | typeof debtApiErrorCode.debtScheduleItemAmountBelowPaid
+    | typeof debtApiErrorCode.debtScheduleItemAmountLocked
     | typeof debtApiErrorCode.debtTotalAmountBelowPaid
     | typeof debtApiErrorCode.debtFullyPaidReopenBlocked,
 ): HttpException {
