@@ -37,7 +37,7 @@ export const debtApiErrorTranslations = {
     [debtApiErrorCode.debtScheduleItemAmountBelowPaid]:
       'Taksit tutar\u0131 al\u0131nan \u00f6demelerin alt\u0131na indirilemez.',
     [debtApiErrorCode.debtScheduleItemAmountLocked]:
-      'Tamam\u0131 \u00f6denmi\u015f bir taksidin tutar\u0131 de\u011fi\u015ftirilemez.',
+      'Tamamı ödenmiş bir taksidin tutarı değiştirilemez.',
     [debtApiErrorCode.debtTotalAmountBelowPaid]:
       'Bor\u00e7 toplam\u0131 al\u0131nan \u00f6demelerin alt\u0131na indirilemez.',
     [debtApiErrorCode.debtVersionConflict]:
