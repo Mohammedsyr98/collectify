@@ -96,33 +96,18 @@ export function InstallmentPlanFields({
     setValue('installmentPlan.mode', 'automatic');
   };
 
-  const equalInstallmentAmounts = getEqualInstallmentAmounts(totalAmount, fields.length);
-  const safeEqualInstallmentAmounts = equalInstallmentAmounts?.every((amount, index) => {
-    const savedScheduleItemId = manualScheduleItems?.[index]?.savedScheduleItemId;
-    const payment =
-      savedScheduleItemId === undefined
-        ? undefined
-        : installmentPaymentsById.get(savedScheduleItemId);
-    if (payment === undefined) {
-      return true;
-    }
-
-    const proposedAmount = parseMoney(amount);
-    const paidAmount = parseMoney(payment.paidAmount);
-    const currentAmount = parseMoney(payment.amount);
-    const isFullyPaid = paidAmount === currentAmount;
-
-    return proposedAmount >= paidAmount && (!isFullyPaid || proposedAmount === currentAmount);
-  })
-    ? equalInstallmentAmounts
-    : undefined;
+  const equalSplitAmounts = getEqualSplitAmountsRespectingPayments(
+    totalAmount,
+    manualScheduleItems ?? [],
+    installmentPaymentsById,
+  );
 
   const splitAmountsEqually = () => {
-    if (safeEqualInstallmentAmounts === undefined) {
+    if (equalSplitAmounts === undefined) {
       return;
     }
 
-    safeEqualInstallmentAmounts.forEach((amount, index) => {
+    equalSplitAmounts.forEach((amount, index) => {
       setValue(`installmentPlan.manual.scheduleItems.${index}.amount`, amount, {
         shouldDirty: true,
         shouldValidate: isSubmitted,
@@ -134,7 +119,7 @@ export function InstallmentPlanFields({
   const minimumInstallmentCount = 2;
   const isAddDisabled =
     isSubmitting || addInstallmentDisabled || maximum === undefined || fields.length >= maximum;
-  const isSplitDisabled = isSubmitting || safeEqualInstallmentAmounts === undefined;
+  const isSplitDisabled = isSubmitting || equalSplitAmounts === undefined;
   const manualCountGuidance =
     maximum === undefined || maximum < minimumInstallmentCount
       ? t('debts.form.installmentsUnavailable')
@@ -319,15 +304,37 @@ export function InstallmentPlanFields({
   );
 }
 
-function getEqualInstallmentAmounts(
+function getEqualSplitAmountsRespectingPayments(
   totalAmount: string,
-  installmentCount: number,
+  scheduleItems: DebtDraft['installmentPlan']['manual']['scheduleItems'],
+  installmentPaymentsById: ReadonlyMap<string, PaidScheduleItemConstraint>,
 ): readonly string[] | undefined {
+  let amounts: readonly string[];
   try {
-    return allocateInstallmentAmounts(totalAmount, installmentCount);
+    amounts = allocateInstallmentAmounts(totalAmount, scheduleItems.length);
   } catch {
     return undefined;
   }
+
+  const respectsPaymentConstraints = amounts.every((amount, index) => {
+    const savedScheduleItemId = scheduleItems[index]?.savedScheduleItemId;
+    const payment =
+      savedScheduleItemId === undefined
+        ? undefined
+        : installmentPaymentsById.get(savedScheduleItemId);
+    if (payment === undefined) {
+      return true;
+    }
+
+    const proposedAmount = parseMoney(amount);
+    const paidAmount = parseMoney(payment.paidAmount);
+    const currentAmount = parseMoney(payment.amount);
+    const isFullyPaid = paidAmount === currentAmount;
+
+    return proposedAmount >= paidAmount && (!isFullyPaid || proposedAmount === currentAmount);
+  });
+
+  return respectsPaymentConstraints ? amounts : undefined;
 }
 
 function ManualInstallmentSummary({
