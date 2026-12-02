@@ -144,8 +144,8 @@ describe('PaymentSchedulePage', () => {
     await user.keyboard('{ArrowRight}');
 
     expect(upcomingTab).toHaveFocus();
-    expect(upcomingTab).toHaveAttribute('aria-selected', 'true');
     await waitFor(() => {
+      expect(upcomingTab).toHaveAttribute('aria-selected', 'true');
       const upcomingPanel = screen.getByRole('tabpanel');
       expect(upcomingTab).toHaveAttribute('aria-controls', upcomingPanel.id);
       expect(upcomingPanel).toHaveAttribute('aria-labelledby', upcomingTab.id);
