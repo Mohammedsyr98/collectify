@@ -173,15 +173,11 @@ export function PaymentSchedulePage() {
                 ariaLabel={t('payments.schedule.list.pagination.label')}
                 canMoveToNextPage={schedule.pagination.canMoveToNextPage}
                 canMoveToPreviousPage={schedule.pagination.canMoveToPreviousPage}
-                currentPage={schedule.pagination.page}
                 isDisabled={schedule.isLoadingRows}
                 nextPageLabel={t('payments.schedule.list.pagination.nextPage')}
                 onNextPage={schedule.pagination.moveToNextPage}
-                onPageChange={schedule.pagination.moveToPage}
                 onPreviousPage={schedule.pagination.moveToPreviousPage}
-                pageLabel={(page) => t('payments.schedule.list.pagination.page', { page })}
                 previousPageLabel={t('payments.schedule.list.pagination.previousPage')}
-                totalPages={schedule.pagination.totalPages}
               />
             ) : null}
           </div>

@@ -66,7 +66,6 @@ export function usePaymentScheduleView() {
       canMoveToNextPage: page < totalPages,
       canMoveToPreviousPage: page > 1,
       moveToNextPage: () => setPage(page + 1),
-      moveToPage: (nextPage: number) => setPage(nextPage),
       moveToPreviousPage: () => setPage(page - 1),
       page,
       totalItems,

@@ -98,7 +98,7 @@ describe('PaymentSchedulePage', () => {
     expect(screen.getByTestId('router-location')).toHaveTextContent('/payment-schedule?period=upcoming&page=1');
   });
 
-  it('navigates directly to a numbered result page', async () => {
+  it('navigates between result pages with the shared Previous and Next controls', async () => {
     const user = userEvent.setup();
     server.use(
       http.get(`${getBackendUrl()}/payment-schedule`, ({ request }) => {
@@ -114,11 +114,18 @@ describe('PaymentSchedulePage', () => {
 
     renderPage();
 
-    const secondPage = await screen.findByRole('button', { name: 'Page 2' });
-    await user.click(secondPage);
+    const nextPage = await screen.findByRole('button', { name: 'Next page' });
+    expect(screen.queryByRole('button', { name: 'Page 2' })).not.toBeInTheDocument();
+    await user.click(nextPage);
 
     await waitFor(() => expect(screen.getByTestId('router-location')).toHaveTextContent(
       '/payment-schedule?page=2',
+    ));
+
+    await user.click(screen.getByRole('button', { name: 'Previous page' }));
+
+    await waitFor(() => expect(screen.getByTestId('router-location')).toHaveTextContent(
+      '/payment-schedule?page=1',
     ));
   });
 

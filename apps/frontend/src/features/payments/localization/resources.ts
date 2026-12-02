@@ -49,7 +49,6 @@ export const paymentResources = {
             pagination: {
               label: 'Payment schedule pages',
               nextPage: 'Next page',
-              page: 'Page {{page}}',
               previousPage: 'Previous page',
               range: '{{start}}–{{end}} of {{total}} targets',
             },
@@ -198,7 +197,6 @@ export const paymentResources = {
             pagination: {
               label: 'Ödeme takvimi sayfaları',
               nextPage: 'Sonraki sayfa',
-              page: 'Sayfa {{page}}',
               previousPage: 'Önceki sayfa',
               range: '{{total}} hedeften {{start}}–{{end}} arası',
             },
@@ -347,7 +345,6 @@ export const paymentResources = {
             pagination: {
               label: 'صفحات جدول الدفعات',
               nextPage: 'الصفحة التالية',
-              page: 'الصفحة {{page}}',
               previousPage: 'الصفحة السابقة',
               range: '{{start}}–{{end}} من أصل {{total}} هدف',
             },
