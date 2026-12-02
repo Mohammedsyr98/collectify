@@ -147,7 +147,7 @@ describe('App', () => {
     expect(screen.getByRole('link', { name: 'Customers', current: 'page' })).toBeInTheDocument();
   });
 
-  it('renders the authenticated customers route without enabling future sections', async () => {
+  it('renders the authenticated customers route with the payment schedule section enabled', async () => {
     mockSession(ownerSession);
 
     renderApp(['/customers']);
@@ -160,9 +160,9 @@ describe('App', () => {
       'aria-disabled',
       'true',
     );
-    expect(screen.getByRole('button', { name: 'Payments' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
+    expect(screen.getByRole('link', { name: 'Payment schedule' })).toHaveAttribute(
+      'href',
+      '/payment-schedule',
     );
     expect(screen.getByRole('button', { name: 'Settings' })).toHaveAttribute(
       'aria-disabled',

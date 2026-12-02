@@ -89,6 +89,7 @@ export const debtConstraints = {
   totalAmountPositive: 'debts_total_amount_positive',
   schedulePositionPositive: 'debt_schedule_items_position_positive',
   scheduleAmountPositive: 'debt_schedule_items_amount_positive',
+  scheduleDueDateIndex: 'debt_schedule_items_due_date_debt_id_idx',
   debtPositionUnique: 'debt_schedule_items_debt_id_position_unique',
 } as const;
 
@@ -169,6 +170,7 @@ export const debtScheduleItems = pgTable(
       sql`${table.position} > 0`,
     ),
     check(debtConstraints.scheduleAmountPositive, sql`${table.amount} > 0`),
+    index(debtConstraints.scheduleDueDateIndex).on(table.dueDate, table.debtId),
     unique(debtConstraints.debtPositionUnique).on(
       table.debtId,
       table.position,

@@ -62,7 +62,7 @@ describe('OwnerWorkspaceSidebar', () => {
     expect(screen.getByText('Collectify')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: workspaceLabels.customers })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: workspaceLabels.debts })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: workspaceLabels.payments })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: workspaceLabels.payments })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: workspaceLabels.settings })).toBeInTheDocument();
   });
 
@@ -83,7 +83,6 @@ describe('OwnerWorkspaceSidebar', () => {
 
     for (const itemName of [
       workspaceLabels.debts,
-      workspaceLabels.payments,
       workspaceLabels.settings,
     ]) {
       const futureItem = screen.getByRole('button', { name: itemName });
@@ -97,6 +96,11 @@ describe('OwnerWorkspaceSidebar', () => {
         }),
       ).toBeInTheDocument();
     }
+
+    expect(screen.getByRole('link', { name: workspaceLabels.payments })).toHaveAttribute(
+      'href',
+      '/payment-schedule',
+    );
   });
 
   it('shows the owner name and falls back to email when the name is missing', () => {

@@ -6,6 +6,53 @@ export const paymentResources = {
   en: {
     common: {
       payments: {
+        schedule: {
+          page: {
+            title: 'Payment schedule',
+            subtitle: 'See what customers owe now and what is due next.',
+          },
+          tabs: {
+            label: 'Payment schedule periods',
+            dueNow: 'Due now',
+            upcoming: 'Upcoming',
+          },
+          table: {
+            label: 'Payment schedule',
+            columns: {
+              customer: 'Customer',
+              debt: 'Debt',
+              plan: 'Plan',
+              dueDate: 'Due date',
+              amount: 'Target',
+              paid: 'Paid',
+              remaining: 'Remaining',
+            },
+            plan: {
+              onePayment: 'One payment',
+              installment: 'Installment {{position}}',
+            },
+            timing: {
+              overdue: 'Overdue',
+              dueToday: 'Due today',
+              upcoming: 'Upcoming',
+            },
+          },
+          list: {
+            loading: 'Loading payment schedule',
+            resultsAnnouncement: '{{period}}: {{count}} targets',
+            error: { title: 'Could not load payment schedule' },
+            empty: {
+              dueNow: 'Nothing is due now.',
+              upcoming: 'No upcoming payments.',
+              viewUpcoming: 'View {{count}} upcoming',
+            },
+            pagination: {
+              label: 'Payment schedule pages',
+              nextPage: 'Next page',
+              previousPage: 'Previous page',
+            },
+          },
+        },
         drawer: {
           changedFrom: 'Changed from {{description}}',
           crossCurrencyAmountReset: 'Enter an amount in the new currency; currencies are not converted.',
@@ -106,6 +153,53 @@ export const paymentResources = {
   tr: {
     common: {
       payments: {
+        schedule: {
+          page: {
+            title: 'Ödeme takvimi',
+            subtitle: 'Müşterilerin şimdi ve sırada ne kadar borcu olduğunu görün.',
+          },
+          tabs: {
+            label: 'Ödeme takvimi dönemleri',
+            dueNow: 'Şimdi vadesi gelen',
+            upcoming: 'Yaklaşan',
+          },
+          table: {
+            label: 'Ödeme takvimi',
+            columns: {
+              customer: 'Müşteri',
+              debt: 'Borç',
+              plan: 'Plan',
+              dueDate: 'Vade tarihi',
+              amount: 'Hedef',
+              paid: 'Ödenen',
+              remaining: 'Kalan',
+            },
+            plan: {
+              onePayment: 'Tek ödeme',
+              installment: 'Taksit {{position}}',
+            },
+            timing: {
+              overdue: 'Gecikmiş',
+              dueToday: 'Bugün vadesi',
+              upcoming: 'Yaklaşan',
+            },
+          },
+          list: {
+            loading: 'Ödeme takvimi yükleniyor',
+            resultsAnnouncement: '{{period}}: {{count}} hedef',
+            error: { title: 'Ödeme takvimi yüklenemedi' },
+            empty: {
+              dueNow: 'Şu anda vadesi gelen ödeme yok.',
+              upcoming: 'Yaklaşan ödeme yok.',
+              viewUpcoming: '{{count}} yaklaşan ödemeyi gör',
+            },
+            pagination: {
+              label: 'Ödeme takvimi sayfaları',
+              nextPage: 'Sonraki sayfa',
+              previousPage: 'Önceki sayfa',
+            },
+          },
+        },
         drawer: {
           changedFrom: '{{description}} hedefinden değiştirildi',
           crossCurrencyAmountReset: 'Para birimleri dönüştürülmez; yeni para biriminde bir tutar girin.',
@@ -206,6 +300,53 @@ export const paymentResources = {
   ar: {
     common: {
       payments: {
+        schedule: {
+          page: {
+            title: 'جدول الدفعات',
+            subtitle: 'اعرف ما يدين به العملاء الآن وما يستحق لاحقًا.',
+          },
+          tabs: {
+            label: 'فترات جدول الدفعات',
+            dueNow: 'مستحق الآن',
+            upcoming: 'قادم',
+          },
+          table: {
+            label: 'جدول الدفعات',
+            columns: {
+              customer: 'العميل',
+              debt: 'الدين',
+              plan: 'الخطة',
+              dueDate: 'تاريخ الاستحقاق',
+              amount: 'الهدف',
+              paid: 'المدفوع',
+              remaining: 'المتبقي',
+            },
+            plan: {
+              onePayment: 'دفعة واحدة',
+              installment: 'القسط {{position}}',
+            },
+            timing: {
+              overdue: 'متأخر',
+              dueToday: 'مستحق اليوم',
+              upcoming: 'قادم',
+            },
+          },
+          list: {
+            loading: 'جارٍ تحميل جدول الدفعات',
+            resultsAnnouncement: '{{period}}: {{count}} هدف',
+            error: { title: 'تعذر تحميل جدول الدفعات' },
+            empty: {
+              dueNow: 'لا توجد دفعات مستحقة الآن.',
+              upcoming: 'لا توجد دفعات قادمة.',
+              viewUpcoming: 'عرض {{count}} دفعات قادمة',
+            },
+            pagination: {
+              label: 'صفحات جدول الدفعات',
+              nextPage: 'الصفحة التالية',
+              previousPage: 'الصفحة السابقة',
+            },
+          },
+        },
         drawer: {
           changedFrom: 'تم التغيير من {{description}}',
           crossCurrencyAmountReset: 'لا يتم تحويل العملات؛ أدخل مبلغًا بالعملة الجديدة.',

@@ -22,6 +22,7 @@ import {
 import { replacePayment as sendReplacement } from '../api/replace-payment';
 import { deletePayment as sendDeletion } from '../api/delete-payment';
 import { paymentTargetListQueryKey } from './paymentTargetQueries';
+import { paymentScheduleListQueryKey } from './paymentScheduleQueries';
 
 async function invalidatePaymentData(
   queryClient: ReturnType<typeof useQueryClient>,
@@ -33,6 +34,9 @@ async function invalidatePaymentData(
     customerCache.invalidatePaymentHistory(queryClient, customerId),
     queryClient.invalidateQueries({
       queryKey: paymentTargetListQueryKey(customerId),
+    }),
+    queryClient.invalidateQueries({
+      queryKey: paymentScheduleListQueryKey(),
     }),
   ]);
 }

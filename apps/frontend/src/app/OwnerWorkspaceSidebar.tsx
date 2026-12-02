@@ -22,7 +22,7 @@ export type OwnerWorkspaceSession = AuthenticatedSession & {
 type NavigationItem = {
   Icon: LucideIcon;
   label: string;
-  to?: '/customers';
+  to?: '/customers' | '/payment-schedule';
 };
 
 export function OwnerWorkspaceSidebar({ session }: { session: OwnerWorkspaceSession }) {
@@ -44,6 +44,7 @@ export function OwnerWorkspaceSidebar({ session }: { session: OwnerWorkspaceSess
     {
       Icon: CreditCard,
       label: t('app.workspace.navigation.payments'),
+      to: '/payment-schedule',
     },
     {
       Icon: Settings,

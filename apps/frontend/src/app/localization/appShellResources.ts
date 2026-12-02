@@ -23,7 +23,7 @@ export const appShellResources = {
           navigation: {
             customers: 'Customers',
             debts: 'Debts',
-            payments: 'Payments',
+            payments: 'Payment schedule',
             settings: 'Settings',
           },
           navigationLabel: 'Workspace sections',
@@ -58,7 +58,7 @@ export const appShellResources = {
           navigation: {
             customers: 'Müşteriler',
             debts: 'Borçlar',
-            payments: 'Ödemeler',
+            payments: 'Ödeme takvimi',
             settings: 'Ayarlar',
           },
           navigationLabel: 'Çalışma alanı bölümleri',
@@ -92,7 +92,7 @@ export const appShellResources = {
           navigation: {
             customers: 'العملاء',
             debts: 'الديون',
-            payments: 'المدفوعات',
+            payments: 'جدول الدفعات',
             settings: 'الإعدادات',
           },
           navigationLabel: 'أقسام مساحة العمل',
