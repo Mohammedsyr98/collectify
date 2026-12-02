@@ -53,23 +53,22 @@ export function usePaymentScheduleView() {
     period,
     counts: response?.counts,
     isLoadingRows,
-    status: scheduleQuery.isError
+    error: scheduleQuery.isError
       ? {
-          kind: 'error' as const,
           isRetrying: scheduleQuery.isFetching,
           retry: scheduleQuery.refetch,
         }
-      : scheduleQuery.isSuccess && !isLoadingRows && totalItems === 0
-        ? { kind: 'empty' as const }
-        : { kind: 'ready' as const },
+      : undefined,
+    isEmpty: !scheduleQuery.isError
+      && scheduleQuery.isSuccess
+      && !isLoadingRows
+      && totalItems === 0,
+    totalItems,
     pagination: {
       canMoveToNextPage: page < totalPages,
       canMoveToPreviousPage: page > 1,
       moveToNextPage: () => setPage(page + 1),
       moveToPreviousPage: () => setPage(page - 1),
-      page,
-      totalItems,
-      totalPages,
       showsControls: Boolean(response && totalPages > 1),
     },
     selectPeriod,

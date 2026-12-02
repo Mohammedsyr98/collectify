@@ -75,6 +75,7 @@ describe('PaymentSchedulePage', () => {
     );
     expect(screen.getByRole('tab', { name: /Upcoming \(2\)/ })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: '$75.00' })).toBeInTheDocument();
+    expect(screen.queryByText('1–1 of 1 targets')).not.toBeInTheDocument();
   });
 
   it('offers upcoming work when due now is empty', async () => {
@@ -135,14 +136,20 @@ describe('PaymentSchedulePage', () => {
 
     const dueNowTab = await screen.findByRole('tab', { name: /Due now/ });
     const upcomingTab = screen.getByRole('tab', { name: /Upcoming/ });
+    const dueNowPanel = screen.getByRole('tabpanel');
+    expect(dueNowTab).toHaveAttribute('aria-controls', dueNowPanel.id);
+    expect(dueNowPanel).toHaveAttribute('aria-labelledby', dueNowTab.id);
     dueNowTab.focus();
 
     await user.keyboard('{ArrowRight}');
 
     expect(upcomingTab).toHaveFocus();
     expect(upcomingTab).toHaveAttribute('aria-selected', 'true');
-    expect(upcomingTab).toHaveAttribute('aria-controls', 'payment-schedule-panel');
-    expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', upcomingTab.id);
+    await waitFor(() => {
+      const upcomingPanel = screen.getByRole('tabpanel');
+      expect(upcomingTab).toHaveAttribute('aria-controls', upcomingPanel.id);
+      expect(upcomingPanel).toHaveAttribute('aria-labelledby', upcomingTab.id);
+    });
   });
 
   function renderPage(initialEntries: string[] = ['/payment-schedule']) {

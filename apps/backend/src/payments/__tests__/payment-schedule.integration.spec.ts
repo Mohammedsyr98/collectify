@@ -33,7 +33,7 @@ describe('payment schedule routes', () => {
     await backend?.app.close();
   });
 
-  it('returns the selected period, both counts, and only remaining schedule items in order', async () => {
+  it('lists remaining due-now and upcoming items, reports counts, and orders by due date', async () => {
     const owner = await signUpOwner('payment-schedule-owner@example.com');
     const businessDate = getIstanbulBusinessDate(new Date());
     await insertCustomer(owner.ownerProfileId, 'schedule_customer');
@@ -42,8 +42,8 @@ describe('payment schedule routes', () => {
       customerId: 'schedule_customer',
       description: 'Office equipment',
       scheduleItems: [
-        { id: 'schedule_overdue', position: 1, amount: '100.00', dueDate: shiftIsoDate(businessDate, -1) },
-        { id: 'schedule_today', position: 2, amount: '100.00', dueDate: businessDate },
+        { id: 'schedule_overdue', position: 2, amount: '100.00', dueDate: shiftIsoDate(businessDate, -1) },
+        { id: 'schedule_today', position: 1, amount: '100.00', dueDate: businessDate },
         { id: 'schedule_upcoming', position: 3, amount: '100.00', dueDate: shiftIsoDate(businessDate, 1) },
         { id: 'schedule_paid', position: 4, amount: '100.00', dueDate: shiftIsoDate(businessDate, 2) },
       ],
