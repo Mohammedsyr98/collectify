@@ -1,0 +1,416 @@
+import '@testing-library/jest-dom/vitest';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { Route, Routes } from 'react-router';
+
+import type {
+  PaymentScheduleListResponse,
+  PaymentTarget,
+} from '@collectify/contracts';
+
+import { getBackendUrl } from '@/shared/api';
+import { localeStorageKey, sharedLocalizationResources } from '@/shared/localization';
+import { server } from '@/shared/test';
+
+import { paymentResources } from '@/features/payments';
+import { PaymentSchedulePage } from '../PaymentSchedulePage';
+import { renderWithAppProviders, RouterLocationProbe } from './render';
+
+const scheduleRow: PaymentScheduleListResponse['items'][number] = {
+  scheduleItemId: 'schedule_1',
+  customerId: 'customer_1',
+  customerName: 'Acme Market',
+  customerCode: 'ACME',
+  debtId: 'debt_1',
+  debtDescription: 'Office equipment',
+  debtVersion: 3,
+  currency: 'USD',
+  plan: { type: 'onePayment' },
+  amount: '100.00',
+  paidAmount: '25.00',
+  remainingAmount: '75.00',
+  dueDate: '2026-12-01',
+  timing: 'dueToday',
+  paymentState: 'partiallyPaid',
+};
+
+const scheduleResponse: PaymentScheduleListResponse = {
+  period: 'dueNow',
+  items: [scheduleRow],
+  page: 1,
+  pageSize: 25,
+  totalItems: 1,
+  totalPages: 1,
+  counts: { dueNow: 1, upcoming: 2 },
+};
+
+const replacementRow: PaymentScheduleListResponse['items'][number] = {
+  ...scheduleRow,
+  scheduleItemId: 'schedule_next',
+  customerId: 'customer_2',
+  customerName: 'Mina Atelier',
+  customerCode: 'MINA',
+  debtId: 'debt_2',
+  debtDescription: 'Workshop supplies',
+  debtVersion: 1,
+  amount: '50.00',
+  paidAmount: '0.00',
+  remainingAmount: '50.00',
+  dueDate: '2026-12-02',
+  paymentState: 'unpaid',
+};
+
+const onlyTarget: PaymentTarget = {
+  scheduleItemId: scheduleRow.scheduleItemId,
+  debtId: scheduleRow.debtId,
+  debtDescription: scheduleRow.debtDescription,
+  debtVersion: scheduleRow.debtVersion,
+  currency: scheduleRow.currency,
+  plan: scheduleRow.plan,
+  amount: scheduleRow.amount,
+  availableToPayAmount: scheduleRow.remainingAmount,
+  dueDate: scheduleRow.dueDate,
+  timing: scheduleRow.timing,
+  paymentState: scheduleRow.paymentState,
+};
+
+const alternateTarget: PaymentTarget = {
+  ...onlyTarget,
+  scheduleItemId: 'schedule_2',
+  debtId: 'debt_2',
+  debtDescription: 'Additional services',
+  debtVersion: 4,
+  availableToPayAmount: '40.00',
+  paymentState: 'unpaid',
+  plan: { type: 'installment', position: 2 },
+};
+
+describe('PaymentSchedulePage payment action', () => {
+  beforeEach(() => {
+    server.use(
+      http.get(`${getBackendUrl()}/payment-schedule`, () =>
+        HttpResponse.json(scheduleResponse),
+      ),
+      http.get(`${getBackendUrl()}/customers/:customerId/payment-targets`, () =>
+        HttpResponse.json({
+          items: [onlyTarget],
+          page: 1,
+          pageSize: 10,
+          totalItems: 1,
+          totalPages: 1,
+        }),
+      ),
+    );
+  });
+
+  afterEach(() => {
+    cleanup();
+    window.localStorage.removeItem(localeStorageKey);
+  });
+
+  it('opens the shared drawer on the row target and hides Change target when no alternative exists', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await screen.findByRole('link', { name: 'Acme Market' });
+    await user.click(screen.getByRole('button', { name: 'Record payment' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Record payment' });
+    expect(within(dialog).getByRole('heading', { name: 'Office equipment' })).toBeInTheDocument();
+    expect(within(dialog).getByLabelText('Payment amount')).toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Change target' })).not.toBeInTheDocument();
+  });
+
+  it('offers the existing target picker when another eligible target belongs to the same customer', async () => {
+    const user = userEvent.setup();
+    let requestedCustomerId: string | undefined;
+    server.use(
+      http.get(`${getBackendUrl()}/customers/:customerId/payment-targets`, ({ params }) => {
+        requestedCustomerId = String(params.customerId);
+        return HttpResponse.json({
+          items: [onlyTarget, alternateTarget],
+          page: 1,
+          pageSize: 10,
+          totalItems: 2,
+          totalPages: 1,
+        });
+      }),
+    );
+    renderPage();
+
+    await screen.findByRole('link', { name: 'Acme Market' });
+    await user.click(screen.getByRole('button', { name: 'Record payment' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Record payment' });
+    await user.click(await within(dialog).findByRole('button', { name: 'Change target' }));
+    await user.click(await within(dialog).findByRole('button', { name: /Additional services/ }));
+
+    expect(requestedCustomerId).toBe('customer_1');
+    expect(within(dialog).getByRole('heading', { name: 'Additional services' })).toBeInTheDocument();
+  });
+
+  it('refreshes partial-payment amounts and announces success while returning focus to the row action', async () => {
+    const user = userEvent.setup();
+    let currentResponse = scheduleResponse;
+    server.use(
+      http.get(`${getBackendUrl()}/payment-schedule`, () =>
+        HttpResponse.json(currentResponse),
+      ),
+      http.post(`${getBackendUrl()}/customers/:customerId/payments`, async ({ request }) => {
+        currentResponse = {
+          ...scheduleResponse,
+          items: [{ ...scheduleRow, paidAmount: '50.00', remainingAmount: '50.00' }],
+        };
+        return createPaymentResponse(await request.json());
+      }),
+    );
+    renderPage();
+
+    await screen.findByRole('link', { name: 'Acme Market' });
+    const recordButton = screen.getByRole('button', { name: 'Record payment' });
+    await user.click(recordButton);
+    const dialog = await screen.findByRole('dialog', { name: 'Record payment' });
+    const amountInput = within(dialog).getByLabelText('Payment amount');
+    await user.type(amountInput, '25.00');
+    await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
+
+    expect(await screen.findAllByRole('cell', { name: '$50.00' })).toHaveLength(2);
+    expect(await screen.findByRole('status', { name: 'Payment recorded' })).toHaveTextContent(
+      'The payment was recorded and balances were updated.',
+    );
+    expect(recordButton).toHaveFocus();
+  }, 10_000);
+
+  it('removes a fully paid row, fills the visible vacancy, updates counts, and focuses the page heading', async () => {
+    const user = userEvent.setup();
+    let currentResponse: PaymentScheduleListResponse = {
+      ...scheduleResponse,
+      totalItems: 2,
+      counts: { dueNow: 2, upcoming: 2 },
+    };
+    server.use(
+      http.get(`${getBackendUrl()}/payment-schedule`, () =>
+        HttpResponse.json(currentResponse),
+      ),
+      http.post(`${getBackendUrl()}/customers/:customerId/payments`, async ({ request }) => {
+        currentResponse = {
+          ...scheduleResponse,
+          items: [replacementRow],
+          counts: { dueNow: 1, upcoming: 2 },
+        };
+        return createPaymentResponse(await request.json());
+      }),
+    );
+    renderPage();
+
+    await screen.findByRole('link', { name: 'Acme Market' });
+    await user.click(screen.getByRole('button', { name: 'Record payment' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Record payment' });
+    await user.type(within(dialog).getByLabelText('Payment amount'), '75.00');
+    await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
+
+    expect(await screen.findByRole('link', { name: 'Mina Atelier' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Acme Market' })).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Due now (1)' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Upcoming (2)' })).toBeInTheDocument();
+    expect(await screen.findByRole('status', { name: 'Payment recorded' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Payment schedule' })).toHaveFocus();
+  });
+
+  it('moves back from an invalid final page after payment while preserving schedule filters', async () => {
+    const user = userEvent.setup();
+    const lastPageRow = { ...scheduleRow, timing: 'upcoming' as const };
+    const replacementUpcomingRow = {
+      ...replacementRow,
+      customerId: scheduleRow.customerId,
+      customerName: scheduleRow.customerName,
+      customerCode: scheduleRow.customerCode,
+      timing: 'upcoming' as const,
+    };
+    const requestedUrls: URL[] = [];
+    let paymentRecorded = false;
+    server.use(
+      http.get(`${getBackendUrl()}/payment-schedule`, ({ request }) => {
+        const url = new URL(request.url);
+        requestedUrls.push(url);
+        const page = Number(url.searchParams.get('page') ?? '1');
+
+        if (!paymentRecorded) {
+          return HttpResponse.json({
+            ...scheduleResponse,
+            period: 'upcoming',
+            items: [lastPageRow],
+            page: 2,
+            totalItems: 26,
+            totalPages: 2,
+            counts: { dueNow: 4, upcoming: 26 },
+          });
+        }
+
+        if (page === 2) {
+          return HttpResponse.json({
+            ...scheduleResponse,
+            period: 'upcoming',
+            items: [],
+            page: 2,
+            totalItems: 25,
+            totalPages: 1,
+            counts: { dueNow: 4, upcoming: 25 },
+          });
+        }
+
+        return HttpResponse.json({
+          ...scheduleResponse,
+          period: 'upcoming',
+          items: [replacementUpcomingRow],
+          page: 1,
+          totalItems: 25,
+          totalPages: 1,
+          counts: { dueNow: 4, upcoming: 25 },
+        });
+      }),
+      http.post(`${getBackendUrl()}/customers/:customerId/payments`, async ({ request }) => {
+        paymentRecorded = true;
+        return createPaymentResponse(await request.json());
+      }),
+    );
+    renderPage(['/payment-schedule?period=upcoming&page=2&search=acme&currency=USD']);
+
+    await screen.findByRole('link', { name: 'Acme Market' });
+    await user.click(screen.getByRole('button', { name: 'Record payment' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Record payment' });
+    await user.type(within(dialog).getByLabelText('Payment amount'), '75.00');
+    await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
+
+    expect(await screen.findByText('Workshop supplies')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId('router-location')).toHaveTextContent(
+        '/payment-schedule?period=upcoming&page=1&search=acme&currency=USD',
+      );
+    });
+    expect(screen.getByRole('tab', { name: 'Due now (4)' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Upcoming (25)' })).toBeInTheDocument();
+    expect(
+      requestedUrls.some(
+        (url) =>
+          url.searchParams.get('period') === 'upcoming' &&
+          url.searchParams.get('page') === '1' &&
+          url.searchParams.get('search') === 'acme' &&
+          url.searchParams.get('currency') === 'USD',
+      ),
+    ).toBe(true);
+    expect(screen.getByRole('heading', { name: 'Payment schedule' })).toHaveFocus();
+  });
+
+  it('keeps the draft and schedule visible after a payment conflict', async () => {
+    const user = userEvent.setup();
+    let scheduleRequests = 0;
+    server.use(
+      http.get(`${getBackendUrl()}/payment-schedule`, () => {
+        scheduleRequests += 1;
+        return HttpResponse.json(scheduleResponse);
+      }),
+      http.post(`${getBackendUrl()}/customers/:customerId/payments`, () =>
+        HttpResponse.json(
+          { code: 'PAYMENT_DEBT_VERSION_CONFLICT', message: 'Debt changed' },
+          { status: 409 },
+        ),
+      ),
+    );
+    renderPage();
+
+    await screen.findByRole('link', { name: 'Acme Market' });
+    await user.click(screen.getByRole('button', { name: 'Record payment' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Record payment' });
+    const amountInput = within(dialog).getByLabelText('Payment amount');
+    await user.type(amountInput, '20.00');
+    await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
+
+    expect(await screen.findByRole('alert', { name: 'Payment could not be recorded' })).toBeInTheDocument();
+    expect(within(dialog).getByLabelText('Payment amount')).toHaveValue('20.00');
+    expect(screen.getByRole('link', { name: 'Acme Market', hidden: true })).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: '$75.00', hidden: true })).toBeInTheDocument();
+    expect(scheduleRequests).toBe(1);
+  });
+
+  it('keeps the draft and schedule visible after a network failure', async () => {
+    const user = userEvent.setup();
+    let scheduleRequests = 0;
+    server.use(
+      http.get(`${getBackendUrl()}/payment-schedule`, () => {
+        scheduleRequests += 1;
+        return HttpResponse.json(scheduleResponse);
+      }),
+      http.post(`${getBackendUrl()}/customers/:customerId/payments`, () =>
+        HttpResponse.error(),
+      ),
+    );
+    renderPage();
+
+    await screen.findByRole('link', { name: 'Acme Market' });
+    await user.click(screen.getByRole('button', { name: 'Record payment' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Record payment' });
+    const amountInput = within(dialog).getByLabelText('Payment amount');
+    await user.type(amountInput, '20.00');
+    await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
+
+    expect(await screen.findByRole('alert', { name: 'Payment could not be recorded' })).toHaveTextContent(
+      sharedLocalizationResources.en.common.errors.genericDescription,
+    );
+    expect(within(dialog).getByLabelText('Payment amount')).toHaveValue('20.00');
+    expect(screen.getByRole('cell', { name: '$75.00', hidden: true })).toBeInTheDocument();
+    expect(scheduleRequests).toBe(1);
+  });
+
+  it('localizes the row action and page direction in Arabic', async () => {
+    window.localStorage.setItem(localeStorageKey, 'ar');
+    renderPage();
+
+    expect(
+      await screen.findByRole('button', {
+        name: paymentResources.ar.common.payments.schedule.table.actions.recordPayment,
+      }),
+    ).toBeInTheDocument();
+    expect(document.documentElement).toHaveAttribute('lang', 'ar');
+    expect(document.documentElement).toHaveAttribute('dir', 'rtl');
+  });
+
+  function renderPage(initialEntries = ['/payment-schedule']) {
+    return renderWithAppProviders(
+      <>
+        <Routes>
+          <Route element={<PaymentSchedulePage />} path="/payment-schedule" />
+        </Routes>
+        <RouterLocationProbe />
+      </>,
+      { initialEntries, resources: [paymentResources] },
+    );
+  }
+});
+
+function createPaymentResponse(requestBody: unknown) {
+  const request = requestBody as {
+    amount: string;
+    idempotencyKey: string;
+    note: string | null;
+    paymentDate: string;
+    targetScheduleItemId: string;
+  };
+
+  return HttpResponse.json(
+    {
+      payment: {
+        id: 'payment_recorded',
+        scheduleItemId: request.targetScheduleItemId,
+        amount: request.amount,
+        paymentDate: request.paymentDate,
+        note: request.note,
+        idempotencyKey: request.idempotencyKey,
+        createdAt: '2026-12-03T00:00:00.000Z',
+        updatedAt: '2026-12-03T00:00:00.000Z',
+      },
+    },
+    { status: 201 },
+  );
+}

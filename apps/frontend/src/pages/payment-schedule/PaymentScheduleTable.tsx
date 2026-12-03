@@ -12,14 +12,16 @@ import {
 type PaymentScheduleTableProps = {
   isLoading: boolean;
   items: readonly PaymentScheduleRow[];
+  onRecordPayment: (row: PaymentScheduleRow, returnFocusTarget: HTMLButtonElement) => void;
 };
 
 const skeletonRows = Array.from({ length: 6 }, (_, index) => index);
-const skeletonCellWidths = ['w-36', 'w-32', 'w-24', 'w-28', 'w-24', 'w-24', 'w-24'];
+const skeletonCellWidths = ['w-36', 'w-32', 'w-24', 'w-28', 'w-24', 'w-24', 'w-24', 'w-28'];
 
 export function PaymentScheduleTable({
   isLoading,
   items,
+  onRecordPayment,
 }: PaymentScheduleTableProps) {
   const { t } = useTranslation();
   const { locale } = useLocalization();
@@ -31,6 +33,7 @@ export function PaymentScheduleTable({
     t('payments.schedule.table.columns.amount'),
     t('payments.schedule.table.columns.paid'),
     t('payments.schedule.table.columns.remaining'),
+    t('payments.schedule.table.columns.actions'),
   ];
 
   return (
@@ -109,6 +112,15 @@ export function PaymentScheduleTable({
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 font-black">
                       {formatCurrencyAmount(item.remainingAmount, item.currency, locale)}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3">
+                      <button
+                        className="cursor-pointer rounded-[5px] border border-border bg-background px-3 py-2 text-[0.76rem] font-extrabold text-foreground transition hover:bg-muted"
+                        onClick={(event) => onRecordPayment(item, event.currentTarget)}
+                        type="button"
+                      >
+                        {t('payments.schedule.table.actions.recordPayment')}
+                      </button>
                     </td>
                   </tr>
                 ))}

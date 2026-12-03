@@ -32,6 +32,10 @@ export const paymentResources = {
               amount: 'Target',
               paid: 'Paid',
               remaining: 'Remaining',
+              actions: 'Actions',
+            },
+            actions: {
+              recordPayment: 'Record payment',
             },
             plan: {
               onePayment: 'One payment',
@@ -186,6 +190,10 @@ export const paymentResources = {
               amount: 'Hedef',
               paid: 'Ödenen',
               remaining: 'Kalan',
+              actions: 'İşlemler',
+            },
+            actions: {
+              recordPayment: 'Ödeme kaydet',
             },
             plan: {
               onePayment: 'Tek ödeme',
@@ -340,6 +348,10 @@ export const paymentResources = {
               amount: 'الهدف',
               paid: 'المدفوع',
               remaining: 'المتبقي',
+              actions: 'الإجراءات',
+            },
+            actions: {
+              recordPayment: 'تسجيل الدفعة',
             },
             plan: {
               onePayment: 'دفعة واحدة',

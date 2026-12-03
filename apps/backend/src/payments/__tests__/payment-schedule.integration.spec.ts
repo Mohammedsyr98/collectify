@@ -1,6 +1,7 @@
 import {
   paymentScheduleListResponseSchema,
   paymentSchedulePageSize,
+  recordPaymentResponseSchema,
 } from '@collectify/contracts';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
@@ -338,6 +339,64 @@ describe('payment schedule routes', () => {
       'schedule_bounded_item_25',
     ]);
     expect(secondPage.page).toBe(2);
+  });
+
+  it('fills the due-now page after a full payment and returns refreshed period counts', async () => {
+    const owner = await signUpOwner('payment-schedule-payment-refill@example.com');
+    const businessDate = getIstanbulBusinessDate(new Date());
+    await insertCustomer(owner.ownerProfileId, 'schedule_refill_customer');
+    const dueItems = Array.from({ length: paymentSchedulePageSize + 1 }, (_, index) => ({
+      id: `schedule_refill_due_${String(index).padStart(2, '0')}`,
+      position: index + 1,
+      amount: '100.00',
+      dueDate: shiftIsoDate(businessDate, index - paymentSchedulePageSize),
+    }));
+    const upcomingItem = {
+      id: 'schedule_refill_upcoming',
+      position: dueItems.length + 1,
+      amount: '100.00',
+      dueDate: shiftIsoDate(businessDate, 1),
+    };
+    await insertDebt({
+      id: 'schedule_refill_debt',
+      customerId: 'schedule_refill_customer',
+      description: 'Schedule refill debt',
+      totalAmount: '2700.00',
+      scheduleItems: [...dueItems, upcomingItem],
+    });
+
+    const paymentResponse = await fetch(
+      `${backend!.baseUrl}/customers/schedule_refill_customer/payments`,
+      {
+        method: 'POST',
+        headers: {
+          cookie: owner.cookieHeader,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          targetScheduleItemId: dueItems[0]!.id,
+          amount: '100.00',
+          paymentDate: businessDate,
+          expectedDebtVersion: 1,
+          idempotencyKey: '10000000-0000-4000-8000-000000000219',
+        }),
+      },
+    );
+    expect(paymentResponse.status).toBe(201);
+    expect(recordPaymentResponseSchema.parse(await paymentResponse.json()).payment).toMatchObject({
+      scheduleItemId: dueItems[0]!.id,
+      amount: '100.00',
+    });
+
+    const refreshed = await getPaymentSchedule(owner.cookieHeader, { page: '1' });
+
+    expect(refreshed.counts).toEqual({ dueNow: paymentSchedulePageSize, upcoming: 1 });
+    expect(refreshed.totalItems).toBe(paymentSchedulePageSize);
+    expect(refreshed.totalPages).toBe(1);
+    expect(refreshed.items).toHaveLength(paymentSchedulePageSize);
+    expect(refreshed.items.map(({ scheduleItemId }) => scheduleItemId)).toEqual(
+      dueItems.slice(1).map(({ id }) => id),
+    );
   });
 
   async function getPaymentSchedule(
