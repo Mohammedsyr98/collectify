@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 
 import { useLocalization } from '@/shared/localization';
 import { PaginationControls } from '@/shared/ui/pagination';
+import { SearchField } from '@/shared/ui/search';
+import { SegmentedControl } from '@/shared/ui/segmented-control';
 
 import { PaymentScheduleTable } from './PaymentScheduleTable';
 import { usePaymentScheduleView } from './usePaymentScheduleView';
@@ -29,7 +31,7 @@ export function PaymentSchedulePage() {
         }}
         value={schedule.period}
       >
-        <div className="mx-auto grid h-full min-h-0 w-full max-w-6xl grid-rows-[auto_auto_minmax(0,1fr)_auto] gap-5">
+        <div className="mx-auto grid h-full min-h-0 w-full max-w-6xl grid-rows-[auto_auto_auto_minmax(0,1fr)_auto] gap-5">
           <header className="grid gap-1">
             <h1 className="m-0 text-[1.65rem] font-black leading-tight tracking-normal">
               {t('payments.schedule.page.title')}
@@ -49,6 +51,32 @@ export function PaymentSchedulePage() {
             </p>
           </header>
 
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(18rem,auto)] sm:items-end">
+            <SearchField
+              ariaLabel={t('payments.schedule.filters.searchLabel')}
+              className="max-w-2xl"
+              onChange={schedule.search.onChange}
+              placeholder={t('payments.schedule.filters.searchPlaceholder')}
+              value={schedule.search.value}
+            />
+            <div className="grid gap-1.5">
+              <span className="text-[0.72rem] font-bold text-muted-foreground">
+                {t('payments.schedule.filters.currencyLabel')}
+              </span>
+              <SegmentedControl
+                ariaLabel={t('payments.schedule.filters.currencyLabel')}
+                onChange={schedule.selectCurrency}
+                options={[
+                  { label: t('payments.schedule.filters.allCurrencies'), value: 'all' },
+                  { label: 'TRY', value: 'TRY' },
+                  { label: 'USD', value: 'USD' },
+                  { label: 'EUR', value: 'EUR' },
+                ]}
+                value={schedule.currency}
+              />
+            </div>
+          </div>
+
           <Tabs.List aria-label={t('payments.schedule.tabs.label')} className="flex gap-2">
             <Tabs.Trigger
               className="min-h-10 rounded-[5px] border px-4 text-[0.78rem] font-extrabold transition data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=inactive]:border-border data-[state=inactive]:bg-card data-[state=inactive]:text-muted-foreground data-[state=inactive]:hover:bg-muted data-[state=inactive]:hover:text-foreground"
@@ -66,7 +94,11 @@ export function PaymentSchedulePage() {
             </Tabs.Trigger>
           </Tabs.List>
 
-          <Tabs.Content className="min-h-0 overflow-hidden" value={schedule.period}>
+          <Tabs.Content
+            aria-busy={schedule.isFetching || undefined}
+            className="min-h-0 overflow-hidden"
+            value={schedule.period}
+          >
             {schedule.error ? (
               <section
                 aria-label={t('payments.schedule.list.error.title')}
@@ -97,9 +129,11 @@ export function PaymentSchedulePage() {
             {schedule.isEmpty ? (
               <section className="self-start rounded-md border border-dashed border-border bg-card p-8 text-center">
                 <p className="m-0 text-[0.9rem] font-bold text-muted-foreground">
-                  {schedule.period === 'dueNow'
-                    ? t('payments.schedule.list.empty.dueNow')
-                    : t('payments.schedule.list.empty.upcoming')}
+                  {schedule.hasActiveFilters
+                    ? t('payments.schedule.list.empty.filtered')
+                    : schedule.period === 'dueNow'
+                      ? t('payments.schedule.list.empty.dueNow')
+                      : t('payments.schedule.list.empty.upcoming')}
                 </p>
                 {schedule.period === 'dueNow' && upcomingCount ? (
                   <button
@@ -115,7 +149,7 @@ export function PaymentSchedulePage() {
 
             {!schedule.isEmpty && (!schedule.error || schedule.items.length > 0) ? (
               <div className="h-full min-h-0 transition-opacity">
-                {schedule.isLoadingRows ? (
+                {schedule.isFetching ? (
                   <p className="sr-only" role="status">
                     {t('payments.schedule.list.loading')}
                   </p>
@@ -130,7 +164,7 @@ export function PaymentSchedulePage() {
               ariaLabel={t('payments.schedule.list.pagination.label')}
               canMoveToNextPage={schedule.pagination.canMoveToNextPage}
               canMoveToPreviousPage={schedule.pagination.canMoveToPreviousPage}
-              isDisabled={schedule.isLoadingRows}
+              isDisabled={schedule.isFetching}
               nextPageLabel={t('payments.schedule.list.pagination.nextPage')}
               onNextPage={schedule.pagination.moveToNextPage}
               onPreviousPage={schedule.pagination.moveToPreviousPage}

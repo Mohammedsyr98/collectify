@@ -128,6 +128,208 @@ describe('payment schedule routes', () => {
     expect(body.counts).toEqual({ dueNow: 1, upcoming: 0 });
   });
 
+  it('searches by customer name, code, phone, and debt description', async () => {
+    const owner = await signUpOwner('payment-schedule-search-owner@example.com');
+    const businessDate = getIstanbulBusinessDate(new Date());
+    const searchCases = [
+      {
+        customerId: 'schedule_search_name',
+        name: 'Mina Atelier',
+        code: 'ATELIER-01',
+        phoneNumber: '+90 555 000 0001',
+        description: 'Workshop supplies',
+        search: 'mina',
+      },
+      {
+        customerId: 'schedule_search_code',
+        name: 'Code Customer',
+        code: 'CARBON-42',
+        phoneNumber: '+90 555 000 0002',
+        description: 'Workshop supplies',
+        search: 'carbon-42',
+      },
+      {
+        customerId: 'schedule_search_phone',
+        name: 'Phone Customer',
+        code: 'PHONE-03',
+        phoneNumber: '+90 532 444 0088',
+        description: 'Workshop supplies',
+        search: '444 0088',
+      },
+      {
+        customerId: 'schedule_search_description',
+        name: 'Description Customer',
+        code: 'DESC-04',
+        phoneNumber: '+90 555 000 0004',
+        description: 'Boiler service',
+        search: 'boiler',
+      },
+    ];
+
+    for (const [index, searchCase] of searchCases.entries()) {
+      await insertCustomer(owner.ownerProfileId, searchCase.customerId, searchCase);
+      await insertDebt({
+        id: `schedule_search_debt_${index}`,
+        customerId: searchCase.customerId,
+        description: searchCase.description,
+        scheduleItems: [
+          {
+            id: `schedule_search_item_${index}`,
+            position: 1,
+            amount: '100.00',
+            dueDate: businessDate,
+          },
+        ],
+      });
+    }
+
+    for (const [index, searchCase] of searchCases.entries()) {
+      const url = new URL(`${backend!.baseUrl}/payment-schedule`);
+      url.searchParams.set('search', searchCase.search);
+      const response = await fetch(url, { headers: { cookie: owner.cookieHeader } });
+      expect(response.status).toBe(200);
+      const body = paymentScheduleListResponseSchema.parse(await response.json());
+
+      expect(body.items.map(({ scheduleItemId }) => scheduleItemId)).toEqual([
+        `schedule_search_item_${index}`,
+      ]);
+    }
+  });
+
+  it('filters period rows by search and currency while keeping matching period counts', async () => {
+    const owner = await signUpOwner('payment-schedule-filter-counts@example.com');
+    const businessDate = getIstanbulBusinessDate(new Date());
+    await insertCustomer(owner.ownerProfileId, 'schedule_filter_silver', {
+      name: 'Silver Studio',
+    });
+    await insertCustomer(owner.ownerProfileId, 'schedule_filter_gold', {
+      name: 'Gold Studio',
+    });
+    await insertDebt({
+      id: 'schedule_filter_usd_debt',
+      customerId: 'schedule_filter_silver',
+      description: 'USD items',
+      currency: 'USD',
+      scheduleItems: [
+        { id: 'schedule_filter_usd_due', position: 1, amount: '100.00', dueDate: businessDate },
+        {
+          id: 'schedule_filter_usd_upcoming',
+          position: 2,
+          amount: '100.00',
+          dueDate: shiftIsoDate(businessDate, 1),
+        },
+      ],
+    });
+    await insertDebt({
+      id: 'schedule_filter_eur_debt',
+      customerId: 'schedule_filter_silver',
+      description: 'EUR item',
+      currency: 'EUR',
+      scheduleItems: [
+        { id: 'schedule_filter_eur_due', position: 1, amount: '100.00', dueDate: businessDate },
+      ],
+    });
+    await insertDebt({
+      id: 'schedule_filter_other_debt',
+      customerId: 'schedule_filter_gold',
+      description: 'Other customer item',
+      currency: 'USD',
+      scheduleItems: [
+        { id: 'schedule_filter_other_due', position: 1, amount: '100.00', dueDate: businessDate },
+      ],
+    });
+
+    const filteredDueNow = await getPaymentSchedule(owner.cookieHeader, {
+      search: 'silver',
+      currency: 'USD',
+    });
+    expect(filteredDueNow.items.map(({ scheduleItemId }) => scheduleItemId)).toEqual([
+      'schedule_filter_usd_due',
+    ]);
+    expect(filteredDueNow.totalItems).toBe(1);
+    expect(filteredDueNow.counts).toEqual({ dueNow: 1, upcoming: 1 });
+
+    const filteredUpcoming = await getPaymentSchedule(owner.cookieHeader, {
+      period: 'upcoming',
+      search: 'silver',
+      currency: 'USD',
+    });
+    expect(filteredUpcoming.items.map(({ scheduleItemId }) => scheduleItemId)).toEqual([
+      'schedule_filter_usd_upcoming',
+    ]);
+    expect(filteredUpcoming.counts).toEqual({ dueNow: 1, upcoming: 1 });
+
+    const allCurrencies = await getPaymentSchedule(owner.cookieHeader, {
+      search: 'silver',
+    });
+    expect(allCurrencies.counts).toEqual({ dueNow: 2, upcoming: 1 });
+  });
+
+  it('returns the globally ordered schedule in pages of 25 rows', async () => {
+    const owner = await signUpOwner('payment-schedule-bounded-page@example.com');
+    const businessDate = getIstanbulBusinessDate(new Date());
+    await insertCustomer(owner.ownerProfileId, 'schedule_bounded_customer');
+
+    for (const debtNumber of [1, 2]) {
+      const firstItemNumber = (debtNumber - 1) * 13;
+      const scheduleItems = Array.from({ length: 13 }, (_, index) => {
+        const itemNumber = firstItemNumber + index;
+        return {
+          id: `schedule_bounded_item_${String(itemNumber).padStart(2, '0')}`,
+          position: index + 1,
+          amount: '100.00',
+          dueDate: shiftIsoDate(businessDate, itemNumber - 25),
+        };
+      });
+      await insertDebt({
+        id: `schedule_bounded_debt_${debtNumber}`,
+        customerId: 'schedule_bounded_customer',
+        description: `Debt ${debtNumber}`,
+        totalAmount: '1300.00',
+        scheduleItems,
+      });
+    }
+
+    const firstPage = await getPaymentSchedule(owner.cookieHeader, { page: '1' });
+    expect(firstPage.items).toHaveLength(paymentSchedulePageSize);
+    expect(firstPage.items.map(({ scheduleItemId }) => scheduleItemId)).toEqual(
+      Array.from({ length: 25 }, (_, index) =>
+        `schedule_bounded_item_${String(index).padStart(2, '0')}`,
+      ),
+    );
+    expect(firstPage.items.map(({ dueDate }) => dueDate)).toEqual(
+      [...firstPage.items.map(({ dueDate }) => dueDate)].sort(),
+    );
+    expect(firstPage.totalItems).toBe(26);
+    expect(firstPage.totalPages).toBe(2);
+
+    const secondPage = await getPaymentSchedule(owner.cookieHeader, { page: '2' });
+    expect(secondPage.items.map(({ scheduleItemId }) => scheduleItemId)).toEqual([
+      'schedule_bounded_item_25',
+    ]);
+    expect(secondPage.page).toBe(2);
+  });
+
+  async function getPaymentSchedule(
+    cookieHeader: string,
+    query: {
+      period?: 'dueNow' | 'upcoming';
+      page?: string;
+      search?: string;
+      currency?: 'TRY' | 'USD' | 'EUR';
+    },
+  ) {
+    const url = new URL(`${backend!.baseUrl}/payment-schedule`);
+    for (const [key, value] of Object.entries(query)) {
+      if (value) {
+        url.searchParams.set(key, value);
+      }
+    }
+    const response = await fetch(url, { headers: { cookie: cookieHeader } });
+    expect(response.status).toBe(200);
+    return paymentScheduleListResponseSchema.parse(await response.json());
+  }
+
   async function signUpOwner(email: string): Promise<{ cookieHeader: string; ownerProfileId: string }> {
     const response = await ownerAuth!.signUpOwner({
       name: 'Owner',
@@ -148,10 +350,20 @@ describe('payment schedule routes', () => {
     };
   }
 
-  function insertCustomer(ownerProfileId: string, id: string): Promise<unknown[]> {
+  function insertCustomer(
+    ownerProfileId: string,
+    id: string,
+    values?: { name?: string; code?: string; phoneNumber?: string },
+  ): Promise<unknown[]> {
     return database!.query(
       `INSERT INTO "customers" ("id", "owner_profile_id", "name", "code", "phone_number", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, now(), now())`,
-      [id, ownerProfileId, `Customer ${id}`, id.toUpperCase(), '+90 555 123 45 67'],
+      [
+        id,
+        ownerProfileId,
+        values?.name ?? `Customer ${id}`,
+        values?.code ?? id.toUpperCase(),
+        values?.phoneNumber ?? '+90 555 123 45 67',
+      ],
     );
   }
 
@@ -159,11 +371,19 @@ describe('payment schedule routes', () => {
     id: string;
     customerId: string;
     description: string;
+    totalAmount?: string;
+    currency?: 'TRY' | 'USD' | 'EUR';
     scheduleItems: Array<{ id: string; position: number; amount: string; dueDate: string }>;
   }): Promise<void> {
     await database!.query(
-      `INSERT INTO "debts" ("id", "customer_id", "description", "total_amount", "currency", "created_at", "updated_at", "version") VALUES ($1, $2, $3, '400.00', 'USD', now(), now(), 1)`,
-      [input.id, input.customerId, input.description],
+      `INSERT INTO "debts" ("id", "customer_id", "description", "total_amount", "currency", "created_at", "updated_at", "version") VALUES ($1, $2, $3, $4, $5, now(), now(), 1)`,
+      [
+        input.id,
+        input.customerId,
+        input.description,
+        input.totalAmount ?? '400.00',
+        input.currency ?? 'USD',
+      ],
     );
     for (const item of input.scheduleItems) {
       await database!.query(
