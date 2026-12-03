@@ -227,6 +227,12 @@ describe('payment schedule routes', () => {
       currency: 'EUR',
       scheduleItems: [
         { id: 'schedule_filter_eur_due', position: 1, amount: '100.00', dueDate: businessDate },
+        {
+          id: 'schedule_filter_eur_upcoming',
+          position: 2,
+          amount: '100.00',
+          dueDate: shiftIsoDate(businessDate, 1),
+        },
       ],
     });
     await insertDebt({
@@ -236,6 +242,12 @@ describe('payment schedule routes', () => {
       currency: 'USD',
       scheduleItems: [
         { id: 'schedule_filter_other_due', position: 1, amount: '100.00', dueDate: businessDate },
+        {
+          id: 'schedule_filter_other_upcoming',
+          position: 2,
+          amount: '100.00',
+          dueDate: shiftIsoDate(businessDate, 1),
+        },
       ],
     });
 
@@ -262,7 +274,12 @@ describe('payment schedule routes', () => {
     const allCurrencies = await getPaymentSchedule(owner.cookieHeader, {
       search: 'silver',
     });
-    expect(allCurrencies.counts).toEqual({ dueNow: 2, upcoming: 1 });
+    expect(allCurrencies.counts).toEqual({ dueNow: 2, upcoming: 2 });
+
+    const allCustomersUsd = await getPaymentSchedule(owner.cookieHeader, {
+      currency: 'USD',
+    });
+    expect(allCustomersUsd.counts).toEqual({ dueNow: 2, upcoming: 2 });
   });
 
   it('returns the globally ordered schedule in pages of 25 rows', async () => {
