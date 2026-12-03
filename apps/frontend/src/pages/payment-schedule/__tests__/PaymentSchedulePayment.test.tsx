@@ -45,6 +45,7 @@ const scheduleResponse: PaymentScheduleListResponse = {
   totalPages: 1,
   counts: { dueNow: 1, upcoming: 2 },
 };
+const rowActionName = getRowActionName('en', scheduleRow);
 
 const replacementRow: PaymentScheduleListResponse['items'][number] = {
   ...scheduleRow,
@@ -115,12 +116,46 @@ describe('PaymentSchedulePage payment action', () => {
     renderPage();
 
     await screen.findByRole('link', { name: 'Acme Market' });
-    await user.click(screen.getByRole('button', { name: 'Record payment' }));
+    expect(screen.getByRole('button', { name: rowActionName })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: rowActionName }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Record payment' });
     expect(within(dialog).getByRole('heading', { name: 'Office equipment' })).toBeInTheDocument();
     expect(within(dialog).getByLabelText('Payment amount')).toBeInTheDocument();
     expect(within(dialog).queryByRole('button', { name: 'Change target' })).not.toBeInTheDocument();
+  });
+
+  it('distinguishes installment actions for the same debt by position', async () => {
+    const firstInstallment = {
+      ...scheduleRow,
+      plan: { type: 'installment' as const, position: 1 },
+    };
+    const secondInstallment = {
+      ...scheduleRow,
+      scheduleItemId: 'schedule_2',
+      plan: { type: 'installment' as const, position: 2 },
+    };
+    server.use(
+      http.get(`${getBackendUrl()}/payment-schedule`, () =>
+        HttpResponse.json({
+          ...scheduleResponse,
+          items: [firstInstallment, secondInstallment],
+          totalItems: 2,
+        }),
+      ),
+    );
+    renderPage();
+
+    expect(
+      await screen.findByRole('button', {
+        name: getRowActionName('en', firstInstallment),
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', {
+        name: getRowActionName('en', secondInstallment),
+      }),
+    ).toBeInTheDocument();
   });
 
   it('offers the existing target picker when another eligible target belongs to the same customer', async () => {
@@ -141,7 +176,7 @@ describe('PaymentSchedulePage payment action', () => {
     renderPage();
 
     await screen.findByRole('link', { name: 'Acme Market' });
-    await user.click(screen.getByRole('button', { name: 'Record payment' }));
+    await user.click(screen.getByRole('button', { name: rowActionName }));
     const dialog = await screen.findByRole('dialog', { name: 'Record payment' });
     await user.click(await within(dialog).findByRole('button', { name: 'Change target' }));
     await user.click(await within(dialog).findByRole('button', { name: /Additional services/ }));
@@ -168,7 +203,7 @@ describe('PaymentSchedulePage payment action', () => {
     renderPage();
 
     await screen.findByRole('link', { name: 'Acme Market' });
-    const recordButton = screen.getByRole('button', { name: 'Record payment' });
+    const recordButton = screen.getByRole('button', { name: rowActionName });
     await user.click(recordButton);
     const dialog = await screen.findByRole('dialog', { name: 'Record payment' });
     const amountInput = within(dialog).getByLabelText('Payment amount');
@@ -205,7 +240,7 @@ describe('PaymentSchedulePage payment action', () => {
     renderPage();
 
     await screen.findByRole('link', { name: 'Acme Market' });
-    await user.click(screen.getByRole('button', { name: 'Record payment' }));
+    await user.click(screen.getByRole('button', { name: rowActionName }));
     const dialog = await screen.findByRole('dialog', { name: 'Record payment' });
     await user.type(within(dialog).getByLabelText('Payment amount'), '75.00');
     await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
@@ -278,7 +313,7 @@ describe('PaymentSchedulePage payment action', () => {
     renderPage(['/payment-schedule?period=upcoming&page=2&search=acme&currency=USD']);
 
     await screen.findByRole('link', { name: 'Acme Market' });
-    await user.click(screen.getByRole('button', { name: 'Record payment' }));
+    await user.click(screen.getByRole('button', { name: rowActionName }));
     const dialog = await screen.findByRole('dialog', { name: 'Record payment' });
     await user.type(within(dialog).getByLabelText('Payment amount'), '75.00');
     await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
@@ -321,7 +356,7 @@ describe('PaymentSchedulePage payment action', () => {
     renderPage();
 
     await screen.findByRole('link', { name: 'Acme Market' });
-    await user.click(screen.getByRole('button', { name: 'Record payment' }));
+    await user.click(screen.getByRole('button', { name: rowActionName }));
     const dialog = await screen.findByRole('dialog', { name: 'Record payment' });
     const amountInput = within(dialog).getByLabelText('Payment amount');
     await user.type(amountInput, '20.00');
@@ -349,7 +384,7 @@ describe('PaymentSchedulePage payment action', () => {
     renderPage();
 
     await screen.findByRole('link', { name: 'Acme Market' });
-    await user.click(screen.getByRole('button', { name: 'Record payment' }));
+    await user.click(screen.getByRole('button', { name: rowActionName }));
     const dialog = await screen.findByRole('dialog', { name: 'Record payment' });
     const amountInput = within(dialog).getByLabelText('Payment amount');
     await user.type(amountInput, '20.00');
@@ -367,11 +402,13 @@ describe('PaymentSchedulePage payment action', () => {
     window.localStorage.setItem(localeStorageKey, 'ar');
     renderPage();
 
-    expect(
-      await screen.findByRole('button', {
-        name: paymentResources.ar.common.payments.schedule.table.actions.recordPayment,
-      }),
-    ).toBeInTheDocument();
+    const recordButton = await screen.findByRole('button', {
+      name: getRowActionName('ar', scheduleRow),
+    });
+    expect(recordButton).toBeInTheDocument();
+    expect(recordButton.getAttribute('aria-label')).toContain(
+      paymentResources.ar.common.payments.schedule.table.actions.recordPayment,
+    );
     expect(document.documentElement).toHaveAttribute('lang', 'ar');
     expect(document.documentElement).toHaveAttribute('dir', 'rtl');
   });
@@ -388,6 +425,22 @@ describe('PaymentSchedulePage payment action', () => {
     );
   }
 });
+
+function getRowActionName(
+  locale: 'ar' | 'en',
+  row: PaymentScheduleListResponse['items'][number],
+): string {
+  const translations = paymentResources[locale].common.payments.schedule.table;
+  const plan =
+    row.plan.type === 'onePayment'
+      ? translations.plan.onePayment
+      : translations.plan.installment.replace('{{position}}', String(row.plan.position));
+
+  return translations.actions.recordPaymentFor
+    .replace('{{customerName}}', row.customerName)
+    .replace('{{debtDescription}}', row.debtDescription)
+    .replace('{{plan}}', plan);
+}
 
 function createPaymentResponse(requestBody: unknown) {
   const request = requestBody as {

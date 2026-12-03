@@ -36,6 +36,8 @@ export const paymentResources = {
             },
             actions: {
               recordPayment: 'Record payment',
+              recordPaymentFor:
+                'Record payment for {{customerName}}: {{debtDescription}}, {{plan}}',
             },
             plan: {
               onePayment: 'One payment',
@@ -194,6 +196,8 @@ export const paymentResources = {
             },
             actions: {
               recordPayment: 'Ödeme kaydet',
+              recordPaymentFor:
+                '{{customerName}} için Ödeme kaydet: {{debtDescription}} ({{plan}})',
             },
             plan: {
               onePayment: 'Tek ödeme',
@@ -352,6 +356,7 @@ export const paymentResources = {
             },
             actions: {
               recordPayment: 'تسجيل الدفعة',
+              recordPaymentFor: 'تسجيل الدفعة لـ {{customerName}}: {{debtDescription}}، {{plan}}',
             },
             plan: {
               onePayment: 'دفعة واحدة',

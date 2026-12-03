@@ -92,11 +92,7 @@ export function PaymentScheduleTable({
                       {item.debtDescription}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 font-bold">
-                      {item.plan.type === 'onePayment'
-                        ? t('payments.schedule.table.plan.onePayment')
-                        : t('payments.schedule.table.plan.installment', {
-                            position: item.plan.position,
-                          })}
+                      {paymentPlanLabel(item.plan, t)}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 font-bold">
                       <span>{formatDateOnly(item.dueDate, locale)}</span>
@@ -115,6 +111,11 @@ export function PaymentScheduleTable({
                     </td>
                     <td className="whitespace-nowrap px-4 py-3">
                       <button
+                        aria-label={t('payments.schedule.table.actions.recordPaymentFor', {
+                          customerName: item.customerName,
+                          debtDescription: item.debtDescription,
+                          plan: paymentPlanLabel(item.plan, t),
+                        })}
                         className="cursor-pointer rounded-[5px] border border-border bg-background px-3 py-2 text-[0.76rem] font-extrabold text-foreground transition hover:bg-muted"
                         onClick={(event) => onRecordPayment(item, event.currentTarget)}
                         type="button"
@@ -143,4 +144,13 @@ function timingLabel(
     default:
       return t('payments.schedule.table.timing.upcoming');
   }
+}
+
+function paymentPlanLabel(
+  plan: PaymentScheduleRow['plan'],
+  t: ReturnType<typeof useTranslation>['t'],
+) {
+  return plan.type === 'onePayment'
+    ? t('payments.schedule.table.plan.onePayment')
+    : t('payments.schedule.table.plan.installment', { position: plan.position });
 }
