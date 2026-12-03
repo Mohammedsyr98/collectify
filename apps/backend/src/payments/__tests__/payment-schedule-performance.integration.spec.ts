@@ -37,7 +37,7 @@ describe('payment schedule query plan', () => {
     await databaseService?.onModuleDestroy();
   });
 
-  it('limits globally ordered search results to one page of 25 rows', async () => {
+  it('uses a top-N sort when ordering one page from 10,000 matching schedule rows', async () => {
     await insertPaymentSchedulePlanFixture(database!);
     await database!.query('ANALYZE "customers"');
     await database!.query('ANALYZE "debts"');
@@ -75,7 +75,8 @@ describe('payment schedule query plan', () => {
 
     expect(plan['Node Type']).toBe('Limit');
     expect(plan['Actual Rows']).toBe(25);
-    // PostgreSQL may use an index for the order and skip sorting entirely.
+    // This checks bounded plan shape, not elapsed-time performance. PostgreSQL
+    // may use an index for the order and skip sorting entirely.
     expect(
       sortNodes.every(
         (node) => node['Sort Method']?.includes('top-N') && node['Actual Rows'] === 25,
