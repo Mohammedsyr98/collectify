@@ -16,6 +16,12 @@ export const paymentResources = {
             dueNow: 'Due now',
             upcoming: 'Upcoming',
           },
+          filters: {
+            searchLabel: 'Search payments',
+            searchPlaceholder: 'Customer, code, phone or debt',
+            currencyLabel: 'Currency',
+            allCurrencies: 'All currencies',
+          },
           table: {
             label: 'Payment schedule',
             columns: {
@@ -44,6 +50,7 @@ export const paymentResources = {
             empty: {
               dueNow: 'Nothing is due now.',
               upcoming: 'No upcoming payments.',
+              filtered: 'No payments match these filters.',
               viewUpcoming: 'View {{count}} upcoming',
             },
             pagination: {
@@ -163,6 +170,12 @@ export const paymentResources = {
             dueNow: 'Şimdi vadesi gelen',
             upcoming: 'Yaklaşan',
           },
+          filters: {
+            searchLabel: 'Ödemelerde ara',
+            searchPlaceholder: 'Müşteri, kod, telefon veya borç',
+            currencyLabel: 'Para birimi',
+            allCurrencies: 'Tüm para birimleri',
+          },
           table: {
             label: 'Ödeme takvimi',
             columns: {
@@ -191,6 +204,7 @@ export const paymentResources = {
             empty: {
               dueNow: 'Şu anda vadesi gelen ödeme yok.',
               upcoming: 'Yaklaşan ödeme yok.',
+              filtered: 'Filtrelerle eşleşen ödeme yok.',
               viewUpcoming: '{{count}} yaklaşan ödemeyi gör',
             },
             pagination: {
@@ -310,6 +324,12 @@ export const paymentResources = {
             dueNow: 'مستحق الآن',
             upcoming: 'قادم',
           },
+          filters: {
+            searchLabel: 'ابحث في الدفعات',
+            searchPlaceholder: 'العميل أو الرمز أو الهاتف أو الدين',
+            currencyLabel: 'العملة',
+            allCurrencies: 'كل العملات',
+          },
           table: {
             label: 'جدول الدفعات',
             columns: {
@@ -338,6 +358,7 @@ export const paymentResources = {
             empty: {
               dueNow: 'لا توجد دفعات مستحقة الآن.',
               upcoming: 'لا توجد دفعات قادمة.',
+              filtered: 'لا توجد دفعات تطابق عوامل التصفية.',
               viewUpcoming: 'عرض {{count}} دفعات قادمة',
             },
             pagination: {

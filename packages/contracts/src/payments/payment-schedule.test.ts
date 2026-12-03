@@ -38,6 +38,23 @@ describe('payment schedule query contract', () => {
       paymentScheduleQuerySchema.parse({ period: 'upcoming', page: '2' }),
     ).toEqual({ period: 'upcoming', page: 2 });
   });
+
+  it('normalizes search and accepts a selected currency', () => {
+    expect(
+      paymentScheduleQuerySchema.parse({
+        search: '  acme  ',
+        currency: 'USD',
+      }),
+    ).toEqual({ period: 'dueNow', page: 1, search: 'acme', currency: 'USD' });
+  });
+
+  it('omits blank search and rejects unsupported currencies', () => {
+    expect(paymentScheduleQuerySchema.parse({ search: '   ' })).toEqual({
+      period: 'dueNow',
+      page: 1,
+    });
+    expect(paymentScheduleQuerySchema.safeParse({ currency: 'GBP' }).success).toBe(false);
+  });
 });
 
 describe('payment schedule response contract', () => {

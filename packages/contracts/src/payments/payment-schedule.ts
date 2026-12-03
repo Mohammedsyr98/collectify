@@ -20,8 +20,16 @@ export const paymentScheduleQuerySchema = z
   .object({
     period: paymentSchedulePeriodSchema.optional().default('dueNow'),
     page: oneBasedPageSchema,
+    search: z.string().trim().optional(),
+    currency: currencySchema.optional(),
   })
-  .strict();
+  .strict()
+  .transform(({ period, page, search, currency }) => ({
+    period,
+    page,
+    ...(search ? { search } : {}),
+    ...(currency ? { currency } : {}),
+  }));
 
 export const paymentScheduleRowSchema = z
   .object({

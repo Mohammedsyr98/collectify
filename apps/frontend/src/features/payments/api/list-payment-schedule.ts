@@ -13,6 +13,12 @@ export async function listPaymentSchedule(
     page: String(query.page),
     period: query.period,
   });
+  if (query.search) {
+    searchParams.set('search', query.search);
+  }
+  if (query.currency) {
+    searchParams.set('currency', query.currency);
+  }
 
   return fetchBackend({
     path: `/payment-schedule?${searchParams.toString()}`,
