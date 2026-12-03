@@ -189,7 +189,7 @@ describe('PaymentSchedulePage', () => {
     });
   });
 
-  it('keeps the current results while filters load, then shows a filtered empty state', async () => {
+  it('shows loading rows while filters load, then shows a filtered empty state', async () => {
     const user = userEvent.setup();
     let finishSearch: (() => void) | undefined;
     server.use(
@@ -220,7 +220,9 @@ describe('PaymentSchedulePage', () => {
       expect(screen.getByTestId('router-location')).toHaveTextContent('search=missing');
       expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-busy', 'true');
     });
-    expect(screen.getByRole('link', { name: 'Acme Market' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Acme Market' })).not.toBeInTheDocument();
+    expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getAllByTestId('payment-schedule-skeleton-row')).toHaveLength(6);
     expect(screen.getByRole('tab', { name: /Due now \(1\)/ })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /Upcoming \(2\)/ })).toBeInTheDocument();
 
@@ -233,7 +235,7 @@ describe('PaymentSchedulePage', () => {
     expect(screen.getByRole('tab', { name: /Upcoming \(0\)/ })).toBeInTheDocument();
   });
 
-  it('keeps the last useful rows after a filter request fails and supports retry', async () => {
+  it('shows the filter error without stale rows and supports retry', async () => {
     const user = userEvent.setup();
     let searchRequests = 0;
     server.use(
@@ -255,7 +257,8 @@ describe('PaymentSchedulePage', () => {
     expect(await screen.findByRole('alert')).toHaveAccessibleName(
       messages.list.error.title,
     );
-    expect(screen.getByRole('link', { name: 'Acme Market' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Acme Market' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
     await user.click(
       screen.getByRole('button', {
         name: sharedLocalizationResources.en.common.errors.retry,

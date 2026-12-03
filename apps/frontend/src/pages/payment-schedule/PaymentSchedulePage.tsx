@@ -147,7 +147,7 @@ export function PaymentSchedulePage() {
               </section>
             ) : null}
 
-            {!schedule.isEmpty && (!schedule.error || schedule.items.length > 0) ? (
+            {!schedule.isEmpty && !schedule.error ? (
               <div className="h-full min-h-0 transition-opacity">
                 {schedule.isFetching ? (
                   <p className="sr-only" role="status">

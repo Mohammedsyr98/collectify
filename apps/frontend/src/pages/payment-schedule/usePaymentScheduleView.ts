@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
 
 import {
@@ -6,7 +6,6 @@ import {
   paymentSchedulePeriodSchema,
   paymentScheduleQuerySchema,
   type Currency,
-  type PaymentScheduleListResponse,
   type PaymentSchedulePeriod,
 } from '@collectify/contracts';
 
@@ -20,7 +19,6 @@ type CurrencySelection = 'all' | Currency;
 
 export function usePaymentScheduleView() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const lastSuccessfulResponse = useRef<PaymentScheduleListResponse | undefined>(undefined);
   const { page, setPage } = usePageQueryParam('page');
   const search = useDebouncedSearchQuery({
     pageParamName: 'page',
@@ -35,19 +33,12 @@ export function usePaymentScheduleView() {
     currency: currency === 'all' ? undefined : currency,
   });
   const scheduleQuery = usePaymentScheduleQuery(query);
-  useEffect(() => {
-    if (scheduleQuery.data && !scheduleQuery.isPlaceholderData) {
-      lastSuccessfulResponse.current = scheduleQuery.data;
-    }
-  }, [scheduleQuery.data, scheduleQuery.isPlaceholderData]);
-
-  const response = scheduleQuery.data ?? lastSuccessfulResponse.current;
+  const response = scheduleQuery.data;
   const items = response?.items ?? emptyItems;
   const totalItems = response?.totalItems ?? 0;
   const totalPages = response?.totalPages ?? 0;
   const lastAvailablePage = totalPages > 0 ? totalPages : 1;
-  const isLoadingRows =
-    scheduleQuery.isPending || (scheduleQuery.isPlaceholderData && items.length === 0);
+  const isLoadingRows = scheduleQuery.isLoading || scheduleQuery.isPlaceholderData;
 
   useEffect(() => {
     const nextSearchParams = new URLSearchParams(searchParams);
