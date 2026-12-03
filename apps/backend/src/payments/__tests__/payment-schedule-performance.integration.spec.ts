@@ -37,7 +37,7 @@ describe('payment schedule query plan', () => {
     await databaseService?.onModuleDestroy();
   });
 
-  it('uses a top-N sort when ordering one page from 10,000 matching schedule rows', async () => {
+  it('keeps an ordered page query bounded with 10,000 matching schedule rows', async () => {
     await insertPaymentSchedulePlanFixture(database!);
     await database!.query('ANALYZE "customers"');
     await database!.query('ANALYZE "debts"');
@@ -55,7 +55,7 @@ describe('payment schedule query plan', () => {
         summary,
         matchingScheduleItemFilter,
         period: 'dueNow',
-        businessDate: '2050-01-01',
+        businessDate: '2055-01-01',
         offset: 0,
       });
 
