@@ -136,6 +136,7 @@ describe('payment schedule routes', () => {
         customerId: 'schedule_search_name',
         debtId: 'schedule_search_name_debt',
         scheduleItemId: 'schedule_search_name_item',
+        searchField: 'customer name',
         name: 'Mina Atelier',
         code: 'ATELIER-01',
         phoneNumber: '+90 555 000 0001',
@@ -146,6 +147,7 @@ describe('payment schedule routes', () => {
         customerId: 'schedule_search_code',
         debtId: 'schedule_search_code_debt',
         scheduleItemId: 'schedule_search_code_item',
+        searchField: 'customer code',
         name: 'Code Customer',
         code: 'CARBON-42',
         phoneNumber: '+90 555 000 0002',
@@ -156,6 +158,7 @@ describe('payment schedule routes', () => {
         customerId: 'schedule_search_phone',
         debtId: 'schedule_search_phone_debt',
         scheduleItemId: 'schedule_search_phone_item',
+        searchField: 'phone number',
         name: 'Phone Customer',
         code: 'PHONE-03',
         phoneNumber: '+90 532 444 0088',
@@ -166,6 +169,7 @@ describe('payment schedule routes', () => {
         customerId: 'schedule_search_description',
         debtId: 'schedule_search_description_debt',
         scheduleItemId: 'schedule_search_description_item',
+        searchField: 'debt description',
         name: 'Description Customer',
         code: 'DESC-04',
         phoneNumber: '+90 555 000 0004',
@@ -200,7 +204,7 @@ describe('payment schedule routes', () => {
 
       expect(
         body.items.map(({ scheduleItemId }) => scheduleItemId),
-        `Search for "${searchCase.search}"`,
+        `Search by ${searchCase.searchField} ("${searchCase.search}")`,
       ).toEqual([searchCase.scheduleItemId]);
     }
   });
