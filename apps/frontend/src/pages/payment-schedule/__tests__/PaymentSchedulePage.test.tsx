@@ -45,6 +45,28 @@ const dueNowResponse: PaymentScheduleListResponse = {
   counts: { dueNow: 1, upcoming: 2 },
 };
 
+const dueNowWithAnotherCurrencyResponse: PaymentScheduleListResponse = {
+  ...dueNowResponse,
+  items: [
+    ...dueNowResponse.items,
+    {
+      ...dueNowResponse.items[0],
+      scheduleItemId: 'schedule_2',
+      customerId: 'customer_2',
+      customerName: 'Mina Atelier',
+      customerCode: 'MINA',
+      debtId: 'debt_2',
+      debtDescription: 'Workshop supplies',
+      currency: 'EUR',
+      amount: '50.00',
+      paidAmount: '0.00',
+      remainingAmount: '50.00',
+    },
+  ],
+  totalItems: 2,
+  counts: { dueNow: 2, upcoming: 2 },
+};
+
 const upcomingResponse: PaymentScheduleListResponse = {
   ...dueNowResponse,
   period: 'upcoming',
@@ -92,14 +114,20 @@ describe('PaymentSchedulePage', () => {
         const page = Number(url.searchParams.get('page') ?? '1');
         return HttpResponse.json(
           url.searchParams.has('search')
-            ? dueNowResponse
-            : { ...dueNowResponse, page, totalItems: 51, totalPages: 3 },
+            ? {
+                ...dueNowWithAnotherCurrencyResponse,
+                items: [dueNowWithAnotherCurrencyResponse.items[1]],
+                totalItems: 1,
+                totalPages: 1,
+              }
+            : { ...dueNowWithAnotherCurrencyResponse, page, totalItems: 51, totalPages: 3 },
         );
       }),
     );
 
     renderPage(['/payment-schedule?page=3']);
     expect(await screen.findByRole('link', { name: 'Acme Market' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Mina Atelier' })).toBeInTheDocument();
     await user.type(screen.getByRole('searchbox'), '  mina  ');
 
     await waitFor(() => {
@@ -113,6 +141,8 @@ describe('PaymentSchedulePage', () => {
             url.searchParams.get('page') === '1',
         ),
       ).toBe(true);
+      expect(screen.getByRole('link', { name: 'Mina Atelier' })).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Acme Market' })).not.toBeInTheDocument();
     });
   });
 
@@ -127,13 +157,14 @@ describe('PaymentSchedulePage', () => {
         return HttpResponse.json(
           url.searchParams.has('currency')
             ? dueNowResponse
-            : { ...dueNowResponse, page, totalItems: 51, totalPages: 3 },
+            : { ...dueNowWithAnotherCurrencyResponse, page, totalItems: 51, totalPages: 3 },
         );
       }),
     );
 
     renderPage(['/payment-schedule?page=3']);
     expect(await screen.findByRole('link', { name: 'Acme Market' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Mina Atelier' })).toBeInTheDocument();
     const usdButton = screen.getByRole('button', { name: 'USD' });
     usdButton.focus();
     await user.keyboard('{Enter}');
@@ -149,6 +180,8 @@ describe('PaymentSchedulePage', () => {
             url.searchParams.get('page') === '1',
         ),
       ).toBe(true);
+      expect(screen.queryByRole('link', { name: 'Mina Atelier' })).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Acme Market' })).toBeInTheDocument();
     });
 
     await user.click(screen.getByRole('button', { name: 'Go back' }));
