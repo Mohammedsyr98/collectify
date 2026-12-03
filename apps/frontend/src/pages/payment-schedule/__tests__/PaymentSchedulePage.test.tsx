@@ -327,10 +327,15 @@ describe('PaymentSchedulePage', () => {
   });
 
   it('shows the period-specific empty message when no filters are selected', async () => {
+    const user = userEvent.setup();
     server.use(
-      http.get(`${getBackendUrl()}/payment-schedule`, () =>
+      http.get(`${getBackendUrl()}/payment-schedule`, ({ request }) =>
         HttpResponse.json({
           ...dueNowResponse,
+          period:
+            new URL(request.url).searchParams.get('period') === 'upcoming'
+              ? 'upcoming'
+              : 'dueNow',
           items: [],
           totalItems: 0,
           totalPages: 0,
@@ -343,6 +348,10 @@ describe('PaymentSchedulePage', () => {
 
     expect(await screen.findByText(messages.list.empty.dueNow)).toBeInTheDocument();
     expect(screen.queryByText(messages.list.empty.filtered)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: /Upcoming/ }));
+    expect(await screen.findByText(messages.list.empty.upcoming)).toBeInTheDocument();
+    expect(screen.queryByText(messages.list.empty.dueNow)).not.toBeInTheDocument();
   });
 
   it('localizes filters and applies right-to-left direction in Arabic', async () => {
