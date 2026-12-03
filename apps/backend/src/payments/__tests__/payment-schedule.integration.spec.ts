@@ -198,9 +198,10 @@ describe('payment schedule routes', () => {
       expect(response.status).toBe(200);
       const body = paymentScheduleListResponseSchema.parse(await response.json());
 
-      expect(body.items.map(({ scheduleItemId }) => scheduleItemId)).toEqual([
-        searchCase.scheduleItemId,
-      ]);
+      expect(
+        body.items.map(({ scheduleItemId }) => scheduleItemId),
+        `Search for "${searchCase.search}"`,
+      ).toEqual([searchCase.scheduleItemId]);
     }
   });
 
