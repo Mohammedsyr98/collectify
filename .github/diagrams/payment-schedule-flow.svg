@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="760" viewBox="0 0 1100 760" role="img" aria-labelledby="title description">
+  <title id="title">Payment Schedule filtering flow</title>
+  <desc id="description">Search and currency controls update the URL query. The Payment Schedule API matches the owner's unpaid items by search and currency. Matching items provide both period counts and the selected period's ordered page of 25 rows.</desc>
+
+  <rect width="1100" height="760" fill="#ffffff" />
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#46627f" />
+    </marker>
+  </defs>
+
+  <g font-family="Arial, sans-serif" fill="#172a43" text-anchor="middle">
+    <text x="550" y="43" font-size="28" font-weight="700">Payment Schedule filtering</text>
+
+    <rect x="50" y="75" width="260" height="96" rx="12" fill="#eaf3ff" stroke="#416c9f" stroke-width="2" />
+    <text x="180" y="116" font-size="22" font-weight="700">Search and currency</text>
+    <text x="180" y="146" font-size="22">controls</text>
+
+    <rect x="410" y="75" width="220" height="96" rx="12" fill="#eaf3ff" stroke="#416c9f" stroke-width="2" />
+    <text x="520" y="131" font-size="22" font-weight="700">URL query</text>
+
+    <rect x="720" y="75" width="340" height="96" rx="12" fill="#eaf3ff" stroke="#416c9f" stroke-width="2" />
+    <text x="890" y="131" font-size="22" font-weight="700">Payment Schedule API</text>
+
+    <rect x="655" y="265" width="405" height="120" rx="12" fill="#f0edff" stroke="#6756a1" stroke-width="2" />
+    <text x="857" y="315" font-size="24" font-weight="700">Matching unpaid items</text>
+    <text x="857" y="350" font-size="20">Owner + search + currency</text>
+
+    <rect x="100" y="500" width="420" height="100" rx="12" fill="#eaf7ef" stroke="#4a8963" stroke-width="2" />
+    <text x="310" y="545" font-size="22" font-weight="700">Due now and upcoming</text>
+    <text x="310" y="575" font-size="22">counts</text>
+
+    <rect x="650" y="500" width="415" height="100" rx="12" fill="#eaf7ef" stroke="#4a8963" stroke-width="2" />
+    <text x="857" y="545" font-size="22" font-weight="700">Selected period</text>
+    <text x="857" y="575" font-size="22">rows and total</text>
+
+    <rect x="650" y="650" width="415" height="90" rx="12" fill="#eaf7ef" stroke="#4a8963" stroke-width="2" />
+    <text x="857" y="703" font-size="22" font-weight="700">Ordered page of 25</text>
+  </g>
+
+  <g fill="none" stroke="#46627f" stroke-width="3" marker-end="url(#arrow)">
+    <path d="M 310 123 H 410" />
+    <path d="M 630 123 H 720" />
+    <path d="M 890 171 V 220 H 857 V 265" />
+    <path d="M 857 385 V 445 H 310 V 500" />
+    <path d="M 857 385 V 500" />
+    <path d="M 857 600 V 650" />
+  </g>
+</svg>
