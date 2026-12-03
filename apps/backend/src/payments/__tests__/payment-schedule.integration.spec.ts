@@ -134,6 +134,8 @@ describe('payment schedule routes', () => {
     const searchCases = [
       {
         customerId: 'schedule_search_name',
+        debtId: 'schedule_search_name_debt',
+        scheduleItemId: 'schedule_search_name_item',
         name: 'Mina Atelier',
         code: 'ATELIER-01',
         phoneNumber: '+90 555 000 0001',
@@ -142,6 +144,8 @@ describe('payment schedule routes', () => {
       },
       {
         customerId: 'schedule_search_code',
+        debtId: 'schedule_search_code_debt',
+        scheduleItemId: 'schedule_search_code_item',
         name: 'Code Customer',
         code: 'CARBON-42',
         phoneNumber: '+90 555 000 0002',
@@ -150,6 +154,8 @@ describe('payment schedule routes', () => {
       },
       {
         customerId: 'schedule_search_phone',
+        debtId: 'schedule_search_phone_debt',
+        scheduleItemId: 'schedule_search_phone_item',
         name: 'Phone Customer',
         code: 'PHONE-03',
         phoneNumber: '+90 532 444 0088',
@@ -158,6 +164,8 @@ describe('payment schedule routes', () => {
       },
       {
         customerId: 'schedule_search_description',
+        debtId: 'schedule_search_description_debt',
+        scheduleItemId: 'schedule_search_description_item',
         name: 'Description Customer',
         code: 'DESC-04',
         phoneNumber: '+90 555 000 0004',
@@ -166,15 +174,15 @@ describe('payment schedule routes', () => {
       },
     ];
 
-    for (const [index, searchCase] of searchCases.entries()) {
+    for (const searchCase of searchCases) {
       await insertCustomer(owner.ownerProfileId, searchCase.customerId, searchCase);
       await insertDebt({
-        id: `schedule_search_debt_${index}`,
+        id: searchCase.debtId,
         customerId: searchCase.customerId,
         description: searchCase.description,
         scheduleItems: [
           {
-            id: `schedule_search_item_${index}`,
+            id: searchCase.scheduleItemId,
             position: 1,
             amount: '100.00',
             dueDate: businessDate,
@@ -183,7 +191,7 @@ describe('payment schedule routes', () => {
       });
     }
 
-    for (const [index, searchCase] of searchCases.entries()) {
+    for (const searchCase of searchCases) {
       const url = new URL(`${backend!.baseUrl}/payment-schedule`);
       url.searchParams.set('search', searchCase.search);
       const response = await fetch(url, { headers: { cookie: owner.cookieHeader } });
@@ -191,7 +199,7 @@ describe('payment schedule routes', () => {
       const body = paymentScheduleListResponseSchema.parse(await response.json());
 
       expect(body.items.map(({ scheduleItemId }) => scheduleItemId)).toEqual([
-        `schedule_search_item_${index}`,
+        searchCase.scheduleItemId,
       ]);
     }
   });
