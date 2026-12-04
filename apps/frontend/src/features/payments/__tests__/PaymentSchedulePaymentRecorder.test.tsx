@@ -6,13 +6,15 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { PaymentScheduleRow, PaymentTarget } from '@collectify/contracts';
 
 import { getBackendUrl } from '@/shared/api';
-import { server } from '@/shared/test';
+import { createTestQueryClient, server } from '@/shared/test';
+import { paymentResources } from '../localization/resources';
 import { paymentTargetListPageQueryKey } from '../model/paymentTargetQueries';
 import { PaymentSchedulePaymentRecorder } from '../ui/PaymentSchedulePaymentRecorder';
 import { createPaymentTargetFixture } from './paymentTestData';
 import { renderWithAppProviders } from './render';
 
 const target = createPaymentTargetFixture();
+const paymentMessages = paymentResources.en.common.payments;
 const { availableToPayAmount, ...targetFields } = target;
 const row: PaymentScheduleRow = {
   ...targetFields,
@@ -32,20 +34,25 @@ describe('PaymentSchedulePaymentRecorder target availability', () => {
     cleanup();
   });
 
-  it('hides Change target when only the selected target is eligible', async () => {
-    const { queryClient } = renderRecorderWithTargets([target]);
-    await waitFor(() => {
-      expect(queryClient.getQueryState(
-        paymentTargetListPageQueryKey(row.customerId, { page: 1 }),
-      )?.status).toBe('success');
+  it('hides Change target when only the selected target is eligible', () => {
+    const queryClient = createTestQueryClient();
+    queryClient.setQueryData(paymentTargetListPageQueryKey(row.customerId, { page: 1 }), {
+      items: [target],
+      page: 1,
+      pageSize: 10,
+      totalItems: 1,
+      totalPages: 1,
     });
+    renderRecorderWithTargets([target], queryClient);
 
-    const dialog = screen.getByRole('dialog', { name: 'Record payment' });
-    expect(within(dialog).queryByRole('button', { name: 'Change target' })).not.toBeInTheDocument();
+    const dialog = screen.getByRole('dialog', { name: paymentMessages.drawer.title });
+    expect(within(dialog).queryByRole('button', {
+      name: paymentMessages.drawer.changeTarget,
+    })).not.toBeInTheDocument();
   });
 
   it('offers Change target when another eligible target belongs to the row customer', async () => {
-    renderRecorderWithTargets([
+    const { queryClient } = renderRecorderWithTargets([
       target,
       createPaymentTargetFixture({
         scheduleItemId: 'schedule_2',
@@ -54,12 +61,23 @@ describe('PaymentSchedulePaymentRecorder target availability', () => {
       }),
     ]);
 
-    const dialog = await screen.findByRole('dialog', { name: 'Record payment' });
-    expect(await within(dialog).findByRole('button', { name: 'Change target' })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(queryClient.getQueryData<{ totalItems: number }>(
+        paymentTargetListPageQueryKey(row.customerId, { page: 1 }),
+      )?.totalItems).toBe(2);
+    });
+
+    const dialog = screen.getByRole('dialog', { name: paymentMessages.drawer.title });
+    expect(await within(dialog).findByRole('button', {
+      name: paymentMessages.drawer.changeTarget,
+    })).toBeInTheDocument();
   });
 });
 
-function renderRecorderWithTargets(targets: PaymentTarget[]) {
+function renderRecorderWithTargets(
+  targets: PaymentTarget[],
+  queryClient?: ReturnType<typeof createTestQueryClient>,
+) {
   server.use(
     http.get(`${getBackendUrl()}/customers/${row.customerId}/payment-targets`, () =>
       HttpResponse.json({
@@ -79,5 +97,6 @@ function renderRecorderWithTargets(targets: PaymentTarget[]) {
       returnFocusTarget={document.body}
       row={row}
     />,
+    { queryClient },
   );
 }
