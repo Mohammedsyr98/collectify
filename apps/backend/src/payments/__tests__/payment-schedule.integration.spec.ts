@@ -14,11 +14,21 @@ import {
 } from '../../test-support/integration-test-support';
 import { createOwnerAuthClient } from '../../test-support/owner-auth-client';
 import { getIstanbulBusinessDate } from '../../shared/istanbul-business-date';
+import {
+  createPaymentTestHelpers,
+  makePaymentRequest,
+  type PaymentTestContext,
+} from './payment-integration-test-support';
 
 describe('payment schedule routes', () => {
   let database: IntegrationDatabase | undefined;
   let backend: IntegrationBackend | undefined;
   let ownerAuth: ReturnType<typeof createOwnerAuthClient> | undefined;
+  const paymentHelpers = createPaymentTestHelpers((): PaymentTestContext => ({
+    database: database!,
+    backend: backend!,
+    ownerAuth: ownerAuth!,
+  }));
 
   beforeAll(async () => {
     database = createIntegrationDatabase();
@@ -365,22 +375,13 @@ describe('payment schedule routes', () => {
       scheduleItems: [...dueItems, upcomingItem],
     });
 
-    const paymentResponse = await fetch(
-      `${backend!.baseUrl}/customers/schedule_refill_customer/payments`,
-      {
-        method: 'POST',
-        headers: {
-          cookie: owner.cookieHeader,
-          'content-type': 'application/json',
-        },
-        body: JSON.stringify({
-          targetScheduleItemId: dueItems[0]!.id,
-          amount: '100.00',
-          paymentDate: businessDate,
-          expectedDebtVersion: 1,
-          idempotencyKey: '10000000-0000-4000-8000-000000000219',
-        }),
-      },
+    const paymentResponse = await paymentHelpers.recordPayment(
+      owner.cookieHeader,
+      'schedule_refill_customer',
+      makePaymentRequest(dueItems[0]!.id, 219, {
+        amount: '100.00',
+        paymentDate: businessDate,
+      }),
     );
     expect(paymentResponse.status).toBe(201);
     expect(recordPaymentResponseSchema.parse(await paymentResponse.json()).payment).toMatchObject({
