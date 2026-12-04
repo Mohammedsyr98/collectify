@@ -355,7 +355,8 @@ describe('payment schedule routes', () => {
     const owner = await signUpOwner('payment-schedule-payment-refill@example.com');
     const businessDate = getIstanbulBusinessDate(new Date());
     await insertCustomer(owner.ownerProfileId, 'schedule_refill_customer');
-    const dueItems = Array.from({ length: paymentSchedulePageSize + 1 }, (_, index) => ({
+    // One extra item proves the page is filled after paying the first row.
+    const dueNowItems = Array.from({ length: paymentSchedulePageSize + 1 }, (_, index) => ({
       id: `schedule_refill_due_${index + 1}`,
       position: index + 1,
       amount: '100.00',
@@ -363,7 +364,7 @@ describe('payment schedule routes', () => {
     }));
     const upcomingItem = {
       id: 'schedule_refill_upcoming',
-      position: dueItems.length + 1,
+      position: dueNowItems.length + 1,
       amount: '100.00',
       dueDate: shiftIsoDate(businessDate, 1),
     };
@@ -372,20 +373,20 @@ describe('payment schedule routes', () => {
       customerId: 'schedule_refill_customer',
       description: 'Schedule refill debt',
       totalAmount: '2700.00',
-      scheduleItems: [...dueItems, upcomingItem],
+      scheduleItems: [...dueNowItems, upcomingItem],
     });
 
     const paymentResponse = await paymentHelpers.recordPayment(
       owner.cookieHeader,
       'schedule_refill_customer',
-      makePaymentRequest(dueItems[0]!.id, 219, {
+      makePaymentRequest(dueNowItems[0]!.id, 219, {
         amount: '100.00',
         paymentDate: businessDate,
       }),
     );
     expect(paymentResponse.status).toBe(201);
     expect(recordPaymentResponseSchema.parse(await paymentResponse.json()).payment).toMatchObject({
-      scheduleItemId: dueItems[0]!.id,
+      scheduleItemId: dueNowItems[0]!.id,
       amount: '100.00',
     });
 
@@ -396,7 +397,7 @@ describe('payment schedule routes', () => {
     expect(refreshed.totalPages).toBe(1);
     expect(refreshed.items).toHaveLength(paymentSchedulePageSize);
     expect(refreshed.items.map(({ scheduleItemId }) => scheduleItemId)).toEqual(
-      dueItems.slice(1).map(({ id }) => id),
+      dueNowItems.slice(1).map(({ id }) => id),
     );
   });
 
