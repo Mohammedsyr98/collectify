@@ -8,6 +8,8 @@ import { Route, Routes } from 'react-router';
 import type {
   PaymentScheduleListResponse,
   PaymentTarget,
+  RecordPaymentRequest,
+  RecordPaymentResponse,
 } from '@collectify/contracts';
 
 import { getBackendUrl } from '@/shared/api';
@@ -127,12 +129,12 @@ describe('PaymentSchedulePage payment action', () => {
         });
       }),
       http.post(`${getBackendUrl()}/customers/:customerId/payments`, async ({ params, request }) => {
-        const requestBody = await request.json() as { targetScheduleItemId: string };
+        const requestBody = await request.json() as RecordPaymentRequest;
         recordedPayment = {
           customerId: String(params.customerId),
           targetScheduleItemId: requestBody.targetScheduleItemId,
         };
-        return createPaymentResponse(requestBody);
+        return HttpResponse.json(createPaymentResponse(requestBody), { status: 201 });
       }),
     );
     renderPage();
@@ -226,7 +228,8 @@ describe('PaymentSchedulePage payment action', () => {
           ...scheduleResponse,
           items: [{ ...scheduleRow, paidAmount: '50.00', remainingAmount: '50.00' }],
         };
-        return createPaymentResponse(await request.json());
+        const requestBody = await request.json() as RecordPaymentRequest;
+        return HttpResponse.json(createPaymentResponse(requestBody), { status: 201 });
       }),
     );
     renderPage();
@@ -263,7 +266,8 @@ describe('PaymentSchedulePage payment action', () => {
           items: [replacementRow],
           counts: { dueNow: 1, upcoming: 2 },
         };
-        return createPaymentResponse(await request.json());
+        const requestBody = await request.json() as RecordPaymentRequest;
+        return HttpResponse.json(createPaymentResponse(requestBody), { status: 201 });
       }),
     );
     renderPage();
@@ -352,7 +356,8 @@ describe('PaymentSchedulePage payment action', () => {
       }),
       http.post(`${getBackendUrl()}/customers/:customerId/payments`, async ({ request }) => {
         paymentRecorded = true;
-        return createPaymentResponse(await request.json());
+        const requestBody = await request.json() as RecordPaymentRequest;
+        return HttpResponse.json(createPaymentResponse(requestBody), { status: 201 });
       }),
     );
     renderPage(['/payment-schedule?period=upcoming&page=2&search=acme&currency=USD']);
@@ -482,28 +487,17 @@ function getRowActionName(
     .replace('{{plan}}', plan);
 }
 
-function createPaymentResponse(requestBody: unknown) {
-  const request = requestBody as {
-    amount: string;
-    idempotencyKey: string;
-    note: string | null;
-    paymentDate: string;
-    targetScheduleItemId: string;
-  };
-
-  return HttpResponse.json(
-    {
-      payment: {
-        id: 'payment_recorded',
-        scheduleItemId: request.targetScheduleItemId,
-        amount: request.amount,
-        paymentDate: request.paymentDate,
-        note: request.note,
-        idempotencyKey: request.idempotencyKey,
-        createdAt: '2026-12-03T00:00:00.000Z',
-        updatedAt: '2026-12-03T00:00:00.000Z',
-      },
+function createPaymentResponse(request: RecordPaymentRequest): RecordPaymentResponse {
+  return {
+    payment: {
+      id: 'payment_recorded',
+      scheduleItemId: request.targetScheduleItemId,
+      amount: request.amount,
+      paymentDate: request.paymentDate,
+      note: request.note,
+      idempotencyKey: request.idempotencyKey,
+      createdAt: '2026-12-03T00:00:00.000Z',
+      updatedAt: '2026-12-03T00:00:00.000Z',
     },
-    { status: 201 },
-  );
+  };
 }
