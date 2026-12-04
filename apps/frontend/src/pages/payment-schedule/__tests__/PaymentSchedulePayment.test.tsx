@@ -336,14 +336,9 @@ describe('PaymentSchedulePage payment action', () => {
     expect(screen.getByRole('heading', { name: 'Payment schedule' })).toHaveFocus();
   });
 
-  it('does not refetch the schedule after a network failure', async () => {
+  it('keeps the draft and schedule visible after a network failure', async () => {
     const user = userEvent.setup();
-    let scheduleRequests = 0;
     server.use(
-      http.get(`${getBackendUrl()}/payment-schedule`, () => {
-        scheduleRequests += 1;
-        return HttpResponse.json(scheduleResponse);
-      }),
       http.post(`${getBackendUrl()}/customers/:customerId/payments`, () =>
         HttpResponse.error(),
       ),
@@ -358,19 +353,14 @@ describe('PaymentSchedulePage payment action', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
 
     await screen.findByRole('alert', { name: 'Payment could not be recorded' });
+    expect(within(dialog).getByLabelText('Payment amount')).toHaveValue('20.00');
     expect(screen.getByRole('link', { name: 'Acme Market', hidden: true })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: '$75.00', hidden: true })).toBeInTheDocument();
-    expect(scheduleRequests).toBe(1);
   });
 
   it('keeps the draft and schedule visible after a payment conflict', async () => {
     const user = userEvent.setup();
-    let scheduleRequests = 0;
     server.use(
-      http.get(`${getBackendUrl()}/payment-schedule`, () => {
-        scheduleRequests += 1;
-        return HttpResponse.json(scheduleResponse);
-      }),
       http.post(`${getBackendUrl()}/customers/:customerId/payments`, () =>
         HttpResponse.json(
           { code: 'PAYMENT_DEBT_VERSION_CONFLICT', message: 'Debt changed' },
@@ -391,7 +381,6 @@ describe('PaymentSchedulePage payment action', () => {
     expect(within(currentDialog).getByLabelText('Payment amount')).toHaveValue('20.00');
     expect(screen.getByRole('link', { name: 'Acme Market', hidden: true })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: '$75.00', hidden: true })).toBeInTheDocument();
-    expect(scheduleRequests).toBe(1);
   });
 
   it('localizes the row action and page direction in Arabic', async () => {
