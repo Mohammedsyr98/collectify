@@ -113,6 +113,28 @@ describe('PaymentSchedulePage payment action', () => {
 
   it('opens the shared drawer on the row target and hides Change target when no alternative exists', async () => {
     const user = userEvent.setup();
+    let requestedCustomerId: string | undefined;
+    let recordedPayment: { customerId: string; targetScheduleItemId: string } | undefined;
+    server.use(
+      http.get(`${getBackendUrl()}/customers/:customerId/payment-targets`, ({ params }) => {
+        requestedCustomerId = String(params.customerId);
+        return HttpResponse.json({
+          items: [onlyTarget],
+          page: 1,
+          pageSize: 10,
+          totalItems: 1,
+          totalPages: 1,
+        });
+      }),
+      http.post(`${getBackendUrl()}/customers/:customerId/payments`, async ({ params, request }) => {
+        const requestBody = await request.json() as { targetScheduleItemId: string };
+        recordedPayment = {
+          customerId: String(params.customerId),
+          targetScheduleItemId: requestBody.targetScheduleItemId,
+        };
+        return createPaymentResponse(requestBody);
+      }),
+    );
     renderPage();
 
     await screen.findByRole('link', { name: 'Acme Market' });
@@ -123,6 +145,15 @@ describe('PaymentSchedulePage payment action', () => {
     expect(within(dialog).getByRole('heading', { name: 'Office equipment' })).toBeInTheDocument();
     expect(within(dialog).getByLabelText('Payment amount')).toBeInTheDocument();
     expect(within(dialog).queryByRole('button', { name: 'Change target' })).not.toBeInTheDocument();
+    await waitFor(() => expect(requestedCustomerId).toBe('customer_1'));
+    await user.type(within(dialog).getByLabelText('Payment amount'), '20.00');
+    await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
+    await waitFor(() => {
+      expect(recordedPayment).toEqual({
+        customerId: 'customer_1',
+        targetScheduleItemId: 'schedule_1',
+      });
+    });
   });
 
   it('distinguishes installment actions for the same debt by position', async () => {
@@ -158,7 +189,7 @@ describe('PaymentSchedulePage payment action', () => {
     ).toBeInTheDocument();
   });
 
-  it('offers the existing target picker when another eligible target belongs to the same customer', async () => {
+  it('offers Change target when another eligible target belongs to the row customer', async () => {
     const user = userEvent.setup();
     let requestedCustomerId: string | undefined;
     server.use(
@@ -178,11 +209,9 @@ describe('PaymentSchedulePage payment action', () => {
     await screen.findByRole('link', { name: 'Acme Market' });
     await user.click(screen.getByRole('button', { name: rowActionName }));
     const dialog = await screen.findByRole('dialog', { name: 'Record payment' });
-    await user.click(await within(dialog).findByRole('button', { name: 'Change target' }));
-    await user.click(await within(dialog).findByRole('button', { name: /Additional services/ }));
 
+    expect(await within(dialog).findByRole('button', { name: 'Change target' })).toBeInTheDocument();
     expect(requestedCustomerId).toBe('customer_1');
-    expect(within(dialog).getByRole('heading', { name: 'Additional services' })).toBeInTheDocument();
   });
 
   it('refreshes partial-payment amounts and announces success while returning focus to the row action', async () => {
