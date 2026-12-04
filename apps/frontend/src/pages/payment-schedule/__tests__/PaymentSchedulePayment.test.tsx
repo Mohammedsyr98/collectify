@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -182,16 +182,14 @@ describe('PaymentSchedulePage payment action', () => {
         });
       }),
     );
-    const { queryClient } = renderPage();
+    renderPage();
 
     await user.click(await screen.findByRole('button', { name: rowActionName }));
     const dialog = await screen.findByRole('dialog', {
       name: paymentResources.en.common.payments.drawer.title,
     });
-    await act(async () => {
-      await waitFor(() => expect(targetRequestReceived).toBe(true));
-      await waitFor(() => expect(queryClient.isFetching()).toBe(0));
-    });
+    await waitFor(() => expect(targetRequestReceived).toBe(true));
+    await user.type(within(dialog).getByLabelText('Payment amount'), '1');
 
     expect(within(dialog).queryByRole('button', {
       name: paymentResources.en.common.payments.drawer.changeTarget,
