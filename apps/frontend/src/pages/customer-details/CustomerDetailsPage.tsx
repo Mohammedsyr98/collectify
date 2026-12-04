@@ -15,7 +15,7 @@ import { useCustomerDetailsQuery } from '@/entities/customer';
 import { isApiError } from '@/shared/api';
 import { useDebtCreator } from '@/features/debts';
 import { useCustomerEditor } from '@/features/customers';
-import { usePaymentDeleter, usePaymentEditor } from '@/features/payments';
+import { usePaymentDeleter, usePaymentDialog } from '@/features/payments';
 import { ErrorStatePage } from '@/shared/ui/error';
 import { LoadingScreen } from '@/shared/ui/loading';
 
@@ -90,7 +90,7 @@ function CustomerDetailsContent({
     customerId: customer.id,
     defaultCurrency,
   });
-  const paymentEditor = usePaymentEditor({
+  const paymentDialog = usePaymentDialog({
     customerId: customer.id,
     customerName: customer.name,
   });
@@ -100,7 +100,7 @@ function CustomerDetailsContent({
   );
 
   const openPaymentRecording = (trigger: HTMLElement) => {
-    paymentEditor.openForRecord(undefined, trigger);
+    paymentDialog.openForRecord(undefined, trigger);
   };
 
   const openDebtCreation = (trigger: HTMLButtonElement) => {
@@ -112,11 +112,11 @@ function CustomerDetailsContent({
     scheduleItemId: string,
     trigger: HTMLButtonElement,
   ) => {
-    paymentEditor.openForRecord({ debt, scheduleItemId }, trigger);
+    paymentDialog.openForRecord({ debt, scheduleItemId }, trigger);
   };
 
   const openPaymentCorrection = (payment: PaymentHistoryItem, trigger: HTMLButtonElement) => {
-    paymentEditor.openForEdit(payment, trigger);
+    paymentDialog.openForEdit(payment, trigger);
   };
 
   return (
@@ -201,7 +201,7 @@ function CustomerDetailsContent({
         </div>
       </main>
 
-      {paymentEditor.dialog}
+      {paymentDialog.dialog}
       {paymentDeleter.dialog}
       {debtCreator.dialog}
     </>

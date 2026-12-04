@@ -13,7 +13,7 @@ export type PaymentRecordingTarget = {
   scheduleItemId: string;
 };
 
-export type PaymentEditor = {
+export type PaymentDialog = {
   dialog: ReactNode;
   openForRecord: (
     target: PaymentRecordingTarget | undefined,
@@ -22,7 +22,7 @@ export type PaymentEditor = {
   openForEdit: (payment: PaymentHistoryItem, returnFocusTarget: HTMLElement | null) => void;
 };
 
-type PaymentEditorSessionState =
+type PaymentDialogSessionState =
   | {
       kind: 'record';
       initialTarget?: PaymentTarget;
@@ -34,14 +34,14 @@ type PaymentEditorSessionState =
       returnFocusTarget: HTMLElement | null;
     };
 
-export function usePaymentEditor({
+export function usePaymentDialog({
   customerId,
   customerName,
 }: {
   customerId: string;
   customerName?: string;
-}): PaymentEditor {
-  const [session, setSession] = useState<PaymentEditorSessionState | null>(null);
+}): PaymentDialog {
+  const [session, setSession] = useState<PaymentDialogSessionState | null>(null);
   const { replacePayment } = useReplacePaymentMutation({
     customerId,
     onReplaced: () => setSession(null),
