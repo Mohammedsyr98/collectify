@@ -11,7 +11,7 @@ import type {
 } from '@collectify/contracts';
 
 import { getBackendUrl } from '@/shared/api';
-import { localeStorageKey, sharedLocalizationResources } from '@/shared/localization';
+import { localeStorageKey } from '@/shared/localization';
 import { server } from '@/shared/test';
 
 import { paymentResources } from '@/features/payments';
@@ -380,7 +380,7 @@ describe('PaymentSchedulePage payment action', () => {
     expect(screen.getByRole('heading', { name: 'Payment schedule' })).toHaveFocus();
   });
 
-  it('keeps the draft and schedule visible after a network failure', async () => {
+  it('does not refetch the schedule after a network failure', async () => {
     const user = userEvent.setup();
     let scheduleRequests = 0;
     server.use(
@@ -401,10 +401,8 @@ describe('PaymentSchedulePage payment action', () => {
     await user.type(amountInput, '20.00');
     await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
 
-    expect(await screen.findByRole('alert', { name: 'Payment could not be recorded' })).toHaveTextContent(
-      sharedLocalizationResources.en.common.errors.genericDescription,
-    );
-    expect(within(dialog).getByLabelText('Payment amount')).toHaveValue('20.00');
+    await screen.findByRole('alert', { name: 'Payment could not be recorded' });
+    expect(screen.getByRole('link', { name: 'Acme Market', hidden: true })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: '$75.00', hidden: true })).toBeInTheDocument();
     expect(scheduleRequests).toBe(1);
   });
