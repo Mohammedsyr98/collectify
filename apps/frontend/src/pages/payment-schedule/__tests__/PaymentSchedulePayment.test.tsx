@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -165,6 +165,37 @@ describe('PaymentSchedulePage payment action', () => {
     expect(await within(dialog).findByRole('button', {
       name: /Additional services/,
     })).toBeInTheDocument();
+  });
+
+  it('hides Change target when the selected row has no alternative', async () => {
+    const user = userEvent.setup();
+    let targetRequestReceived = false;
+    server.use(
+      http.get(`${getBackendUrl()}/customers/${scheduleRow.customerId}/payment-targets`, () => {
+        targetRequestReceived = true;
+        return HttpResponse.json({
+          items: [onlyTarget],
+          page: 1,
+          pageSize: 10,
+          totalItems: 1,
+          totalPages: 1,
+        });
+      }),
+    );
+    const { queryClient } = renderPage();
+
+    await user.click(await screen.findByRole('button', { name: rowActionName }));
+    const dialog = await screen.findByRole('dialog', {
+      name: paymentResources.en.common.payments.drawer.title,
+    });
+    await act(async () => {
+      await waitFor(() => expect(targetRequestReceived).toBe(true));
+      await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    });
+
+    expect(within(dialog).queryByRole('button', {
+      name: paymentResources.en.common.payments.drawer.changeTarget,
+    })).not.toBeInTheDocument();
   });
 
   it('distinguishes installment actions for the same debt by position', async () => {
