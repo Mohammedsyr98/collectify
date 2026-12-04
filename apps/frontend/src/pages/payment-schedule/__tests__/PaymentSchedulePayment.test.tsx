@@ -409,7 +409,7 @@ describe('PaymentSchedulePage payment action', () => {
     expect(scheduleRequests).toBe(1);
   });
 
-  it('does not refresh the schedule after a payment conflict', async () => {
+  it('keeps the draft and schedule visible after a payment conflict', async () => {
     const user = userEvent.setup();
     let scheduleRequests = 0;
     server.use(
@@ -433,6 +433,7 @@ describe('PaymentSchedulePage payment action', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
 
     expect(await screen.findByRole('alert', { name: 'Payment could not be recorded' })).toBeInTheDocument();
+    expect(within(dialog).getByLabelText('Payment amount')).toHaveValue('20.00');
     expect(screen.getByRole('link', { name: 'Acme Market', hidden: true })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: '$75.00', hidden: true })).toBeInTheDocument();
     expect(scheduleRequests).toBe(1);
