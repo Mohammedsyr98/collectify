@@ -346,10 +346,10 @@ describe('payment schedule routes', () => {
     const businessDate = getIstanbulBusinessDate(new Date());
     await insertCustomer(owner.ownerProfileId, 'schedule_refill_customer');
     const dueItems = Array.from({ length: paymentSchedulePageSize + 1 }, (_, index) => ({
-      id: `schedule_refill_due_${String(index).padStart(2, '0')}`,
+      id: `schedule_refill_due_${index + 1}`,
       position: index + 1,
       amount: '100.00',
-      dueDate: shiftIsoDate(businessDate, index - paymentSchedulePageSize),
+      dueDate: businessDate,
     }));
     const upcomingItem = {
       id: 'schedule_refill_upcoming',
