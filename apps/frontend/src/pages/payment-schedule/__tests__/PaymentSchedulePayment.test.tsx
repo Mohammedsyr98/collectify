@@ -353,7 +353,8 @@ describe('PaymentSchedulePage payment action', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
 
     await screen.findByRole('alert', { name: 'Payment could not be recorded' });
-    expect(within(dialog).getByLabelText('Payment amount')).toHaveValue('20.00');
+    const currentDialog = screen.getByRole('dialog', { name: 'Record payment' });
+    expect(within(currentDialog).getByLabelText('Payment amount')).toHaveValue('20.00');
     expect(screen.getByRole('link', { name: 'Acme Market', hidden: true })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: '$75.00', hidden: true })).toBeInTheDocument();
   });
