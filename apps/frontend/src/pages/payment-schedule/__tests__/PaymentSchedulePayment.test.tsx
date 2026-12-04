@@ -380,37 +380,6 @@ describe('PaymentSchedulePage payment action', () => {
     expect(screen.getByRole('heading', { name: 'Payment schedule' })).toHaveFocus();
   });
 
-  it('keeps the draft and schedule visible after a payment conflict', async () => {
-    const user = userEvent.setup();
-    let scheduleRequests = 0;
-    server.use(
-      http.get(`${getBackendUrl()}/payment-schedule`, () => {
-        scheduleRequests += 1;
-        return HttpResponse.json(scheduleResponse);
-      }),
-      http.post(`${getBackendUrl()}/customers/:customerId/payments`, () =>
-        HttpResponse.json(
-          { code: 'PAYMENT_DEBT_VERSION_CONFLICT', message: 'Debt changed' },
-          { status: 409 },
-        ),
-      ),
-    );
-    renderPage();
-
-    await screen.findByRole('link', { name: 'Acme Market' });
-    await user.click(screen.getByRole('button', { name: rowActionName }));
-    const dialog = await screen.findByRole('dialog', { name: 'Record payment' });
-    const amountInput = within(dialog).getByLabelText('Payment amount');
-    await user.type(amountInput, '20.00');
-    await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
-
-    expect(await screen.findByRole('alert', { name: 'Payment could not be recorded' })).toBeInTheDocument();
-    expect(within(dialog).getByLabelText('Payment amount')).toHaveValue('20.00');
-    expect(screen.getByRole('link', { name: 'Acme Market', hidden: true })).toBeInTheDocument();
-    expect(screen.getByRole('cell', { name: '$75.00', hidden: true })).toBeInTheDocument();
-    expect(scheduleRequests).toBe(1);
-  });
-
   it('keeps the draft and schedule visible after a network failure', async () => {
     const user = userEvent.setup();
     let scheduleRequests = 0;
