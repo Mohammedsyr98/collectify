@@ -292,47 +292,63 @@ describe('PaymentSchedulePage payment action', () => {
       customerCode: scheduleRow.customerCode,
       timing: 'upcoming' as const,
     };
-    const requestedUrls: URL[] = [];
+    const lastPageBeforePayment: PaymentScheduleListResponse = {
+      ...scheduleResponse,
+      period: 'upcoming',
+      items: [lastPageRow],
+      page: 2,
+      totalItems: 26,
+      totalPages: 2,
+      counts: { dueNow: 4, upcoming: 26 },
+    };
+    const invalidatedLastPage: PaymentScheduleListResponse = {
+      ...scheduleResponse,
+      period: 'upcoming',
+      items: [],
+      page: 2,
+      totalItems: 25,
+      totalPages: 1,
+      counts: { dueNow: 4, upcoming: 25 },
+    };
+    const correctedFirstPage: PaymentScheduleListResponse = {
+      ...scheduleResponse,
+      period: 'upcoming',
+      items: [replacementUpcomingRow],
+      page: 1,
+      totalItems: 25,
+      totalPages: 1,
+      counts: { dueNow: 4, upcoming: 25 },
+    };
+    const requestedFiltersAfterPayment: Array<{
+      period: string | null;
+      page: string | null;
+      search: string | null;
+      currency: string | null;
+    }> = [];
     let paymentRecorded = false;
     server.use(
       http.get(`${getBackendUrl()}/payment-schedule`, ({ request }) => {
         const url = new URL(request.url);
-        requestedUrls.push(url);
         const page = Number(url.searchParams.get('page') ?? '1');
 
-        if (!paymentRecorded) {
-          return HttpResponse.json({
-            ...scheduleResponse,
-            period: 'upcoming',
-            items: [lastPageRow],
-            page: 2,
-            totalItems: 26,
-            totalPages: 2,
-            counts: { dueNow: 4, upcoming: 26 },
+        if (paymentRecorded) {
+          requestedFiltersAfterPayment.push({
+            period: url.searchParams.get('period'),
+            page: url.searchParams.get('page'),
+            search: url.searchParams.get('search'),
+            currency: url.searchParams.get('currency'),
           });
+        }
+
+        if (!paymentRecorded) {
+          return HttpResponse.json(lastPageBeforePayment);
         }
 
         if (page === 2) {
-          return HttpResponse.json({
-            ...scheduleResponse,
-            period: 'upcoming',
-            items: [],
-            page: 2,
-            totalItems: 25,
-            totalPages: 1,
-            counts: { dueNow: 4, upcoming: 25 },
-          });
+          return HttpResponse.json(invalidatedLastPage);
         }
 
-        return HttpResponse.json({
-          ...scheduleResponse,
-          period: 'upcoming',
-          items: [replacementUpcomingRow],
-          page: 1,
-          totalItems: 25,
-          totalPages: 1,
-          counts: { dueNow: 4, upcoming: 25 },
-        });
+        return HttpResponse.json(correctedFirstPage);
       }),
       http.post(`${getBackendUrl()}/customers/:customerId/payments`, async ({ request }) => {
         paymentRecorded = true;
@@ -355,15 +371,12 @@ describe('PaymentSchedulePage payment action', () => {
     });
     expect(screen.getByRole('tab', { name: 'Due now (4)' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Upcoming (25)' })).toBeInTheDocument();
-    expect(
-      requestedUrls.some(
-        (url) =>
-          url.searchParams.get('period') === 'upcoming' &&
-          url.searchParams.get('page') === '1' &&
-          url.searchParams.get('search') === 'acme' &&
-          url.searchParams.get('currency') === 'USD',
-      ),
-    ).toBe(true);
+    expect(requestedFiltersAfterPayment).toContainEqual({
+      period: 'upcoming',
+      page: '1',
+      search: 'acme',
+      currency: 'USD',
+    });
     expect(screen.getByRole('heading', { name: 'Payment schedule' })).toHaveFocus();
   });
 
