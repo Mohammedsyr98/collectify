@@ -409,6 +409,35 @@ describe('PaymentSchedulePage payment action', () => {
     expect(scheduleRequests).toBe(1);
   });
 
+  it('does not refresh the schedule after a payment conflict', async () => {
+    const user = userEvent.setup();
+    let scheduleRequests = 0;
+    server.use(
+      http.get(`${getBackendUrl()}/payment-schedule`, () => {
+        scheduleRequests += 1;
+        return HttpResponse.json(scheduleResponse);
+      }),
+      http.post(`${getBackendUrl()}/customers/:customerId/payments`, () =>
+        HttpResponse.json(
+          { code: 'PAYMENT_DEBT_VERSION_CONFLICT', message: 'Debt changed' },
+          { status: 409 },
+        ),
+      ),
+    );
+    renderPage();
+
+    await screen.findByRole('link', { name: 'Acme Market' });
+    await user.click(screen.getByRole('button', { name: rowActionName }));
+    const dialog = await screen.findByRole('dialog', { name: 'Record payment' });
+    await user.type(within(dialog).getByLabelText('Payment amount'), '20.00');
+    await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
+
+    expect(await screen.findByRole('alert', { name: 'Payment could not be recorded' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Acme Market', hidden: true })).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: '$75.00', hidden: true })).toBeInTheDocument();
+    expect(scheduleRequests).toBe(1);
+  });
+
   it('localizes the row action and page direction in Arabic', async () => {
     window.localStorage.setItem(localeStorageKey, 'ar');
     renderPage();
