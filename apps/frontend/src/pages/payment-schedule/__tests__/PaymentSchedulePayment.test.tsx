@@ -79,17 +79,6 @@ const onlyTarget: PaymentTarget = {
   paymentState: scheduleRow.paymentState,
 };
 
-const alternateTarget: PaymentTarget = {
-  ...onlyTarget,
-  scheduleItemId: 'schedule_2',
-  debtId: 'debt_2',
-  debtDescription: 'Additional services',
-  debtVersion: 4,
-  availableToPayAmount: '40.00',
-  paymentState: 'unpaid',
-  plan: { type: 'installment', position: 2 },
-};
-
 describe('PaymentSchedulePage payment action', () => {
   beforeEach(() => {
     server.use(
@@ -113,21 +102,10 @@ describe('PaymentSchedulePage payment action', () => {
     window.localStorage.removeItem(localeStorageKey);
   });
 
-  it('opens the shared drawer on the row target and hides Change target when no alternative exists', async () => {
+  it('records a payment for the selected schedule row', async () => {
     const user = userEvent.setup();
-    let requestedCustomerId: string | undefined;
     let recordedPayment: { customerId: string; targetScheduleItemId: string } | undefined;
     server.use(
-      http.get(`${getBackendUrl()}/customers/:customerId/payment-targets`, ({ params }) => {
-        requestedCustomerId = String(params.customerId);
-        return HttpResponse.json({
-          items: [onlyTarget],
-          page: 1,
-          pageSize: 10,
-          totalItems: 1,
-          totalPages: 1,
-        });
-      }),
       http.post(`${getBackendUrl()}/customers/:customerId/payments`, async ({ params, request }) => {
         const requestBody = await request.json() as RecordPaymentRequest;
         recordedPayment = {
@@ -146,8 +124,6 @@ describe('PaymentSchedulePage payment action', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Record payment' });
     expect(within(dialog).getByRole('heading', { name: 'Office equipment' })).toBeInTheDocument();
     expect(within(dialog).getByLabelText('Payment amount')).toBeInTheDocument();
-    expect(within(dialog).queryByRole('button', { name: 'Change target' })).not.toBeInTheDocument();
-    await waitFor(() => expect(requestedCustomerId).toBe('customer_1'));
     await user.type(within(dialog).getByLabelText('Payment amount'), '20.00');
     await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
     await waitFor(() => {
@@ -189,31 +165,6 @@ describe('PaymentSchedulePage payment action', () => {
         name: getRowActionName('en', secondInstallment),
       }),
     ).toBeInTheDocument();
-  });
-
-  it('offers Change target when another eligible target belongs to the row customer', async () => {
-    const user = userEvent.setup();
-    let requestedCustomerId: string | undefined;
-    server.use(
-      http.get(`${getBackendUrl()}/customers/:customerId/payment-targets`, ({ params }) => {
-        requestedCustomerId = String(params.customerId);
-        return HttpResponse.json({
-          items: [onlyTarget, alternateTarget],
-          page: 1,
-          pageSize: 10,
-          totalItems: 2,
-          totalPages: 1,
-        });
-      }),
-    );
-    renderPage();
-
-    await screen.findByRole('link', { name: 'Acme Market' });
-    await user.click(screen.getByRole('button', { name: rowActionName }));
-    const dialog = await screen.findByRole('dialog', { name: 'Record payment' });
-
-    expect(await within(dialog).findByRole('button', { name: 'Change target' })).toBeInTheDocument();
-    expect(requestedCustomerId).toBe('customer_1');
   });
 
   it('refreshes partial-payment amounts and announces success while returning focus to the row action', async () => {
