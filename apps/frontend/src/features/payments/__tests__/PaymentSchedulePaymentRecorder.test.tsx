@@ -1,17 +1,18 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup, screen, waitFor, within } from '@testing-library/react';
-import { http, HttpResponse } from 'msw';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { cleanup, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PaymentScheduleRow, PaymentTarget } from '@collectify/contracts';
 
-import { getBackendUrl } from '@/shared/api';
-import { createTestQueryClient, server } from '@/shared/test';
 import { paymentResources } from '../localization/resources';
-import { paymentTargetListPageQueryKey } from '../model/paymentTargetQueries';
+import { usePaymentTargetListQuery } from '../model/paymentTargetQueries';
 import { PaymentSchedulePaymentRecorder } from '../ui/PaymentSchedulePaymentRecorder';
 import { createPaymentTargetFixture } from './paymentTestData';
 import { renderWithAppProviders } from './render';
+
+vi.mock('../model/paymentTargetQueries', () => ({
+  usePaymentTargetListQuery: vi.fn(),
+}));
 
 const target = createPaymentTargetFixture();
 const paymentMessages = paymentResources.en.common.payments;
@@ -28,6 +29,7 @@ const row: PaymentScheduleRow = {
 describe('PaymentSchedulePaymentRecorder target availability', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    vi.mocked(usePaymentTargetListQuery).mockReset();
   });
 
   afterEach(() => {
@@ -35,15 +37,7 @@ describe('PaymentSchedulePaymentRecorder target availability', () => {
   });
 
   it('hides Change target when only the selected target is eligible', () => {
-    const queryClient = createTestQueryClient();
-    queryClient.setQueryData(paymentTargetListPageQueryKey(row.customerId, { page: 1 }), {
-      items: [target],
-      page: 1,
-      pageSize: 10,
-      totalItems: 1,
-      totalPages: 1,
-    });
-    renderRecorderWithTargets([target], queryClient);
+    renderRecorderWithTargets([target]);
 
     const dialog = screen.getByRole('dialog', { name: paymentMessages.drawer.title });
     expect(within(dialog).queryByRole('button', {
@@ -51,8 +45,8 @@ describe('PaymentSchedulePaymentRecorder target availability', () => {
     })).not.toBeInTheDocument();
   });
 
-  it('offers Change target when another eligible target belongs to the row customer', async () => {
-    const { queryClient } = renderRecorderWithTargets([
+  it('offers Change target when another eligible target belongs to the row customer', () => {
+    renderRecorderWithTargets([
       target,
       createPaymentTargetFixture({
         scheduleItemId: 'schedule_2',
@@ -61,34 +55,25 @@ describe('PaymentSchedulePaymentRecorder target availability', () => {
       }),
     ]);
 
-    await waitFor(() => {
-      expect(queryClient.getQueryData<{ totalItems: number }>(
-        paymentTargetListPageQueryKey(row.customerId, { page: 1 }),
-      )?.totalItems).toBe(2);
-    });
-
+    expect(usePaymentTargetListQuery).toHaveBeenCalledWith(row.customerId, { page: 1 });
     const dialog = screen.getByRole('dialog', { name: paymentMessages.drawer.title });
-    expect(await within(dialog).findByRole('button', {
+    expect(within(dialog).getByRole('button', {
       name: paymentMessages.drawer.changeTarget,
     })).toBeInTheDocument();
   });
 });
 
-function renderRecorderWithTargets(
-  targets: PaymentTarget[],
-  queryClient?: ReturnType<typeof createTestQueryClient>,
-) {
-  server.use(
-    http.get(`${getBackendUrl()}/customers/${row.customerId}/payment-targets`, () =>
-      HttpResponse.json({
-        items: targets,
-        page: 1,
-        pageSize: 10,
-        totalItems: targets.length,
-        totalPages: 1,
-      }),
-    ),
-  );
+function renderRecorderWithTargets(targets: PaymentTarget[]) {
+  vi.mocked(usePaymentTargetListQuery).mockReturnValue({
+    data: {
+      items: targets,
+      page: 1,
+      pageSize: 10,
+      totalItems: targets.length,
+      totalPages: 1,
+    },
+    isError: false,
+  } as ReturnType<typeof usePaymentTargetListQuery>);
 
   return renderWithAppProviders(
     <PaymentSchedulePaymentRecorder
@@ -97,6 +82,5 @@ function renderRecorderWithTargets(
       returnFocusTarget={document.body}
       row={row}
     />,
-    { queryClient },
   );
 }
