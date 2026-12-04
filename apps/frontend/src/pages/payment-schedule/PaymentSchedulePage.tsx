@@ -1,6 +1,9 @@
+import { useRef, useState } from 'react';
 import * as Tabs from '@radix-ui/react-tabs';
 import { useTranslation } from 'react-i18next';
+import type { PaymentScheduleRow, PaymentTarget } from '@collectify/contracts';
 
+import { PaymentRecorder } from '@/features/payments';
 import { useLocalization } from '@/shared/localization';
 import { PaginationControls } from '@/shared/ui/pagination';
 import { SearchField } from '@/shared/ui/search';
@@ -13,6 +16,11 @@ export function PaymentSchedulePage() {
   const { t } = useTranslation();
   const { metadata } = useLocalization();
   const schedule = usePaymentScheduleView();
+  const [paymentSession, setPaymentSession] = useState<{
+    row: PaymentScheduleRow;
+    returnFocusTarget: HTMLElement;
+  } | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const dueNowCount = schedule.counts?.dueNow;
   const upcomingCount = schedule.counts?.upcoming;
 
@@ -33,7 +41,11 @@ export function PaymentSchedulePage() {
       >
         <div className="mx-auto grid h-full min-h-0 w-full max-w-6xl grid-rows-[auto_auto_auto_minmax(0,1fr)_auto] gap-5">
           <header className="grid gap-1">
-            <h1 className="m-0 text-[1.65rem] font-black leading-tight tracking-normal">
+            <h1
+              className="m-0 text-[1.65rem] font-black leading-tight tracking-normal"
+              ref={headingRef}
+              tabIndex={-1}
+            >
               {t('payments.schedule.page.title')}
             </h1>
             <p className="m-0 text-[0.86rem] text-muted-foreground">
@@ -154,7 +166,13 @@ export function PaymentSchedulePage() {
                     {t('payments.schedule.list.loading')}
                   </p>
                 ) : null}
-                <PaymentScheduleTable isLoading={schedule.isLoadingRows} items={schedule.items} />
+                <PaymentScheduleTable
+                  isLoading={schedule.isLoadingRows}
+                  items={schedule.items}
+                  onRecordPayment={(row, returnFocusTarget) =>
+                    setPaymentSession({ row, returnFocusTarget })
+                  }
+                />
               </div>
             ) : null}
           </Tabs.Content>
@@ -173,6 +191,32 @@ export function PaymentSchedulePage() {
           ) : null}
         </div>
       </Tabs.Root>
+      {paymentSession ? (
+        <PaymentRecorder
+          customerId={paymentSession.row.customerId}
+          customerName={paymentSession.row.customerName}
+          fallbackFocusTarget={headingRef.current}
+          initialTarget={toPaymentTarget(paymentSession.row)}
+          onClose={() => setPaymentSession(null)}
+          returnFocusTarget={paymentSession.returnFocusTarget}
+        />
+      ) : null}
     </main>
   );
+}
+
+function toPaymentTarget(row: PaymentScheduleRow): PaymentTarget {
+  return {
+    scheduleItemId: row.scheduleItemId,
+    debtId: row.debtId,
+    debtDescription: row.debtDescription,
+    debtVersion: row.debtVersion,
+    currency: row.currency,
+    plan: row.plan,
+    amount: row.amount,
+    availableToPayAmount: row.remainingAmount,
+    dueDate: row.dueDate,
+    timing: row.timing,
+    paymentState: row.paymentState,
+  };
 }

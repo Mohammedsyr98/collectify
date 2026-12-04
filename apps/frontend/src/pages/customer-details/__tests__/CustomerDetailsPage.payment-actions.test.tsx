@@ -481,6 +481,38 @@ function servePaymentScenario({
         totalPages: 1,
       }),
     ),
+    http.get(`${getBackendUrl()}/customers/:customerId/payment-targets`, () => {
+      const scheduleItem = initialDebt.scheduleItems[0];
+
+      if (!scheduleItem || scheduleItem.paymentState === 'paid') {
+        throw new Error('Expected the payment scenario debt to have an eligible schedule item.');
+      }
+
+      const target = createPaymentTargetFixture({
+        scheduleItemId: scheduleItem.id,
+        debtId: initialDebt.id,
+        debtDescription: initialDebt.description,
+        debtVersion: initialDebt.version,
+        currency: initialDebt.currency,
+        plan:
+          initialDebt.paymentPlanType === 'installment'
+            ? { type: 'installment', position: scheduleItem.position }
+            : { type: 'onePayment' },
+        amount: scheduleItem.amount,
+        availableToPayAmount: scheduleItem.remainingAmount,
+        dueDate: scheduleItem.dueDate,
+        timing: scheduleItem.timing,
+        paymentState: scheduleItem.paymentState,
+      });
+
+      return HttpResponse.json({
+        items: [target],
+        page: 1,
+        pageSize: 10,
+        totalItems: 1,
+        totalPages: 1,
+      });
+    }),
     http.post(`${getBackendUrl()}/customers/:customerId/payments`, async ({ request }) => {
       recordedRequest = (await request.json()) as RecordPaymentRequest;
       return HttpResponse.json(createPaymentResponse(recordedRequest), {

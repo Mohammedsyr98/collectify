@@ -40,6 +40,8 @@ export type PaymentDrawerProps = {
   customerName?: string;
   onClose: () => void;
   returnFocusTarget?: HTMLElement | null;
+  fallbackFocusTarget?: HTMLElement | null;
+  canChangeTarget?: boolean;
 } & (
   | {
       mode?: 'record';
@@ -61,6 +63,7 @@ export function PaymentDrawer(props: PaymentDrawerProps) {
     customerName,
     onClose,
     returnFocusTarget,
+    fallbackFocusTarget,
   } = props;
   const initialTarget = props.mode === 'edit' ? undefined : props.initialTarget;
   const mode = props.mode ?? 'record';
@@ -93,6 +96,7 @@ export function PaymentDrawer(props: PaymentDrawerProps) {
     resolver: zodResolver(createPaymentFormSchema(availableToPayAmount, today)),
   });
   const isSubmitting = form.formState.isSubmitting;
+  const canChangeTarget = isEditMode ? true : props.canChangeTarget ?? true;
   const isTargetChanged =
     props.mode === 'edit' &&
     target !== undefined &&
@@ -152,9 +156,14 @@ export function PaymentDrawer(props: PaymentDrawerProps) {
           aria-describedby="payment-drawer-description"
           className="fixed inset-y-0 end-0 z-10 grid w-full max-w-[486px] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden border-s border-border bg-card shadow-[var(--shadow-md)]"
           onCloseAutoFocus={(event) => {
-            if (returnFocusTarget?.isConnected) {
+            const focusTarget = returnFocusTarget?.isConnected
+              ? returnFocusTarget
+              : fallbackFocusTarget?.isConnected
+                ? fallbackFocusTarget
+                : null;
+            if (focusTarget) {
               event.preventDefault();
-              returnFocusTarget.focus();
+              focusTarget.focus();
             }
           }}
         >
@@ -221,6 +230,7 @@ export function PaymentDrawer(props: PaymentDrawerProps) {
                   />
                 ) : (
                   <SelectedTargetSummary
+                    canChangeTarget={canChangeTarget}
                     isSubmitting={isSubmitting}
                     locale={locale}
                     onChangeTarget={() =>
@@ -340,11 +350,13 @@ export function PaymentDrawer(props: PaymentDrawerProps) {
 }
 
 function SelectedTargetSummary({
+  canChangeTarget,
   isSubmitting,
   locale,
   onChangeTarget,
   target,
 }: {
+  canChangeTarget: boolean;
   isSubmitting: boolean;
   locale: string;
   onChangeTarget: () => void;
@@ -363,14 +375,16 @@ function SelectedTargetSummary({
         <span className="text-[0.72rem] font-black uppercase tracking-wide text-muted-foreground">
           {t('payments.drawer.payingToward')}
         </span>
-        <button
-          className="cursor-pointer border-0 bg-transparent p-0 text-[0.74rem] font-extrabold text-primary transition hover:underline disabled:cursor-wait disabled:opacity-70"
-          disabled={isSubmitting}
-          onClick={onChangeTarget}
-          type="button"
-        >
-          {t('payments.drawer.changeTarget')}
-        </button>
+        {canChangeTarget ? (
+          <button
+            className="cursor-pointer border-0 bg-transparent p-0 text-[0.74rem] font-extrabold text-primary transition hover:underline disabled:cursor-wait disabled:opacity-70"
+            disabled={isSubmitting}
+            onClick={onChangeTarget}
+            type="button"
+          >
+            {t('payments.drawer.changeTarget')}
+          </button>
+        ) : null}
       </div>
       <div className="grid gap-1">
         <h2 className="m-0 text-[0.95rem] font-black text-foreground">
