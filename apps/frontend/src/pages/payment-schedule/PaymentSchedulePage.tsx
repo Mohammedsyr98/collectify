@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
 import * as Tabs from '@radix-ui/react-tabs';
 import { useTranslation } from 'react-i18next';
-import type { PaymentScheduleRow } from '@collectify/contracts';
+import type { PaymentScheduleRow, PaymentTarget } from '@collectify/contracts';
 
-import { PaymentSchedulePaymentRecorder } from '@/features/payments';
+import { PaymentRecorder } from '@/features/payments';
 import { useLocalization } from '@/shared/localization';
 import { PaginationControls } from '@/shared/ui/pagination';
 import { SearchField } from '@/shared/ui/search';
@@ -192,13 +192,31 @@ export function PaymentSchedulePage() {
         </div>
       </Tabs.Root>
       {paymentSession ? (
-        <PaymentSchedulePaymentRecorder
+        <PaymentRecorder
+          customerId={paymentSession.row.customerId}
+          customerName={paymentSession.row.customerName}
           fallbackFocusTarget={headingRef.current}
+          initialTarget={toPaymentTarget(paymentSession.row)}
           onClose={() => setPaymentSession(null)}
           returnFocusTarget={paymentSession.returnFocusTarget}
-          row={paymentSession.row}
         />
       ) : null}
     </main>
   );
+}
+
+function toPaymentTarget(row: PaymentScheduleRow): PaymentTarget {
+  return {
+    scheduleItemId: row.scheduleItemId,
+    debtId: row.debtId,
+    debtDescription: row.debtDescription,
+    debtVersion: row.debtVersion,
+    currency: row.currency,
+    plan: row.plan,
+    amount: row.amount,
+    availableToPayAmount: row.remainingAmount,
+    dueDate: row.dueDate,
+    timing: row.timing,
+    paymentState: row.paymentState,
+  };
 }

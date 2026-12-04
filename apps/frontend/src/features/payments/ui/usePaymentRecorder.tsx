@@ -3,8 +3,8 @@ import { useState, type ReactNode } from 'react';
 import type { DebtResponse, PaymentHistoryItem, PaymentTarget } from '@collectify/contracts';
 
 import { PaymentDrawer } from './editor/PaymentDrawer';
+import { PaymentRecorder } from './PaymentRecorder';
 import {
-  useRecordPaymentMutation,
   useReplacePaymentMutation,
 } from '../model/paymentQueries';
 
@@ -42,10 +42,6 @@ export function usePaymentEditor({
   customerName?: string;
 }): PaymentEditor {
   const [session, setSession] = useState<PaymentEditorSessionState | null>(null);
-  const { recordPayment, resetIdempotencyKey } = useRecordPaymentMutation({
-    customerId,
-    onRecorded: () => setSession(null),
-  });
   const { replacePayment } = useReplacePaymentMutation({
     customerId,
     onReplaced: () => setSession(null),
@@ -54,11 +50,10 @@ export function usePaymentEditor({
   return {
     dialog: session ? (
       session.kind === 'record' ? (
-        <PaymentDrawer
+        <PaymentRecorder
           customerId={customerId}
           customerName={customerName}
           initialTarget={session.initialTarget}
-          onSubmit={recordPayment}
           onClose={() => setSession(null)}
           returnFocusTarget={session.returnFocusTarget}
         />
@@ -79,7 +74,6 @@ export function usePaymentEditor({
       if (target && !initialTarget) return;
       if (session) return;
 
-      resetIdempotencyKey();
       setSession(
         (currentSession) =>
           currentSession ?? { kind: 'record', initialTarget, returnFocusTarget },

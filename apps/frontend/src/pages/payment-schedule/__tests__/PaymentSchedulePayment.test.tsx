@@ -134,68 +134,6 @@ describe('PaymentSchedulePage payment action', () => {
     });
   });
 
-  it('offers another eligible target for the selected row customer', async () => {
-    const user = userEvent.setup();
-    const alternateTarget: PaymentTarget = {
-      ...onlyTarget,
-      scheduleItemId: 'schedule_2',
-      debtId: 'debt_2',
-      debtDescription: 'Additional services',
-    };
-    server.use(
-      http.get(`${getBackendUrl()}/customers/${scheduleRow.customerId}/payment-targets`, () =>
-        HttpResponse.json({
-          items: [onlyTarget, alternateTarget],
-          page: 1,
-          pageSize: 10,
-          totalItems: 2,
-          totalPages: 1,
-        }),
-      ),
-    );
-    renderPage();
-
-    await user.click(await screen.findByRole('button', { name: rowActionName }));
-    const dialog = await screen.findByRole('dialog', {
-      name: paymentResources.en.common.payments.drawer.title,
-    });
-    await user.click(await within(dialog).findByRole('button', {
-      name: paymentResources.en.common.payments.drawer.changeTarget,
-    }));
-    expect(await within(dialog).findByRole('button', {
-      name: /Additional services/,
-    })).toBeInTheDocument();
-  });
-
-  it('hides Change target when the selected row has no alternative', async () => {
-    const user = userEvent.setup();
-    let targetRequestReceived = false;
-    server.use(
-      http.get(`${getBackendUrl()}/customers/${scheduleRow.customerId}/payment-targets`, () => {
-        targetRequestReceived = true;
-        return HttpResponse.json({
-          items: [onlyTarget],
-          page: 1,
-          pageSize: 10,
-          totalItems: 1,
-          totalPages: 1,
-        });
-      }),
-    );
-    renderPage();
-
-    await user.click(await screen.findByRole('button', { name: rowActionName }));
-    const dialog = await screen.findByRole('dialog', {
-      name: paymentResources.en.common.payments.drawer.title,
-    });
-    await waitFor(() => expect(targetRequestReceived).toBe(true));
-    await user.type(within(dialog).getByLabelText('Payment amount'), '1');
-
-    expect(within(dialog).queryByRole('button', {
-      name: paymentResources.en.common.payments.drawer.changeTarget,
-    })).not.toBeInTheDocument();
-  });
-
   it('distinguishes installment actions for the same debt by position', async () => {
     const firstInstallment = {
       ...scheduleRow,

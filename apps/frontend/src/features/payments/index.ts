@@ -1,6 +1,6 @@
 export { paymentResources } from './localization/resources';
 export { usePaymentScheduleQuery } from './model/paymentScheduleQueries';
-export { PaymentSchedulePaymentRecorder } from './ui/PaymentSchedulePaymentRecorder';
+export { PaymentRecorder } from './ui/PaymentRecorder';
 export { usePaymentEditor } from './ui/usePaymentRecorder';
 export { usePaymentDeleter } from './ui/usePaymentDeleter';
 export type {
