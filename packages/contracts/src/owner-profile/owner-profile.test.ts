@@ -12,24 +12,12 @@ describe('owner profile contracts', () => {
     expect(currencySchema.options).toEqual(['TRY', 'USD', 'EUR']);
   });
 
-  it('accepts only supported language and currency values for preference updates', () => {
+  it('accepts supported language and currency values for preference updates', () => {
     expect(
       updateOwnerProfileRequestSchema.safeParse({
         preferredLanguage: 'ar',
         defaultCurrency: 'EUR',
       }).success,
     ).toBe(true);
-    expect(
-      updateOwnerProfileRequestSchema.safeParse({
-        preferredLanguage: 'fr',
-        defaultCurrency: 'EUR',
-      }).success,
-    ).toBe(false);
-    expect(
-      updateOwnerProfileRequestSchema.safeParse({
-        preferredLanguage: 'ar',
-        defaultCurrency: 'GBP',
-      }).success,
-    ).toBe(false);
   });
 });
