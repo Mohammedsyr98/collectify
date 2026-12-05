@@ -63,7 +63,10 @@ describe('OwnerWorkspaceSidebar', () => {
     expect(screen.getByRole('link', { name: workspaceLabels.customers })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: workspaceLabels.debts })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: workspaceLabels.payments })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: workspaceLabels.settings })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: workspaceLabels.settings })).toHaveAttribute(
+      'href',
+      '/settings',
+    );
   });
 
   it('marks customers as the current workspace section', () => {
@@ -77,25 +80,27 @@ describe('OwnerWorkspaceSidebar', () => {
     ).toBeInTheDocument();
   });
 
-  it('keeps future navigation items disabled when clicked', async () => {
+  it('keeps unavailable navigation disabled and links to settings', async () => {
     const user = userEvent.setup();
     renderSidebar();
 
-    for (const itemName of [
-      workspaceLabels.debts,
-      workspaceLabels.settings,
-    ]) {
-      const futureItem = screen.getByRole('button', { name: itemName });
+    const debtsItem = screen.getByRole('button', { name: workspaceLabels.debts });
+    expect(debtsItem).toHaveAttribute('aria-disabled', 'true');
+    await user.click(debtsItem);
+    expect(
+      screen.getByRole('link', {
+        name: workspaceLabels.customers,
+        current: 'page',
+      }),
+    ).toBeInTheDocument();
 
-      expect(futureItem).toHaveAttribute('aria-disabled', 'true');
-      await user.click(futureItem);
-      expect(
-        screen.getByRole('link', {
-          name: workspaceLabels.customers,
-          current: 'page',
-        }),
-      ).toBeInTheDocument();
-    }
+    await user.click(screen.getByRole('link', { name: workspaceLabels.settings }));
+    expect(
+      screen.getByRole('link', {
+        name: workspaceLabels.settings,
+        current: 'page',
+      }),
+    ).toHaveAttribute('href', '/settings');
 
     expect(screen.getByRole('link', { name: workspaceLabels.payments })).toHaveAttribute(
       'href',
