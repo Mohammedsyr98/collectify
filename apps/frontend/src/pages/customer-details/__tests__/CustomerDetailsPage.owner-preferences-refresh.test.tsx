@@ -15,9 +15,9 @@ import { customerResources } from '@/features/customers';
 import { debtResources } from '@/features/debts';
 import { OwnerPreferencesForm, ownerPreferencesResources } from '@/features/owner-preferences';
 import { paymentResources } from '@/features/payments';
-import { sessionCache } from '@/entities/session';
+import { useSessionQuery } from '@/entities/session';
 import { getBackendUrl } from '@/shared/api';
-import { createTestQueryClient, renderWithAppProviders, server } from '@/shared/test';
+import { renderWithAppProviders, server } from '@/shared/test';
 
 import { customerDetailsResources, CustomerDetailsPage } from '..';
 import { emptyDebtList } from './debtTestData';
@@ -61,6 +61,27 @@ function getProgressLabels(summary: HTMLElement) {
     .map((progressbar) => progressbar.getAttribute('aria-label'));
 }
 
+function PreferencesWithCustomerDetails() {
+  const { data: session } = useSessionQuery();
+  const ownerProfile = session?.authenticated ? session.ownerProfile : null;
+
+  if (!ownerProfile) {
+    return null;
+  }
+
+  return (
+    <>
+      <OwnerPreferencesForm ownerProfile={ownerProfile} />
+      <Routes>
+        <Route
+          element={<CustomerDetailsPage defaultCurrency={ownerProfile.defaultCurrency} />}
+          path="/customers/:customerId"
+        />
+      </Routes>
+    </>
+  );
+}
+
 describe('CustomerDetailsPage owner preference refresh', () => {
   beforeEach(() => {
     resetCustomerTestEnvironment();
@@ -79,6 +100,7 @@ describe('CustomerDetailsPage owner preference refresh', () => {
     const user = userEvent.setup();
     let savedProfile = originalProfile;
     server.use(
+      http.get(`${getBackendUrl()}/session`, () => HttpResponse.json(originalSession)),
       http.get(`${getBackendUrl()}/customers/:customerId`, () =>
         HttpResponse.json({
           ...baseCustomer,
@@ -95,30 +117,16 @@ describe('CustomerDetailsPage owner preference refresh', () => {
       }),
     );
 
-    const queryClient = createTestQueryClient();
-    sessionCache.setCurrent(queryClient, originalSession);
-    renderWithAppProviders(
-      <>
-        <OwnerPreferencesForm ownerProfile={originalProfile} />
-        <Routes>
-          <Route
-            element={<CustomerDetailsPage defaultCurrency={originalProfile.defaultCurrency} />}
-            path="/customers/:customerId"
-          />
-        </Routes>
-      </>,
-      {
-        initialEntries: [`/customers/${baseCustomer.id}`],
-        queryClient,
-        resources: [
-          customerResources,
-          debtResources,
-          ownerPreferencesResources,
-          paymentResources,
-          customerDetailsResources,
-        ],
-      },
-    );
+    renderWithAppProviders(<PreferencesWithCustomerDetails />, {
+      initialEntries: [`/customers/${baseCustomer.id}`],
+      resources: [
+        customerResources,
+        debtResources,
+        ownerPreferencesResources,
+        paymentResources,
+        customerDetailsResources,
+      ],
+    });
 
     const summary = await screen.findByRole('region', {
       name: customerMessages.details.financialSummary,
