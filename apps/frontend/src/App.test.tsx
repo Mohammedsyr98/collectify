@@ -4,7 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import type { CustomerListResponse, SessionResponse } from '@collectify/contracts';
+import type {
+  CustomerListResponse,
+  SessionResponse,
+} from '@collectify/contracts';
 
 import App from './App';
 import { createAppI18nInstance } from './app/localization/i18n';
@@ -164,10 +167,19 @@ describe('App', () => {
       'href',
       '/payment-schedule',
     );
-    expect(screen.getByRole('button', { name: 'Settings' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute(
+      'href',
+      '/settings',
     );
+  });
+
+  it('renders the saved owner preferences on the settings route', async () => {
+    mockSession(ownerSession);
+
+    renderApp(['/settings']);
+
+    expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Settings', current: 'page' })).toBeInTheDocument();
   });
 
   it('redirects authenticated owners from unknown routes to /customers', async () => {

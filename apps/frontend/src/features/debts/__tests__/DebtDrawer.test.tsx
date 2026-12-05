@@ -46,6 +46,19 @@ describe('DebtDrawer', () => {
     expect(screen.getByLabelText(debtMessages.form.descriptionLabel)).toHaveFocus();
   });
 
+  it('uses the supplied default currency for a new debt', () => {
+    renderWithAppProviders(
+      <DebtDrawer
+        defaultCurrency="EUR"
+        isSubmitting={false}
+        onClose={vi.fn()}
+        onSubmit={vi.fn(async () => undefined)}
+      />,
+    );
+
+    expect(screen.getByLabelText(debtMessages.form.currencyLabel)).toHaveValue('EUR');
+  });
+
   it('prefills the edit form from the selected debt', () => {
     renderWithAppProviders(
       <DebtDrawer

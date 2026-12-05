@@ -4,6 +4,7 @@ import { sharedLocalizationResources, type SupportedLocale } from '@/shared/loca
 import { debtResources } from '@/features/debts';
 import { customerResources } from '@/features/customers';
 import { paymentResources } from '@/features/payments';
+import { ownerPreferencesResources } from '@/features/owner-preferences';
 import { customerDetailsResources } from '@/pages/customer-details';
 import { customerDirectoryResources } from '@/pages/customers';
 
@@ -28,6 +29,7 @@ export const appI18nResources = {
         ...customerDetailsResources.en.common.debts,
       },
       ...paymentResources.en.common,
+      ...ownerPreferencesResources.en.common,
       ...sharedLocalizationResources.en.common,
     },
   },
@@ -49,6 +51,7 @@ export const appI18nResources = {
         ...customerDetailsResources.tr.common.debts,
       },
       ...paymentResources.tr.common,
+      ...ownerPreferencesResources.tr.common,
       ...sharedLocalizationResources.tr.common,
     },
   },
@@ -70,6 +73,7 @@ export const appI18nResources = {
         ...customerDetailsResources.ar.common.debts,
       },
       ...paymentResources.ar.common,
+      ...ownerPreferencesResources.ar.common,
       ...sharedLocalizationResources.ar.common,
     },
   },

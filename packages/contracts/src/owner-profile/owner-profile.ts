@@ -16,6 +16,15 @@ export const ownerProfileSchema = z.object({
   defaultCurrency: currencySchema,
 });
 
+export const updateOwnerProfileRequestSchema = ownerProfileSchema;
+export const updateOwnerProfileResponseSchema = ownerProfileSchema;
+
 export type OwnerLanguage = z.infer<typeof ownerLanguageSchema>;
 export type Currency = z.infer<typeof currencySchema>;
 export type OwnerProfile = z.infer<typeof ownerProfileSchema>;
+export type UpdateOwnerProfileRequest = z.infer<
+  typeof updateOwnerProfileRequestSchema
+>;
+export type UpdateOwnerProfileResponse = z.infer<
+  typeof updateOwnerProfileResponseSchema
+>;

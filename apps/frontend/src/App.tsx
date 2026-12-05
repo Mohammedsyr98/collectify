@@ -5,6 +5,7 @@ import { useAppSessionState } from './app/model/useAppSessionState';
 import { CustomerDetailsPage } from '@/pages/customer-details';
 import { CustomersPage } from '@/pages/customers';
 import { PaymentSchedulePage } from '@/pages/payment-schedule';
+import { SettingsPage } from '@/pages/settings';
 import { AuthEntryPage } from '@/pages/auth-entry';
 import { OwnerWorkspaceSidebar } from './app/OwnerWorkspaceSidebar';
 import { ErrorStatePage } from './shared/ui/error/ErrorStatePage';
@@ -39,6 +40,12 @@ function App() {
           <Route element={<Navigate replace to="/customers" />} path="/panel" />
           <Route element={<CustomersPage />} path="/customers" />
           <Route element={<PaymentSchedulePage />} path="/payment-schedule" />
+          <Route
+            element={
+              <SettingsPage ownerProfile={appSession.session.ownerProfile} />
+            }
+            path="/settings"
+          />
           <Route
             element={
               <CustomerDetailsPage

@@ -19,6 +19,12 @@ export const customerCache = {
     });
   },
 
+  async invalidateAll(queryClient: QueryClient): Promise<void> {
+    await queryClient.invalidateQueries({
+      queryKey: ['customers'],
+    });
+  },
+
   async invalidateCustomer(
     queryClient: QueryClient,
     customerId: string,
