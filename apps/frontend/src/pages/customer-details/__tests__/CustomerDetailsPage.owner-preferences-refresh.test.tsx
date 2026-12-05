@@ -53,6 +53,7 @@ const summaries = {
     remainingAmount: '0.00',
   },
 };
+const ownerPreferenceMessages = ownerPreferencesResources.en.common.ownerPreferences;
 
 function getProgressLabels(summary: HTMLElement) {
   return within(summary)
@@ -127,8 +128,13 @@ describe('CustomerDetailsPage owner preference refresh', () => {
       customerMessages.details.paymentProgress.replace('{{currency}}', 'USD'),
     ]);
 
-    await user.selectOptions(screen.getByLabelText('Default currency'), 'USD');
-    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    await user.selectOptions(
+      screen.getByLabelText(ownerPreferenceMessages.currency.label),
+      'USD',
+    );
+    await user.click(
+      screen.getByRole('button', { name: ownerPreferenceMessages.save.button }),
+    );
 
     await waitFor(() => {
       expect(getProgressLabels(summary)).toEqual([
