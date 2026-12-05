@@ -26,16 +26,16 @@ const customerWithFinancialActivity = {
   code: 'SL-003',
   financialSummary: [
     {
-      currency: 'EUR',
-      totalDebtAmount: '180.25',
-      totalPaidAmount: '40.50',
-      remainingAmount: '139.75',
-    },
-    {
       currency: 'USD',
       totalDebtAmount: '75.00',
       totalPaidAmount: '75.00',
       remainingAmount: '0.00',
+    },
+    {
+      currency: 'EUR',
+      totalDebtAmount: '180.25',
+      totalPaidAmount: '40.50',
+      remainingAmount: '139.75',
     },
   ],
 };
@@ -97,7 +97,7 @@ describe('CustomerDetailsPage financial summary', () => {
       within(summary)
         .getAllByRole('progressbar')
         .map((progressbar) => progressbar.getAttribute('aria-label')),
-    ).toEqual([paymentProgressLabel('EUR'), paymentProgressLabel('USD')]);
+    ).toEqual([paymentProgressLabel('USD'), paymentProgressLabel('EUR')]);
 
     await user.click(usd);
 

@@ -51,24 +51,21 @@ function CurrencySummaryCard({
   selectedCurrency: CurrencySelection;
   t: (key: string, options?: Record<string, unknown>) => string;
 }) {
-  const orderedSummaries = [...currencySummaries].sort((left, right) =>
-    left.currency.localeCompare(right.currency),
-  );
-  const hasSelectedCurrency = orderedSummaries.some(
+  const hasSelectedCurrency = currencySummaries.some(
     (summary) => summary.currency === selectedCurrency,
   );
   const effectiveSelection =
     selectedCurrency === 'all' || hasSelectedCurrency ? selectedCurrency : 'all';
   const visibleSummaries =
     effectiveSelection === 'all'
-      ? orderedSummaries
-      : orderedSummaries.filter((summary) => summary.currency === effectiveSelection);
+      ? currencySummaries
+      : currencySummaries.filter((summary) => summary.currency === effectiveSelection);
   const currencyOptions: SegmentedControlOption<CurrencySelection>[] = [
     {
       label: t('customers.details.allCurrencies'),
       value: 'all',
     },
-    ...orderedSummaries.map((summary) => ({
+    ...currencySummaries.map((summary) => ({
       label: summary.currency,
       value: summary.currency,
     })),
@@ -76,7 +73,7 @@ function CurrencySummaryCard({
 
   return (
     <div className="grid gap-3 border-t border-border pt-3">
-      {orderedSummaries.length > 1 ? (
+      {currencySummaries.length > 1 ? (
         <SegmentedControl
           ariaLabel={t('customers.details.currency')}
           onChange={onCurrencyChange}
