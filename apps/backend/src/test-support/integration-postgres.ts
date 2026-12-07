@@ -116,6 +116,9 @@ function snapshotEnvironment(): Partial<NodeJS.ProcessEnv> {
   return {
     BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
     BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
+    BREVO_API_KEY: process.env.BREVO_API_KEY,
+    BREVO_SENDER_EMAIL: process.env.BREVO_SENDER_EMAIL,
+    BREVO_SENDER_NAME: process.env.BREVO_SENDER_NAME,
     DATABASE_URL: process.env.DATABASE_URL,
     FRONTEND_ORIGIN: process.env.FRONTEND_ORIGIN,
   };
@@ -124,6 +127,9 @@ function snapshotEnvironment(): Partial<NodeJS.ProcessEnv> {
 function restoreEnvironment(snapshot: Partial<NodeJS.ProcessEnv>): void {
   restoreEnvironmentValue('BETTER_AUTH_SECRET', snapshot.BETTER_AUTH_SECRET);
   restoreEnvironmentValue('BETTER_AUTH_URL', snapshot.BETTER_AUTH_URL);
+  restoreEnvironmentValue('BREVO_API_KEY', snapshot.BREVO_API_KEY);
+  restoreEnvironmentValue('BREVO_SENDER_EMAIL', snapshot.BREVO_SENDER_EMAIL);
+  restoreEnvironmentValue('BREVO_SENDER_NAME', snapshot.BREVO_SENDER_NAME);
   restoreEnvironmentValue('DATABASE_URL', snapshot.DATABASE_URL);
   restoreEnvironmentValue('FRONTEND_ORIGIN', snapshot.FRONTEND_ORIGIN);
 }

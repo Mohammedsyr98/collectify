@@ -1,19 +1,21 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { useLocation } from 'react-router';
 
 import type {
   CustomerListResponse,
   SessionResponse,
 } from '@collectify/contracts';
 
+import { sessionCache } from './entities/session';
 import App from './App';
 import { createAppI18nInstance } from './app/localization/i18n';
 import { renderWithAppProviders } from './app/test/render';
 import { getBackendUrl } from './shared/api/http';
-import { server } from './shared/test/server';
+import { createTestQueryClient, server } from './shared/test';
 
 const unauthenticatedSession: SessionResponse = {
   authenticated: false,
@@ -60,8 +62,34 @@ function mockCustomerList() {
   );
 }
 
-function renderApp(initialEntries: string[] = ['/']) {
-  return renderWithAppProviders(<App />, { initialEntries });
+function renderApp(
+  initialEntries: string[] = ['/'],
+  options: { includeLocation?: boolean; queryClient?: ReturnType<typeof createTestQueryClient> } = {},
+) {
+  const app = options.includeLocation ? (
+    <>
+      <App />
+      <CurrentLocationProbe />
+    </>
+  ) : (
+    <App />
+  );
+
+  return renderWithAppProviders(app, {
+    initialEntries,
+    queryClient: options.queryClient,
+  });
+}
+
+function CurrentLocationProbe() {
+  const location = useLocation();
+
+  return (
+    <p data-testid="current-location">
+      {location.pathname}
+      {location.search}
+    </p>
+  );
 }
 
 function setBrowserLanguages(languages: readonly string[]) {
@@ -90,6 +118,178 @@ describe('App', () => {
 
     expect(await screen.findByRole('heading', { name: 'Create account' })).toBeInTheDocument();
     expect(screen.queryByRole('main', { name: 'Customers' })).not.toBeInTheDocument();
+  });
+
+  it('renders the password recovery request route without loading the session', async () => {
+    let sessionRequestCount = 0;
+    server.use(
+      http.get(`${getBackendUrl()}/session`, () => {
+        sessionRequestCount += 1;
+        return HttpResponse.json(unauthenticatedSession);
+      }),
+    );
+
+    renderApp(['/forgot-password']);
+
+    expect(await screen.findByRole('heading', { name: 'Forgot password' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Email address')).toBeInTheDocument();
+    expect(sessionRequestCount).toBe(0);
+  });
+
+  it('shows the same generic confirmation after a password recovery request', async () => {
+    const user = userEvent.setup();
+    let requestBody: unknown;
+    server.use(
+      http.post(
+        `${getBackendUrl()}/auth/request-password-reset`,
+        async ({ request }) => {
+          requestBody = await request.json();
+          return HttpResponse.json({
+            status: true,
+            message: 'Provider-specific response text.',
+          });
+        },
+      ),
+    );
+
+    renderApp(['/forgot-password']);
+
+    await user.type(screen.getByLabelText('Email address'), 'OWNER@EXAMPLE.COM');
+    await user.click(screen.getByRole('button', { name: 'Send reset link' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'If an account exists for this email, we sent a password reset link.',
+    );
+    expect(requestBody).toEqual({
+      email: 'owner@example.com',
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    expect(screen.queryByText('Provider-specific response text.')).not.toBeInTheDocument();
+  });
+
+  it('shows the one-minute retry message when recovery is rate limited', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.post(`${getBackendUrl()}/auth/request-password-reset`, () =>
+        HttpResponse.json({ message: 'Too many requests.' }, { status: 429 }),
+      ),
+    );
+
+    renderApp(['/forgot-password']);
+
+    await user.type(screen.getByLabelText('Email address'), 'owner@example.com');
+    await user.click(screen.getByRole('button', { name: 'Send reset link' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Too many requests. Please wait one minute before trying again.',
+    );
+  });
+
+  it('rejects an invalid recovery email locally without making a request', async () => {
+    const user = userEvent.setup();
+    let requestCount = 0;
+    server.use(
+      http.post(`${getBackendUrl()}/auth/request-password-reset`, () => {
+        requestCount += 1;
+        return HttpResponse.json({ status: true, message: 'Sent.' });
+      }),
+    );
+
+    renderApp(['/forgot-password']);
+
+    await user.type(screen.getByLabelText('Email address'), 'not-an-email');
+    await user.click(screen.getByRole('button', { name: 'Send reset link' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Enter a valid email address.',
+    );
+    expect(requestCount).toBe(0);
+  });
+
+  it('shows invalid reset-link state and removes query parameters without loading the session', async () => {
+    let sessionRequestCount = 0;
+    server.use(
+      http.get(`${getBackendUrl()}/session`, () => {
+        sessionRequestCount += 1;
+        return HttpResponse.json(unauthenticatedSession);
+      }),
+    );
+
+    renderApp(['/reset-password?error=INVALID_TOKEN'], { includeLocation: true });
+
+    expect(
+      await screen.findByRole('heading', {
+        name: 'Reset link expired or invalid',
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('current-location')).toHaveTextContent('/reset-password');
+    expect(screen.getByRole('link', { name: 'Request a new reset link' })).toHaveAttribute(
+      'href',
+      '/forgot-password',
+    );
+    expect(sessionRequestCount).toBe(0);
+  });
+
+  it('keeps the reset token out of the URL and returns to sign-in after success', async () => {
+    const user = userEvent.setup();
+    const queryClient = createTestQueryClient();
+    sessionCache.setCurrent(queryClient, ownerSession);
+    let requestBody: unknown;
+    server.use(
+      http.post(`${getBackendUrl()}/auth/reset-password`, async ({ request }) => {
+        requestBody = await request.json();
+        return HttpResponse.json({ status: true });
+      }),
+    );
+
+    renderApp(['/reset-password?token=one-time-reset-token'], {
+      includeLocation: true,
+      queryClient,
+    });
+
+    expect(await screen.findByRole('heading', { name: 'Set a new password' })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId('current-location')).toHaveTextContent('/reset-password');
+      expect(screen.getByTestId('current-location')).not.toHaveTextContent(
+        'one-time-reset-token',
+      );
+    });
+
+    await user.type(screen.getByLabelText('New password'), 'new-password-123');
+    await user.type(screen.getByLabelText('Confirm new password'), 'not-the-same');
+    await user.click(screen.getByRole('button', { name: 'Reset password' }));
+
+    expect(await screen.findByText('The passwords do not match.')).toBeInTheDocument();
+    expect(requestBody).toBeUndefined();
+
+    await user.clear(screen.getByLabelText('Confirm new password'));
+    await user.type(screen.getByLabelText('Confirm new password'), 'new-password-123');
+    await user.click(screen.getByRole('button', { name: 'Reset password' }));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Sign in' }),
+    ).toBeInTheDocument();
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Password reset. Sign in with your new password.',
+    );
+    expect(screen.getByTestId('current-location')).toHaveTextContent('/');
+    expect(sessionCache.get(queryClient)).toEqual(unauthenticatedSession);
+    expect(requestBody).toEqual({
+      token: 'one-time-reset-token',
+      newPassword: 'new-password-123',
+    });
+  });
+
+  it('renders the recovery form in the saved Arabic locale with RTL layout', async () => {
+    setBrowserLanguages(['ar']);
+
+    renderApp(['/forgot-password']);
+
+    expect(
+      await screen.findByRole('heading', { name: 'نسيت كلمة المرور' }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('البريد الإلكتروني')).toBeInTheDocument();
+    expect(document.documentElement).toHaveAttribute('dir', 'rtl');
   });
 
   it('renders the session-unavailable state when session loading fails', async () => {

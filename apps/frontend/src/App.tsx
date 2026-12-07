@@ -1,17 +1,35 @@
 import { useTranslation } from 'react-i18next';
-import { Navigate, Route, Routes } from 'react-router';
+import { Navigate, Route, Routes, useLocation } from 'react-router';
 
 import { useAppSessionState } from './app/model/useAppSessionState';
 import { CustomerDetailsPage } from '@/pages/customer-details';
 import { CustomersPage } from '@/pages/customers';
 import { PaymentSchedulePage } from '@/pages/payment-schedule';
 import { SettingsPage } from '@/pages/settings';
-import { AuthEntryPage } from '@/pages/auth-entry';
+import {
+  AuthEntryPage,
+  PasswordRecoveryRequestPage,
+  ResetOwnerPasswordPage,
+} from '@/pages/auth-entry';
 import { OwnerWorkspaceSidebar } from './app/OwnerWorkspaceSidebar';
 import { ErrorStatePage } from './shared/ui/error/ErrorStatePage';
 import { LoadingScreen } from './shared/ui/loading/LoadingScreen';
 
 function App() {
+  const { pathname } = useLocation();
+
+  if (pathname === '/forgot-password') {
+    return <PasswordRecoveryRequestPage />;
+  }
+
+  if (pathname === '/reset-password') {
+    return <ResetOwnerPasswordPage />;
+  }
+
+  return <SessionAwareApp />;
+}
+
+function SessionAwareApp() {
   const { t } = useTranslation();
   const appSession = useAppSessionState();
 

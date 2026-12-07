@@ -204,6 +204,21 @@ describe('AuthEntryPage', () => {
     ).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('offers password recovery from sign-in without changing sign-up', async () => {
+    const user = userEvent.setup();
+
+    renderAuthEntryPage();
+
+    expect(
+      screen.queryByRole('link', { name: 'Forgot password?' }),
+    ).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Sign in' }));
+
+    expect(
+      screen.getByRole('link', { name: 'Forgot password?' }),
+    ).toHaveAttribute('href', '/forgot-password');
+  });
+
   it('syncs the returned profile language, caches the session, and shows a localized sign-in success toast', async () => {
     const arabicI18n = createAuthTestI18nInstance('ar');
     mockOwnerSignInSuccess(arabicOwnerSession);

@@ -1,4 +1,6 @@
 export { signInOwner } from './api/sign-in-owner';
+export { requestOwnerPasswordRecovery } from './api/request-owner-password-recovery';
+export { resetOwnerPassword } from './api/reset-owner-password';
 export { signOutOwner } from './api/sign-out-owner';
 export { signUpOwner } from './api/sign-up-owner';
 export { authResources } from './localization/resources';
@@ -7,4 +9,6 @@ export { useOwnerSignInSubmit } from './model/useOwnerSignInSubmit';
 export { useOwnerSignOut } from './model/useOwnerSignOut';
 export { useOwnerSignUpSubmit } from './model/useOwnerSignUpSubmit';
 export { OwnerSignInForm } from './ui/OwnerSignInForm';
+export { OwnerPasswordRecoveryRequestForm } from './ui/OwnerPasswordRecoveryRequestForm';
+export { OwnerPasswordResetForm } from './ui/OwnerPasswordResetForm';
 export { OwnerSignUpForm } from './ui/OwnerSignUpForm';
