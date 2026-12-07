@@ -73,6 +73,52 @@ describe('Better Auth password recovery HTTP flow', () => {
     ).resolves.toEqual([]);
   });
 
+  it('returns an identical generic response for known and unknown emails', async () => {
+    const brevoEmails = stubBrevoEmailDelivery();
+    await ownerAuth!.signUpOwner({
+      name: 'Owner',
+      email: 'owner@example.com',
+      password: 'old-password-123',
+      preferredLanguage: 'en',
+      defaultCurrency: 'USD',
+    });
+
+    const unknownResponse = await requestReset(
+      'unknown@example.com',
+      '203.0.113.20',
+    );
+    const knownResponse = await requestReset(
+      'owner@example.com',
+      '203.0.113.21',
+    );
+
+    expect(knownResponse.status).toBe(unknownResponse.status);
+    await expect(knownResponse.json()).resolves.toEqual(
+      await unknownResponse.json(),
+    );
+    expect(brevoEmails).toHaveLength(1);
+  });
+
+  it('keeps the generic response when delivery fails for a known email', async () => {
+    const brevoEmails = stubBrevoEmailDelivery(503);
+    await ownerAuth!.signUpOwner({
+      name: 'Owner',
+      email: 'owner@example.com',
+      password: 'old-password-123',
+      preferredLanguage: 'en',
+      defaultCurrency: 'USD',
+    });
+
+    const response = await requestReset('owner@example.com', '203.0.113.22');
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      status: true,
+      message: 'If this email exists in our system, check your email for the reset link',
+    });
+    expect(brevoEmails).toHaveLength(1);
+  });
+
   it('replaces old links, resets the password, and revokes every session', async () => {
     const brevoEmails = stubBrevoEmailDelivery();
     const signUpResponse = await ownerAuth!.signUpOwner({
@@ -197,6 +243,27 @@ describe('Better Auth password recovery HTTP flow', () => {
     expect(response.headers.get('location')).toContain('error=INVALID_TOKEN');
   });
 
+  it('rejects reset passwords outside the public 8–128 character policy', async () => {
+    const brevoEmails = stubBrevoEmailDelivery();
+    await ownerAuth!.signUpOwner({
+      name: 'Owner',
+      email: 'owner@example.com',
+      password: 'old-password-123',
+      preferredLanguage: 'en',
+      defaultCurrency: 'USD',
+    });
+    await requestReset('owner@example.com', '203.0.113.23');
+    const token = getResetToken(brevoEmails[0]!);
+
+    const tooShort = await resetPassword(token, 'short7');
+    const tooLong = await resetPassword(token, 'x'.repeat(129));
+    const valid = await resetPassword(token, 'valid-password-123');
+
+    expect(tooShort.status).toBe(400);
+    expect(tooLong.status).toBe(400);
+    expect(valid.status).toBe(200);
+  });
+
   it('limits production reset requests to three per minute per IP', async () => {
     stubBrevoEmailDelivery();
     const responseStatuses: number[] = [];
@@ -236,9 +303,17 @@ describe('Better Auth password recovery HTTP flow', () => {
       { redirect: 'manual' },
     );
   }
+
+  function resetPassword(token: string, newPassword: string): Promise<Response> {
+    return fetch(`${backend!.baseUrl}/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ token, newPassword }),
+    });
+  }
 });
 
-function stubBrevoEmailDelivery(): BrevoEmail[] {
+function stubBrevoEmailDelivery(responseStatus = 201): BrevoEmail[] {
   const emails: BrevoEmail[] = [];
   const realFetch = globalThis.fetch;
 
@@ -247,7 +322,7 @@ function stubBrevoEmailDelivery(): BrevoEmail[] {
     async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
       if (String(input) === 'https://api.brevo.com/v3/smtp/email') {
         emails.push(JSON.parse(String(init?.body)) as BrevoEmail);
-        return new Response(null, { status: 201 });
+        return new Response(null, { status: responseStatus });
       }
 
       return realFetch(input, init);
