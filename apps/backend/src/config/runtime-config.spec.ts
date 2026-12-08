@@ -23,7 +23,6 @@ describe('readRuntimeConfig', () => {
         rateLimitEnabled: false,
       },
       passwordRecoveryEmail: {
-        enabled: false,
         apiKey: null,
         senderEmail: null,
         senderName: 'Collectify',
@@ -43,7 +42,6 @@ describe('readRuntimeConfig', () => {
         rateLimitEnabled: false,
       },
       passwordRecoveryEmail: {
-        enabled: false,
         apiKey: null,
         senderEmail: null,
         senderName: 'Collectify',
@@ -66,7 +64,6 @@ describe('readRuntimeConfig', () => {
     });
 
     expect(config.passwordRecoveryEmail).toEqual({
-      enabled: true,
       apiKey: 'brevo-test-key',
       senderEmail: 'noreply@example.com',
       senderName: 'Collectify',

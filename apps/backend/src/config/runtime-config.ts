@@ -7,7 +7,6 @@ export interface RuntimeConfig {
     rateLimitEnabled: boolean;
   };
   passwordRecoveryEmail: {
-    enabled: boolean;
     apiKey: string | null;
     senderEmail: string | null;
     senderName: string;
@@ -45,7 +44,6 @@ export function readRuntimeConfig(env: NodeJS.ProcessEnv = process.env): Runtime
       rateLimitEnabled: env.NODE_ENV === 'production',
     },
     passwordRecoveryEmail: {
-      enabled: Boolean(brevoApiKey && brevoSenderEmail),
       apiKey: brevoApiKey,
       senderEmail: brevoSenderEmail,
       senderName: env.BREVO_SENDER_NAME?.trim() || 'Collectify',

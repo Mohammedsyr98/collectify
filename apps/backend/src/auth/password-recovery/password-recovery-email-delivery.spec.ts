@@ -123,4 +123,33 @@ describe('BrevoPasswordRecoveryEmailDelivery', () => {
     expect(JSON.stringify(warn.mock.calls)).not.toContain('private.example');
     expect(JSON.stringify(warn.mock.calls)).not.toContain('brevo-secret');
   });
+
+  it('logs a generic warning and resolves when Brevo rejects the request', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response(null, { status: 503 }));
+    const warn = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const delivery = new BrevoPasswordRecoveryEmailDelivery(
+      createDatabase('en'),
+      {
+        apiKey: 'brevo-secret',
+        senderEmail: 'noreply@example.com',
+        senderName: 'Collectify',
+      },
+      { warn },
+    );
+
+    await expect(
+      delivery.sendResetLink({
+        ownerId: 'owner-123',
+        email: 'owner@example.com',
+        url: 'https://private.example/token',
+      }),
+    ).resolves.toBeUndefined();
+
+    expect(warn).toHaveBeenCalledWith(
+      'Password recovery email delivery failed.',
+    );
+  });
 });

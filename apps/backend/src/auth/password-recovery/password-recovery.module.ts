@@ -24,7 +24,7 @@ export const passwordRecoveryEmailDeliveryToken = Symbol(
         const { apiKey, senderEmail, senderName } =
           config.passwordRecoveryEmail;
 
-        if (!config.passwordRecoveryEmail.enabled || !apiKey || !senderEmail) {
+        if (!apiKey || !senderEmail) {
           new Logger(PasswordRecoveryModule.name).warn(
             'Brevo is not configured; password recovery email delivery is disabled.',
           );

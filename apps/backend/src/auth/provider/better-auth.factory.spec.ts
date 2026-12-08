@@ -44,7 +44,6 @@ describe('createCollectifyBetterAuth', () => {
         rateLimitEnabled: false,
       },
       passwordRecoveryEmail: {
-        enabled: false,
         apiKey: null,
         senderEmail: null,
         senderName: 'Collectify',

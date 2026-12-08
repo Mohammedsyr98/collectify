@@ -6,28 +6,35 @@ import {
   describe,
   expect,
   it,
-  vi,
 } from 'vitest';
+import { Test } from '@nestjs/testing';
+import type { AddressInfo } from 'node:net';
 
 import { getSetCookie } from '../../test-support/http-cookies';
 import {
   createIntegrationDatabase,
-  startIntegrationBackend,
   type IntegrationBackend,
   type IntegrationDatabase,
 } from '../../test-support/integration-test-support';
 import { createOwnerAuthClient } from '../../test-support/owner-auth-client';
+import { AppModule } from '../../app.module';
+import {
+  passwordRecoveryEmailDeliveryToken,
+  type PasswordRecoveryEmailDelivery,
+} from './password-recovery.module';
 
-type BrevoEmail = {
-  to: { email: string }[];
-  subject: string;
-  textContent: string;
+type SentResetLink = {
+  ownerId: string;
+  email: string;
+  url: string;
 };
 
 describe('Better Auth password recovery HTTP flow', () => {
   let postgres: IntegrationDatabase | undefined;
   let backend: IntegrationBackend | undefined;
   let ownerAuth: ReturnType<typeof createOwnerAuthClient> | undefined;
+  let sentResetLinks: SentResetLink[];
+  let deliveryError: Error | undefined;
   const previousNodeEnvironment = process.env.NODE_ENV;
 
   beforeAll(() => {
@@ -37,12 +44,21 @@ describe('Better Auth password recovery HTTP flow', () => {
 
   beforeEach(async () => {
     await postgres!.reset();
-    backend = await startIntegrationBackend();
+    sentResetLinks = [];
+    deliveryError = undefined;
+    backend = await startPasswordRecoveryTestBackend({
+      sendResetLink: async (link) => {
+        if (deliveryError) {
+          throw deliveryError;
+        }
+
+        sentResetLinks.push(link);
+      },
+    });
     ownerAuth = createOwnerAuthClient(backend.baseUrl);
   });
 
   afterEach(async () => {
-    vi.unstubAllGlobals();
     await backend?.app.close();
     backend = undefined;
   });
@@ -56,7 +72,6 @@ describe('Better Auth password recovery HTTP flow', () => {
   });
 
   it('returns the same generic response for an unknown email without sending email', async () => {
-    const brevoEmails = stubBrevoEmailDelivery();
     const response = await requestReset(
       'unknown@example.com',
       '203.0.113.10',
@@ -67,14 +82,13 @@ describe('Better Auth password recovery HTTP flow', () => {
       status: true,
       message: 'If this email exists in our system, check your email for the reset link',
     });
-    expect(brevoEmails).toEqual([]);
+    expect(sentResetLinks).toEqual([]);
     await expect(
       postgres!.query('SELECT "id" FROM "verification"'),
     ).resolves.toEqual([]);
   });
 
   it('returns an identical generic response for known and unknown emails', async () => {
-    const brevoEmails = stubBrevoEmailDelivery();
     await ownerAuth!.signUpOwner({
       name: 'Owner',
       email: 'owner@example.com',
@@ -96,11 +110,11 @@ describe('Better Auth password recovery HTTP flow', () => {
     await expect(knownResponse.json()).resolves.toEqual(
       await unknownResponse.json(),
     );
-    expect(brevoEmails).toHaveLength(1);
+    expect(sentResetLinks).toHaveLength(1);
+    expect(sentResetLinks[0]).toMatchObject({ email: 'owner@example.com' });
   });
 
-  it('keeps the generic response when delivery fails for a known email', async () => {
-    const brevoEmails = stubBrevoEmailDelivery(503);
+  it('keeps the generic response if email delivery rejects', async () => {
     await ownerAuth!.signUpOwner({
       name: 'Owner',
       email: 'owner@example.com',
@@ -108,6 +122,7 @@ describe('Better Auth password recovery HTTP flow', () => {
       preferredLanguage: 'en',
       defaultCurrency: 'USD',
     });
+    deliveryError = new Error('Private provider diagnostic.');
 
     const response = await requestReset('owner@example.com', '203.0.113.22');
 
@@ -116,11 +131,10 @@ describe('Better Auth password recovery HTTP flow', () => {
       status: true,
       message: 'If this email exists in our system, check your email for the reset link',
     });
-    expect(brevoEmails).toHaveLength(1);
+    expect(sentResetLinks).toEqual([]);
   });
 
   it('replaces old links, resets the password, and revokes every session', async () => {
-    const brevoEmails = stubBrevoEmailDelivery();
     const signUpResponse = await ownerAuth!.signUpOwner({
       name: 'Owner',
       email: 'owner@example.com',
@@ -141,14 +155,11 @@ describe('Better Auth password recovery HTTP flow', () => {
     const secondResponse = await secondRequest.json();
     expect(firstResponse).toEqual(secondResponse);
     expect(firstResponse).toMatchObject({ status: true });
-    expect(brevoEmails).toHaveLength(2);
-    expect(brevoEmails[1]).toMatchObject({
-      to: [{ email: 'owner@example.com' }],
-      subject: 'Collectify şifrenizi sıfırlayın',
-    });
+    expect(sentResetLinks).toHaveLength(2);
+    expect(sentResetLinks[1]).toMatchObject({ email: 'owner@example.com' });
 
-    const firstToken = getResetToken(brevoEmails[0]!);
-    const latestToken = getResetToken(brevoEmails[1]!);
+    const firstToken = getResetToken(sentResetLinks[0]!);
+    const latestToken = getResetToken(sentResetLinks[1]!);
     const expiresAt = await postgres!.query<{
       more_than_59_minutes: boolean;
       within_60_minutes: boolean;
@@ -198,6 +209,9 @@ describe('Better Auth password recovery HTTP flow', () => {
       },
     );
     expect(reusedTokenResponse.status).toBe(400);
+    await expect(reusedTokenResponse.json()).resolves.toMatchObject({
+      code: 'INVALID_TOKEN',
+    });
 
     const firstSession = await ownerAuth!.getSession(signUpResponse.headers);
     const secondSession = await ownerAuth!.getSession(secondSessionResponse.headers);
@@ -222,7 +236,6 @@ describe('Better Auth password recovery HTTP flow', () => {
   });
 
   it('redirects expired links with INVALID_TOKEN', async () => {
-    const brevoEmails = stubBrevoEmailDelivery();
     await ownerAuth!.signUpOwner({
       name: 'Owner',
       email: 'expired@example.com',
@@ -231,7 +244,7 @@ describe('Better Auth password recovery HTTP flow', () => {
       defaultCurrency: 'USD',
     });
     await requestReset('expired@example.com', '203.0.113.12');
-    const token = getResetToken(brevoEmails[0]!);
+    const token = getResetToken(sentResetLinks[0]!);
     await postgres!.query(
       'UPDATE "verification" SET "expires_at" = now() - interval \'1 second\' WHERE "identifier" = $1',
       [`reset-password:${token}`],
@@ -244,7 +257,6 @@ describe('Better Auth password recovery HTTP flow', () => {
   });
 
   it('rejects reset passwords outside the public 8–128 character policy', async () => {
-    const brevoEmails = stubBrevoEmailDelivery();
     await ownerAuth!.signUpOwner({
       name: 'Owner',
       email: 'owner@example.com',
@@ -253,19 +265,24 @@ describe('Better Auth password recovery HTTP flow', () => {
       defaultCurrency: 'USD',
     });
     await requestReset('owner@example.com', '203.0.113.23');
-    const token = getResetToken(brevoEmails[0]!);
+    const token = getResetToken(sentResetLinks[0]!);
 
     const tooShort = await resetPassword(token, 'short7');
     const tooLong = await resetPassword(token, 'x'.repeat(129));
     const valid = await resetPassword(token, 'valid-password-123');
 
     expect(tooShort.status).toBe(400);
+    await expect(tooShort.json()).resolves.toMatchObject({
+      code: 'PASSWORD_TOO_SHORT',
+    });
     expect(tooLong.status).toBe(400);
+    await expect(tooLong.json()).resolves.toMatchObject({
+      code: 'PASSWORD_TOO_LONG',
+    });
     expect(valid.status).toBe(200);
   });
 
   it('limits production reset requests to three per minute per IP', async () => {
-    stubBrevoEmailDelivery();
     const responseStatuses: number[] = [];
 
     for (const email of [
@@ -313,34 +330,30 @@ describe('Better Auth password recovery HTTP flow', () => {
   }
 });
 
-function stubBrevoEmailDelivery(responseStatus = 201): BrevoEmail[] {
-  const emails: BrevoEmail[] = [];
-  const realFetch = globalThis.fetch;
+async function startPasswordRecoveryTestBackend(
+  passwordRecoveryEmailDelivery: PasswordRecoveryEmailDelivery,
+): Promise<IntegrationBackend> {
+  const moduleRef = await Test.createTestingModule({
+    imports: [AppModule],
+  })
+    .overrideProvider(passwordRecoveryEmailDeliveryToken)
+    .useValue(passwordRecoveryEmailDelivery)
+    .compile();
+  const app = moduleRef.createNestApplication();
 
-  vi.stubGlobal(
-    'fetch',
-    async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
-      if (String(input) === 'https://api.brevo.com/v3/smtp/email') {
-        emails.push(JSON.parse(String(init?.body)) as BrevoEmail);
-        return new Response(null, { status: responseStatus });
-      }
+  app.setGlobalPrefix('api');
+  await app.listen(0);
 
-      return realFetch(input, init);
-    },
-  );
+  const address = app.getHttpServer().address() as AddressInfo;
 
-  return emails;
+  return {
+    app,
+    baseUrl: `http://127.0.0.1:${address.port}/api`,
+  };
 }
 
-function getResetToken(email: BrevoEmail): string {
-  const match = email.textContent.match(/https?:\/\/\S+/);
-
-  if (!match) {
-    throw new Error('Expected the reset email to contain a link.');
-  }
-
-  const resetUrl = new URL(match[0]);
-  const token = resetUrl.pathname.split('/').at(-1);
+function getResetToken(sentResetLink: SentResetLink): string {
+  const token = new URL(sentResetLink.url).pathname.split('/').at(-1);
 
   if (!token) {
     throw new Error('Expected the reset link to contain a token.');
