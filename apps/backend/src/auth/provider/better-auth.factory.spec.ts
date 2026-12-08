@@ -30,7 +30,7 @@ describe('createCollectifyBetterAuth', () => {
     mocks.drizzleAdapter.mockReturnValue(mocks.databaseAdapter);
   });
 
-  it('builds Better Auth with the Drizzle adapter and runtime config', () => {
+  it('builds Better Auth with the Drizzle adapter and runtime config', async () => {
     const db = {} as Database;
     const runtimeConfig: RuntimeConfig = {
       port: 3000,
@@ -41,10 +41,19 @@ describe('createCollectifyBetterAuth', () => {
       betterAuth: {
         secret: 'test-secret-with-at-least-32-characters',
         baseUrl: 'http://localhost:3000/api/auth',
+        rateLimitEnabled: false,
+      },
+      passwordRecoveryEmail: {
+        apiKey: null,
+        senderEmail: null,
+        senderName: 'Collectify',
       },
     };
+    const emailDelivery = {
+      sendResetLink: vi.fn().mockResolvedValue(undefined),
+    };
 
-    const auth = createCollectifyBetterAuth(db, runtimeConfig);
+    const auth = createCollectifyBetterAuth(db, runtimeConfig, emailDelivery);
 
     expect(mocks.drizzleAdapter).toHaveBeenCalledWith(db, {
       provider: 'pg',
@@ -52,9 +61,15 @@ describe('createCollectifyBetterAuth', () => {
     });
     expect(mocks.betterAuth).toHaveBeenCalledWith({
       database: mocks.databaseAdapter,
+      rateLimit: { enabled: false },
       emailAndPassword: {
         enabled: true,
         requireEmailVerification: false,
+        minPasswordLength: 8,
+        maxPasswordLength: 128,
+        resetPasswordTokenExpiresIn: 3600,
+        revokeSessionsOnPasswordReset: true,
+        sendResetPassword: expect.any(Function),
       },
       secret: 'test-secret-with-at-least-32-characters',
       baseURL: 'http://localhost:3000/api/auth',
@@ -65,6 +80,26 @@ describe('createCollectifyBetterAuth', () => {
     });
     expect(auth).toEqual({
       options: mocks.betterAuth.mock.calls[0]?.[0],
+    });
+
+    await auth.options.emailAndPassword.sendResetPassword({
+      user: {
+        id: 'owner-123',
+        email: 'owner@example.com',
+        name: 'Owner',
+        emailVerified: false,
+        image: null,
+        createdAt: new Date('2026-01-01T00:00:00.000Z'),
+        updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+      },
+      url: 'https://backend.example/api/auth/reset-password/token',
+      token: 'token',
+    });
+
+    expect(emailDelivery.sendResetLink).toHaveBeenCalledWith({
+      ownerId: 'owner-123',
+      email: 'owner@example.com',
+      url: 'https://backend.example/api/auth/reset-password/token',
     });
   });
 });

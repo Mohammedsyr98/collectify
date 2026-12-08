@@ -4,16 +4,13 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import type {
-  CustomerListResponse,
-  SessionResponse,
-} from '@collectify/contracts';
+import type { CustomerListResponse, SessionResponse } from '@collectify/contracts';
 
 import App from './App';
 import { createAppI18nInstance } from './app/localization/i18n';
 import { renderWithAppProviders } from './app/test/render';
 import { getBackendUrl } from './shared/api/http';
-import { server } from './shared/test/server';
+import { server } from './shared/test';
 
 const unauthenticatedSession: SessionResponse = {
   authenticated: false,
@@ -64,19 +61,11 @@ function renderApp(initialEntries: string[] = ['/']) {
   return renderWithAppProviders(<App />, { initialEntries });
 }
 
-function setBrowserLanguages(languages: readonly string[]) {
-  Object.defineProperty(window.navigator, 'languages', {
-    configurable: true,
-    value: languages,
-  });
-}
-
 describe('App', () => {
   beforeEach(() => {
     window.localStorage.clear();
     document.documentElement.lang = '';
     document.documentElement.removeAttribute('dir');
-    setBrowserLanguages(['en-US']);
     mockSession(unauthenticatedSession);
     mockCustomerList();
   });
@@ -88,8 +77,44 @@ describe('App', () => {
   it('renders the signed-out auth entry without protected content', async () => {
     renderApp();
 
-    expect(await screen.findByRole('heading', { name: 'Create account' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
     expect(screen.queryByRole('main', { name: 'Customers' })).not.toBeInTheDocument();
+  });
+
+  it('renders the recovery request route without loading the session', async () => {
+    let sessionRequestCount = 0;
+    server.use(
+      http.get(`${getBackendUrl()}/session`, () => {
+        sessionRequestCount += 1;
+        return HttpResponse.json(unauthenticatedSession);
+      }),
+    );
+
+    renderApp(['/forgot-password']);
+
+    expect(await screen.findByRole('heading', { name: 'Forgot password' })).toBeInTheDocument();
+    expect(sessionRequestCount).toBe(0);
+  });
+
+  it('renders the invalid reset-link route without loading the session', async () => {
+    let sessionRequestCount = 0;
+    server.use(
+      http.get(`${getBackendUrl()}/session`, () => {
+        sessionRequestCount += 1;
+        return HttpResponse.json(unauthenticatedSession);
+      }),
+    );
+
+    renderApp(['/reset-password?error=INVALID_TOKEN']);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Reset link expired or invalid' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Request a new reset link' })).toHaveAttribute(
+      'href',
+      '/forgot-password',
+    );
+    expect(sessionRequestCount).toBe(0);
   });
 
   it('renders the session-unavailable state when session loading fails', async () => {
@@ -98,13 +123,11 @@ describe('App', () => {
     renderApp();
 
     expect(
-      await screen.findByRole('heading', {
-        name: "We couldn't load Collectify",
-      }),
+      await screen.findByRole('heading', { name: "We couldn't load Collectify" }),
     ).toBeInTheDocument();
     expect(screen.getByText('Try again in a moment.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Create account' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Sign in' })).not.toBeInTheDocument();
     expect(screen.queryByRole('main', { name: 'Customers' })).not.toBeInTheDocument();
   });
 
@@ -127,7 +150,7 @@ describe('App', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Try again' }));
 
-    expect(await screen.findByRole('heading', { name: 'Create account' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
   });
 
   it('renders the owner workspace for an authenticated owner profile', async () => {
@@ -144,7 +167,7 @@ describe('App', () => {
   it('redirects authenticated owners from / to /customers', async () => {
     mockSession(ownerSession);
 
-    renderApp(['/']);
+    renderApp();
 
     expect(await screen.findByRole('main', { name: 'Customers' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Customers', current: 'page' })).toBeInTheDocument();
@@ -156,21 +179,13 @@ describe('App', () => {
     renderApp(['/customers']);
 
     expect(await screen.findByRole('main', { name: 'Customers' })).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: 'Customers', current: 'page' }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Debts' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
+    expect(screen.getByRole('link', { name: 'Customers', current: 'page' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Debts' })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByRole('link', { name: 'Payment schedule' })).toHaveAttribute(
       'href',
       '/payment-schedule',
     );
-    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute(
-      'href',
-      '/settings',
-    );
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
   });
 
   it('renders the saved owner preferences on the settings route', async () => {

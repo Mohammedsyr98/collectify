@@ -3,6 +3,8 @@ export const authValidationCode = {
   authEmailInvalid: 'AUTH_EMAIL_INVALID',
   authNameRequired: 'AUTH_NAME_REQUIRED',
   authPreferredLanguageUnsupported: 'AUTH_PREFERRED_LANGUAGE_UNSUPPORTED',
+  authPasswordConfirmationMismatch: 'AUTH_PASSWORD_CONFIRMATION_MISMATCH',
+  authPasswordConfirmationRequired: 'AUTH_PASSWORD_CONFIRMATION_REQUIRED',
   authSignInPasswordRequired: 'AUTH_SIGN_IN_PASSWORD_REQUIRED',
   authSignUpPasswordLength: 'AUTH_SIGN_UP_PASSWORD_LENGTH',
 } as const;
@@ -12,6 +14,8 @@ export const authValidationCodes = [
   authValidationCode.authEmailInvalid,
   authValidationCode.authNameRequired,
   authValidationCode.authPreferredLanguageUnsupported,
+  authValidationCode.authPasswordConfirmationMismatch,
+  authValidationCode.authPasswordConfirmationRequired,
   authValidationCode.authSignInPasswordRequired,
   authValidationCode.authSignUpPasswordLength,
 ] as const;

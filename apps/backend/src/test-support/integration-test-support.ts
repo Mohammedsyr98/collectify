@@ -51,6 +51,9 @@ function configureIntegrationEnvironment(): string {
   process.env.BETTER_AUTH_SECRET = 'collectify-integration-auth-secret-with-32-characters';
   process.env.BETTER_AUTH_URL = 'http://127.0.0.1/api/auth';
   process.env.FRONTEND_ORIGIN = 'http://127.0.0.1';
+  process.env.BREVO_API_KEY = 'integration-brevo-key';
+  process.env.BREVO_SENDER_EMAIL = 'noreply@example.test';
+  process.env.BREVO_SENDER_NAME = 'Collectify Integration';
 
   return connectionUri;
 }

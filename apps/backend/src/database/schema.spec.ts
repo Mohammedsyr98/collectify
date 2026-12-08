@@ -50,6 +50,12 @@ describe('database schema', () => {
     expect(getTableConfig(verification).name).toBe('verification');
     expect(columnNames(verification)).toContain('identifier');
     expect(columnNames(verification)).toContain('expires_at');
+    expect(
+      getTableConfig(verification).indexes.map((index) => index.config.name),
+    ).toEqual([
+      'verification_identifier_idx',
+      'verification_value_idx',
+    ]);
   });
 
   it('defines one owner profile per Better Auth user', () => {

@@ -59,14 +59,21 @@ export const account = pgTable('account', {
   updatedAt: timestamp('updated_at').notNull(),
 });
 
-export const verification = pgTable('verification', {
-  id: text('id').primaryKey(),
-  identifier: text('identifier').notNull(),
-  value: text('value').notNull(),
-  expiresAt: timestamp('expires_at').notNull(),
-  createdAt: timestamp('created_at'),
-  updatedAt: timestamp('updated_at'),
-});
+export const verification = pgTable(
+  'verification',
+  {
+    id: text('id').primaryKey(),
+    identifier: text('identifier').notNull(),
+    value: text('value').notNull(),
+    expiresAt: timestamp('expires_at').notNull(),
+    createdAt: timestamp('created_at'),
+    updatedAt: timestamp('updated_at'),
+  },
+  (table) => [
+    index(passwordRecoveryIndexes.verificationIdentifier).on(table.identifier),
+    index(passwordRecoveryIndexes.verificationValue).on(table.value),
+  ],
+);
 
 export const ownerProfiles = pgTable('owner_profiles', {
   id: text('id').primaryKey(),
@@ -107,6 +114,11 @@ export const paymentConstraints = {
 
 export const paymentTriggers = {
   requestFingerprintImmutable: 'payments_request_fingerprint_immutable',
+} as const;
+
+export const passwordRecoveryIndexes = {
+  verificationIdentifier: 'verification_identifier_idx',
+  verificationValue: 'verification_value_idx',
 } as const;
 
 export const customers = pgTable(

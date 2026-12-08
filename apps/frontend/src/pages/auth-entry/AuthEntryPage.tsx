@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 
 import {
   OwnerSignInForm,
@@ -14,7 +15,7 @@ import { AuthShell } from './ui/AuthShell';
 type AuthMode = 'sign-in' | 'sign-up';
 
 export function AuthEntryPage() {
-  const [mode, setMode] = useState<AuthMode>('sign-up');
+  const [mode, setMode] = useState<AuthMode>('sign-in');
   const { t } = useTranslation();
   const signIn = useOwnerSignInSubmit();
   const signUp = useOwnerSignUpSubmit();
@@ -48,10 +49,18 @@ export function AuthEntryPage() {
       </div>
 
       {isSignIn ? (
-        <OwnerSignInForm
-          isSubmitting={signIn.isSubmitting}
-          onSubmit={signIn.submit}
-        />
+        <>
+          <OwnerSignInForm
+            isSubmitting={signIn.isSubmitting}
+            onSubmit={signIn.submit}
+          />
+          <Link
+            className="mt-3 justify-self-end text-sm font-semibold text-primary underline-offset-4 hover:underline"
+            to="/forgot-password"
+          >
+            {t('auth.signIn.forgotPassword')}
+          </Link>
+        </>
       ) : (
         <OwnerSignUpForm
           isSubmitting={signUp.isSubmitting}

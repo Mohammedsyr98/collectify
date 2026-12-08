@@ -148,6 +148,7 @@ async function submitLocalizedSignInForm(locale: SupportedLocale, password = 'pa
 async function submitSignUpForm() {
   const user = userEvent.setup();
 
+  await user.click(await screen.findByRole('button', { name: 'Create account' }));
   await user.type(await screen.findByLabelText('Name'), 'Owner');
   await user.type(screen.getByLabelText('Email address'), 'owner@example.com');
   await user.type(screen.getByLabelText('Password'), 'password123');
@@ -161,6 +162,11 @@ async function submitLocalizedSignUpForm(locale: SupportedLocale) {
   const user = userEvent.setup();
   const i18n = createAuthTestI18nInstance(locale);
 
+  await user.click(
+    await screen.findByRole('button', {
+      name: i18n.t('auth.entry.createAccountTab'),
+    }),
+  );
   await user.type(await screen.findByLabelText(i18n.t('auth.signUp.nameLabel')), 'Owner');
   await user.type(screen.getByLabelText(i18n.t('auth.signUp.emailLabel')), 'owner@example.com');
   await user.type(screen.getByLabelText(i18n.t('auth.signUp.passwordLabel')), 'password123');
@@ -198,10 +204,30 @@ describe('AuthEntryPage', () => {
 
     expect(
       within(modeSwitch).getByRole('button', { name: 'Create account' }),
-    ).toHaveAttribute('aria-pressed', 'true');
+    ).toHaveAttribute('aria-pressed', 'false');
     expect(
       within(modeSwitch).getByRole('button', { name: 'Sign in' }),
-    ).toHaveAttribute('aria-pressed', 'false');
+    ).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('defaults to sign-in and exposes recovery only in sign-in mode', async () => {
+    const user = userEvent.setup();
+
+    renderAuthEntryPage();
+
+    expect(screen.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute(
+      'href',
+      '/forgot-password',
+    );
+
+    await user.click(await screen.findByRole('button', { name: 'Create account' }));
+
+    expect(screen.queryByRole('link', { name: 'Forgot password?' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    expect(
+      screen.getByRole('link', { name: 'Forgot password?' }),
+    ).toHaveAttribute('href', '/forgot-password');
   });
 
   it('syncs the returned profile language, caches the session, and shows a localized sign-in success toast', async () => {
