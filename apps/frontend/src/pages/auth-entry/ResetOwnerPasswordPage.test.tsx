@@ -10,14 +10,12 @@ import { authValidationCode } from '@collectify/contracts';
 import { sessionCache } from '@/entities/session';
 import { authResources } from '@/features/auth';
 import { getBackendUrl } from '@/shared/api';
-import {
-  renderWithAppProviders,
-  RouterLocationProbe,
-  server,
-} from '@/shared/test';
+import { renderWithAppProviders, RouterLocationProbe, server } from '@/shared/test';
 
 import { AuthEntryPage } from './AuthEntryPage';
 import { ResetOwnerPasswordPage } from './ResetOwnerPasswordPage';
+
+const auth = authResources.en.common.auth;
 
 function renderResetRoute() {
   return renderWithAppProviders(
@@ -43,7 +41,6 @@ describe('ResetOwnerPasswordPage', () => {
   it('removes the reset token from the URL after success and navigates to sign-in', async () => {
     const user = userEvent.setup();
     let requestBody: unknown;
-    const auth = authResources.en.common.auth;
     const { queryClient } = renderResetRoute();
     sessionCache.setCurrent(queryClient, {
       authenticated: true,
@@ -64,16 +61,23 @@ describe('ResetOwnerPasswordPage', () => {
       }),
     );
 
-    expect(await screen.findByRole('heading', { name: 'Set a new password' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: auth.passwordRecovery.reset.title }),
+    ).toBeInTheDocument();
     expect(screen.getByTestId('router-location')).toHaveTextContent(
       '/reset-password?token=one-time-reset-token',
     );
 
-    await user.type(screen.getByLabelText('New password'), 'newpass12');
-    await user.type(screen.getByLabelText('Confirm new password'), 'newpass12');
-    await user.click(screen.getByRole('button', { name: 'Reset password' }));
+    await user.type(screen.getByLabelText(auth.passwordRecovery.reset.passwordLabel), 'newpass12');
+    await user.type(
+      screen.getByLabelText(auth.passwordRecovery.reset.confirmationLabel),
+      'newpass12',
+    );
+    await user.click(screen.getByRole('button', { name: auth.passwordRecovery.reset.submit }));
 
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: auth.entry.signIn.title }),
+    ).toBeInTheDocument();
     expect(
       await screen.findByRole('status', {
         name: auth.toast.passwordRecovery.reset.successTitle,
@@ -102,16 +106,15 @@ describe('ResetOwnerPasswordPage', () => {
     );
     renderResetRoute();
 
-    await user.type(screen.getByLabelText('New password'), 'newpass12');
-    await user.type(screen.getByLabelText('Confirm new password'), 'mismatch12');
-    await user.click(screen.getByRole('button', { name: 'Reset password' }));
+    await user.type(screen.getByLabelText(auth.passwordRecovery.reset.passwordLabel), 'newpass12');
+    await user.type(
+      screen.getByLabelText(auth.passwordRecovery.reset.confirmationLabel),
+      'mismatch12',
+    );
+    await user.click(screen.getByRole('button', { name: auth.passwordRecovery.reset.submit }));
 
     expect(
-      await screen.findByText(
-        authResources.en.common.auth.validation[
-          authValidationCode.authPasswordConfirmationMismatch
-        ],
-      ),
+      await screen.findByText(auth.validation[authValidationCode.authPasswordConfirmationMismatch]),
     ).toBeInTheDocument();
     expect(screen.getByTestId('router-location')).toHaveTextContent(
       '/reset-password?token=one-time-reset-token',
@@ -121,7 +124,6 @@ describe('ResetOwnerPasswordPage', () => {
 
   it('shows an invalid-token API error in a toast and offers a new link', async () => {
     const user = userEvent.setup();
-    const auth = authResources.en.common.auth;
     server.use(
       http.post(`${getBackendUrl()}/auth/reset-password`, () =>
         HttpResponse.json(
@@ -132,19 +134,21 @@ describe('ResetOwnerPasswordPage', () => {
     );
     renderResetRoute();
 
-    await user.type(screen.getByLabelText('New password'), 'newpass12');
-    await user.type(screen.getByLabelText('Confirm new password'), 'newpass12');
-    await user.click(screen.getByRole('button', { name: 'Reset password' }));
+    await user.type(screen.getByLabelText(auth.passwordRecovery.reset.passwordLabel), 'newpass12');
+    await user.type(
+      screen.getByLabelText(auth.passwordRecovery.reset.confirmationLabel),
+      'newpass12',
+    );
+    await user.click(screen.getByRole('button', { name: auth.passwordRecovery.reset.submit }));
 
     expect(
       await screen.findByRole('alert', {
         name: auth.toast.passwordRecovery.reset.invalidTitle,
       }),
     ).toHaveTextContent(auth.passwordRecovery.reset.invalidDescription);
-    expect(screen.getByRole('link', { name: 'Request a new reset link' })).toHaveAttribute(
-      'href',
-      '/forgot-password',
-    );
+    expect(
+      screen.getByRole('link', { name: auth.passwordRecovery.reset.requestAnother }),
+    ).toHaveAttribute('href', '/forgot-password');
     expect(screen.getByTestId('router-location')).toHaveTextContent(
       '/reset-password?token=one-time-reset-token',
     );

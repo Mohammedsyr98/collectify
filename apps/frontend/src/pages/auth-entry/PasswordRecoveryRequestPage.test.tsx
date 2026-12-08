@@ -13,6 +13,8 @@ import { renderWithAppProviders, server } from '@/shared/test';
 
 import { PasswordRecoveryRequestPage } from './PasswordRecoveryRequestPage';
 
+const auth = authResources.en.common.auth;
+
 describe('PasswordRecoveryRequestPage', () => {
   afterEach(() => {
     cleanup();
@@ -38,11 +40,14 @@ describe('PasswordRecoveryRequestPage', () => {
       resources: [authResources],
     });
 
-    await user.type(screen.getByLabelText('Email address'), 'OWNER@EXAMPLE.COM');
-    await user.click(screen.getByRole('button', { name: 'Send reset link' }));
+    await user.type(
+      screen.getByLabelText(auth.passwordRecovery.request.emailLabel),
+      'OWNER@EXAMPLE.COM',
+    );
+    await user.click(screen.getByRole('button', { name: auth.passwordRecovery.request.submit }));
 
     expect(await screen.findByRole('status')).toHaveTextContent(
-      'If an account exists for this email, we sent a password reset link.',
+      auth.passwordRecovery.request.success,
     );
     expect(requestBody).toEqual({
       email: 'owner@example.com',
@@ -53,7 +58,6 @@ describe('PasswordRecoveryRequestPage', () => {
 
   it('shows a rate-limit API error in the standard toast', async () => {
     const user = userEvent.setup();
-    const auth = authResources.en.common.auth;
     server.use(
       http.post(`${getBackendUrl()}/auth/request-password-reset`, () =>
         HttpResponse.json({ message: 'Too many requests.' }, { status: 429 }),
@@ -64,8 +68,11 @@ describe('PasswordRecoveryRequestPage', () => {
       resources: [authResources],
     });
 
-    await user.type(screen.getByLabelText('Email address'), 'owner@example.com');
-    await user.click(screen.getByRole('button', { name: 'Send reset link' }));
+    await user.type(
+      screen.getByLabelText(auth.passwordRecovery.request.emailLabel),
+      'owner@example.com',
+    );
+    await user.click(screen.getByRole('button', { name: auth.passwordRecovery.request.submit }));
 
     expect(
       await screen.findByRole('alert', {
@@ -77,7 +84,6 @@ describe('PasswordRecoveryRequestPage', () => {
 
   it('shows unexpected API errors in the standard toast without exposing response text', async () => {
     const user = userEvent.setup();
-    const auth = authResources.en.common.auth;
     server.use(
       http.post(`${getBackendUrl()}/auth/request-password-reset`, () =>
         HttpResponse.json({ message: 'Internal mail provider diagnostic.' }, { status: 503 }),
@@ -88,8 +94,11 @@ describe('PasswordRecoveryRequestPage', () => {
       resources: [authResources],
     });
 
-    await user.type(screen.getByLabelText('Email address'), 'owner@example.com');
-    await user.click(screen.getByRole('button', { name: 'Send reset link' }));
+    await user.type(
+      screen.getByLabelText(auth.passwordRecovery.request.emailLabel),
+      'owner@example.com',
+    );
+    await user.click(screen.getByRole('button', { name: auth.passwordRecovery.request.submit }));
 
     expect(
       await screen.findByRole('alert', {
@@ -113,11 +122,14 @@ describe('PasswordRecoveryRequestPage', () => {
       resources: [authResources],
     });
 
-    await user.type(screen.getByLabelText('Email address'), 'not-an-email');
-    await user.click(screen.getByRole('button', { name: 'Send reset link' }));
+    await user.type(
+      screen.getByLabelText(auth.passwordRecovery.request.emailLabel),
+      'not-an-email',
+    );
+    await user.click(screen.getByRole('button', { name: auth.passwordRecovery.request.submit }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      authResources.en.common.auth.validation[authValidationCode.authEmailInvalid],
+      auth.validation[authValidationCode.authEmailInvalid],
     );
     expect(requestCount).toBe(0);
   });
