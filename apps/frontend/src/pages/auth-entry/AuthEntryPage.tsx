@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 
 import {
   OwnerSignInForm,
@@ -13,33 +13,13 @@ import { SegmentedControl } from '@/shared/ui/segmented-control';
 import { AuthShell } from './ui/AuthShell';
 
 type AuthMode = 'sign-in' | 'sign-up';
-type AuthEntryNavigationState = {
-  authMode?: AuthMode;
-  passwordReset?: boolean;
-};
 
 export function AuthEntryPage() {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const navigationState = location.state as AuthEntryNavigationState | null;
-  const [mode, setMode] = useState<AuthMode>(() =>
-    navigationState?.passwordReset || navigationState?.authMode === 'sign-in'
-      ? 'sign-in'
-      : 'sign-up',
-  );
-  const [showPasswordResetNotice] = useState(
-    () => navigationState?.passwordReset === true,
-  );
+  const [mode, setMode] = useState<AuthMode>('sign-in');
   const { t } = useTranslation();
   const signIn = useOwnerSignInSubmit();
   const signUp = useOwnerSignUpSubmit();
   const isSignIn = mode === 'sign-in';
-
-  useEffect(() => {
-    if (location.state !== null) {
-      navigate(location.pathname, { replace: true, state: null });
-    }
-  }, [location.pathname, location.state, navigate]);
 
   return (
     <AuthShell
@@ -67,12 +47,6 @@ export function AuthEntryPage() {
           value={mode}
         />
       </div>
-
-      {showPasswordResetNotice ? (
-        <p className="mb-4 text-sm" role="status">
-          {t('auth.passwordRecovery.signInNotice')}
-        </p>
-      ) : null}
 
       {isSignIn ? (
         <>

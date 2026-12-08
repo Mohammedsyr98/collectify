@@ -8,27 +8,17 @@ import { z } from 'zod';
 
 import {
   authValidationCode,
-  ownerPasswordPolicy,
+  ownerPasswordResetRequestSchema,
 } from '@collectify/contracts';
 
 import { isApiError } from '@/shared/api';
 import { FormInput } from '@/shared/ui/form';
+import { useToast } from '@/shared/ui/toast';
 import { useAuthValidationErrorFormatter } from '../localization/useAuthValidationErrorFormatter';
 import { resetOwnerPassword } from '../api/reset-owner-password';
 
-const resetFormSchema = z
-  .object({
-    token: z.string().min(1),
-    newPassword: z
-      .string()
-      .min(
-        ownerPasswordPolicy.minLength,
-        authValidationCode.authSignUpPasswordLength,
-      )
-      .max(
-        ownerPasswordPolicy.maxLength,
-        authValidationCode.authSignUpPasswordLength,
-      ),
+const resetFormSchema = ownerPasswordResetRequestSchema
+  .extend({
     confirmPassword: z
       .string()
       .min(1, authValidationCode.authPasswordConfirmationRequired),
@@ -52,8 +42,9 @@ export function OwnerPasswordResetForm({
   token: string;
   onSuccess: () => void;
 }) {
-  const [feedback, setFeedback] = useState<'invalid' | 'error' | null>(null);
   const { t } = useTranslation();
+  const { showToast } = useToast();
+  const [showRequestAnotherLink, setShowRequestAnotherLink] = useState(false);
   const formatValidationError = useAuthValidationErrorFormatter();
   const form = useForm<ResetFormValues>({
     defaultValues: {
@@ -67,9 +58,25 @@ export function OwnerPasswordResetForm({
     mutationFn: ({ token, newPassword }: ResetFormValues) =>
       resetOwnerPassword({ token, newPassword }),
     onError: (error) => {
-      setFeedback(
-        isApiError(error) && error.status === 400 ? 'invalid' : 'error',
-      );
+      const isInvalidToken = isApiError(error) && error.code === 'INVALID_TOKEN';
+
+      if (isInvalidToken) {
+        setShowRequestAnotherLink(true);
+      }
+
+      showToast({
+        variant: 'error',
+        title: t(
+          isInvalidToken
+            ? 'auth.toast.passwordRecovery.reset.invalidTitle'
+            : 'auth.toast.passwordRecovery.reset.errorTitle',
+        ),
+        description: t(
+          isInvalidToken
+            ? 'auth.passwordRecovery.reset.invalidDescription'
+            : 'auth.passwordRecovery.reset.error',
+        ),
+      });
     },
     onSuccess,
   });
@@ -80,7 +87,7 @@ export function OwnerPasswordResetForm({
         className="grid gap-[13px]"
         noValidate
         onSubmit={form.handleSubmit((request) => {
-          setFeedback(null);
+          setShowRequestAnotherLink(false);
           mutation.mutate(request);
         })}
       >
@@ -99,12 +106,6 @@ export function OwnerPasswordResetForm({
           type="password"
         />
 
-        {feedback ? (
-          <p className="m-0 text-sm" role="alert">
-            {t(`auth.passwordRecovery.reset.${feedback}`)}
-          </p>
-        ) : null}
-
         <button
           className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-[5px] border-0 bg-primary px-[18px] text-[0.84rem] font-extrabold text-primary-foreground transition duration-150 hover:brightness-95 disabled:cursor-wait disabled:opacity-70"
           disabled={mutation.isPending}
@@ -115,7 +116,7 @@ export function OwnerPasswordResetForm({
             : t('auth.passwordRecovery.reset.submit')}
         </button>
 
-        {feedback === 'invalid' ? (
+        {showRequestAnotherLink ? (
           <Link to="/forgot-password">
             {t('auth.passwordRecovery.reset.requestAnother')}
           </Link>

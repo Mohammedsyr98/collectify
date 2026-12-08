@@ -72,6 +72,17 @@ export const authResources = {
           signInNotice: 'Password reset. Sign in with your new password.',
         },
         toast: {
+          passwordRecovery: {
+            request: {
+              errorTitle: 'Could not send reset link',
+              rateLimitTitle: 'Please wait before trying again',
+            },
+            reset: {
+              errorTitle: 'Could not reset password',
+              invalidTitle: 'Reset link invalid',
+              successTitle: 'Password reset',
+            },
+          },
           signIn: {
             errorTitle: 'Could not sign in',
             successDescription: 'Welcome back to Collectify.',
@@ -163,6 +174,17 @@ export const authResources = {
           signInNotice: 'Şifreniz sıfırlandı. Yeni şifrenizle giriş yapın.',
         },
         toast: {
+          passwordRecovery: {
+            request: {
+              errorTitle: 'S\u0131f\u0131rlama ba\u011flant\u0131s\u0131 g\u00f6nderilemedi',
+              rateLimitTitle: 'L\u00fctfen yeniden denemeden \u00f6nce bekleyin',
+            },
+            reset: {
+              errorTitle: 'S\u0131f\u0131rlama ba\u015far\u0131s\u0131z',
+              invalidTitle: 'S\u0131f\u0131rlama ba\u011flant\u0131s\u0131 ge\u00e7ersiz',
+              successTitle: '\u015eifre s\u0131f\u0131rland\u0131',
+            },
+          },
           signIn: {
             errorTitle: 'Giri\u015f yap\u0131lamad\u0131',
             successDescription: 'Collectify\u2019a tekrar ho\u015f geldiniz.',
@@ -253,6 +275,17 @@ export const authResources = {
           signInNotice: 'تمت إعادة تعيين كلمة المرور. سجّل الدخول باستخدام كلمة المرور الجديدة.',
         },
         toast: {
+          passwordRecovery: {
+            request: {
+              errorTitle: '\u062A\u0639\u0630\u0631 \u0625\u0631\u0633\u0627\u0644 \u0631\u0627\u0628\u0637 \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u062A\u0639\u064A\u064A\u0646',
+              rateLimitTitle: '\u064A\u0631\u062C\u0649 \u0627\u0644\u0627\u0646\u062A\u0638\u0627\u0631 \u0642\u0628\u0644 \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629',
+            },
+            reset: {
+              errorTitle: '\u062A\u0639\u0630\u0631 \u0625\u0639\u0627\u062F\u0629 \u062A\u0639\u064A\u064A\u0646 \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631',
+              invalidTitle: '\u0631\u0627\u0628\u0637 \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u062A\u0639\u064A\u064A\u0646 \u063A\u064A\u0631 \u0635\u0627\u0644\u062D',
+              successTitle: '\u062A\u0645\u062A \u0625\u0639\u0627\u062F\u0629 \u062A\u0639\u064A\u064A\u0646 \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631',
+            },
+          },
           signIn: {
             errorTitle: 'تعذر تسجيل الدخول',
             successDescription: 'مرحبًا بعودتك إلى Collectify.',

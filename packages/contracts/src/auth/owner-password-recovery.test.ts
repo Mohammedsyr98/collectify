@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { authValidationCode } from './validation-codes.js';
 import {
   ownerPasswordPolicy,
   ownerPasswordRecoveryRequestSchema,
@@ -28,18 +29,27 @@ describe('owner password recovery contracts', () => {
     };
 
     expect(ownerPasswordResetRequestSchema.safeParse(validRequest).success).toBe(true);
-    expect(
-      ownerPasswordResetRequestSchema.safeParse({
-        ...validRequest,
-        newPassword: 'a'.repeat(ownerPasswordPolicy.minLength - 1),
-      }).success,
-    ).toBe(false);
-    expect(
-      ownerPasswordResetRequestSchema.safeParse({
-        ...validRequest,
-        newPassword: 'a'.repeat(ownerPasswordPolicy.maxLength + 1),
-      }).success,
-    ).toBe(false);
+    const tooShort = ownerPasswordResetRequestSchema.safeParse({
+      ...validRequest,
+      newPassword: 'a'.repeat(ownerPasswordPolicy.minLength - 1),
+    });
+    expect(tooShort.success).toBe(false);
+    if (!tooShort.success) {
+      expect(tooShort.error.issues[0]?.message).toBe(
+        authValidationCode.authSignUpPasswordLength,
+      );
+    }
+
+    const tooLong = ownerPasswordResetRequestSchema.safeParse({
+      ...validRequest,
+      newPassword: 'a'.repeat(ownerPasswordPolicy.maxLength + 1),
+    });
+    expect(tooLong.success).toBe(false);
+    if (!tooLong.success) {
+      expect(tooLong.error.issues[0]?.message).toBe(
+        authValidationCode.authSignUpPasswordLength,
+      );
+    }
   });
 
   it('validates the success response shapes returned by Better Auth', () => {

@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { ownerPasswordRecoveryRequestSchema } from '@collectify/contracts';
 
 import { isApiError } from '@/shared/api';
+import { useToast } from '@/shared/ui/toast';
 import { FormInput } from '@/shared/ui/form';
 import { useAuthValidationErrorFormatter } from '../localization/useAuthValidationErrorFormatter';
 import { requestOwnerPasswordRecovery } from '../api/request-owner-password-recovery';
@@ -19,10 +20,9 @@ const requestFormSchema = z.object({
 type RequestFormValues = z.infer<typeof requestFormSchema>;
 
 export function OwnerPasswordRecoveryRequestForm() {
-  const [feedback, setFeedback] = useState<
-    'success' | 'rateLimit' | 'error' | null
-  >(null);
   const { t } = useTranslation();
+  const { showToast } = useToast();
+  const [hasRequestedReset, setHasRequestedReset] = useState(false);
   const formatValidationError = useAuthValidationErrorFormatter();
   const form = useForm<RequestFormValues>({
     defaultValues: { email: '' },
@@ -35,11 +35,23 @@ export function OwnerPasswordRecoveryRequestForm() {
         redirectTo: `${window.location.origin}/reset-password`,
       }),
     onError: (error) => {
-      setFeedback(
-        isApiError(error) && error.status === 429 ? 'rateLimit' : 'error',
-      );
+      const isRateLimited = isApiError(error) && error.status === 429;
+
+      showToast({
+        variant: 'error',
+        title: t(
+          isRateLimited
+            ? 'auth.toast.passwordRecovery.request.rateLimitTitle'
+            : 'auth.toast.passwordRecovery.request.errorTitle',
+        ),
+        description: t(
+          isRateLimited
+            ? 'auth.passwordRecovery.request.rateLimit'
+            : 'auth.passwordRecovery.request.error',
+        ),
+      });
     },
-    onSuccess: () => setFeedback('success'),
+    onSuccess: () => setHasRequestedReset(true),
   });
 
   return (
@@ -48,7 +60,7 @@ export function OwnerPasswordRecoveryRequestForm() {
         className="grid gap-[13px]"
         noValidate
         onSubmit={form.handleSubmit((request) => {
-          setFeedback(null);
+          setHasRequestedReset(false);
           mutation.mutate(request);
         })}
       >
@@ -61,12 +73,9 @@ export function OwnerPasswordRecoveryRequestForm() {
           type="email"
         />
 
-        {feedback ? (
-          <p
-            className="m-0 text-sm"
-            role={feedback === 'success' ? 'status' : 'alert'}
-          >
-            {t(`auth.passwordRecovery.request.${feedback}`)}
+        {hasRequestedReset ? (
+          <p className="m-0 text-sm" role="status">
+            {t('auth.passwordRecovery.request.success')}
           </p>
         ) : null}
 

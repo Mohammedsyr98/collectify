@@ -25,8 +25,8 @@ export const ownerPasswordResetRequestSchema = z.object({
   token: z.string().min(1),
   newPassword: z
     .string()
-    .min(ownerPasswordPolicy.minLength)
-    .max(ownerPasswordPolicy.maxLength),
+    .min(ownerPasswordPolicy.minLength, authValidationCode.authSignUpPasswordLength)
+    .max(ownerPasswordPolicy.maxLength, authValidationCode.authSignUpPasswordLength),
 });
 
 export const ownerPasswordResetResponseSchema = z.object({

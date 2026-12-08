@@ -1,10 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
 
 import { OwnerPasswordResetForm } from '@/features/auth';
 import { sessionCache } from '@/entities/session';
+import { useToast } from '@/shared/ui/toast';
 
 import { AuthShell } from './ui/AuthShell';
 
@@ -12,25 +12,20 @@ export function ResetOwnerPasswordPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const initialSearch = new URLSearchParams(location.search);
-  const [token] = useState(() => initialSearch.get('token'));
-  const [isInvalidLink] = useState(
-    () => !initialSearch.get('token') || initialSearch.get('error') === 'INVALID_TOKEN',
-  );
+  const search = new URLSearchParams(location.search);
+  const token = search.get('token');
+  const isInvalidLink = !token || search.get('error') === 'INVALID_TOKEN';
   const { t } = useTranslation();
-
-  useEffect(() => {
-    if (location.search) {
-      navigate(
-        { pathname: location.pathname, search: '' },
-        { replace: true },
-      );
-    }
-  }, [location.pathname, location.search, navigate]);
+  const { showToast } = useToast();
 
   function handleSuccess() {
     sessionCache.setSignedOut(queryClient);
-    navigate('/', { replace: true, state: { passwordReset: true } });
+    showToast({
+      variant: 'success',
+      title: t('auth.toast.passwordRecovery.reset.successTitle'),
+      description: t('auth.passwordRecovery.signInNotice'),
+    });
+    navigate('/', { replace: true });
   }
 
   return (

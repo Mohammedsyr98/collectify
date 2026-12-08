@@ -16,7 +16,6 @@ export function PasswordRecoveryRequestPage() {
       <OwnerPasswordRecoveryRequestForm />
       <Link
         className="mt-4 justify-self-start text-sm font-semibold text-primary underline-offset-4 hover:underline"
-        state={{ authMode: 'sign-in' }}
         to="/"
       >
         {t('auth.passwordRecovery.request.backToSignIn')}
