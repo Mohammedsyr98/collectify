@@ -4,7 +4,6 @@ import { Link, useLocation, useNavigate } from 'react-router';
 
 import { OwnerPasswordResetForm } from '@/features/auth';
 import { sessionCache } from '@/entities/session';
-import { useToast } from '@/shared/ui/toast';
 
 import { AuthShell } from './ui/AuthShell';
 
@@ -16,15 +15,9 @@ export function ResetOwnerPasswordPage() {
   const token = search.get('token');
   const isInvalidLink = !token || search.get('error') === 'INVALID_TOKEN';
   const { t } = useTranslation();
-  const { showToast } = useToast();
 
   function handleSuccess() {
     sessionCache.setSignedOut(queryClient);
-    showToast({
-      variant: 'success',
-      title: t('auth.toast.passwordRecovery.reset.successTitle'),
-      description: t('auth.passwordRecovery.signInNotice'),
-    });
     navigate('/', { replace: true });
   }
 

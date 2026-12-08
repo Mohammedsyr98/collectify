@@ -78,7 +78,14 @@ export function OwnerPasswordResetForm({
         ),
       });
     },
-    onSuccess,
+    onSuccess: () => {
+      showToast({
+        variant: 'success',
+        title: t('auth.toast.passwordRecovery.reset.successTitle'),
+        description: t('auth.passwordRecovery.signInNotice'),
+      });
+      onSuccess();
+    },
   });
 
   return (
