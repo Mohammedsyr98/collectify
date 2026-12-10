@@ -24,7 +24,10 @@ const customerMessages = customerResources.en.common.customers;
 const customerDirectoryMessages =
   customerDirectoryResources.en.common.customerDirectory;
 const sharedMessages = sharedLocalizationResources.en.common;
-const editLabel = customerDirectoryMessages.list.actions.editAriaLabel;
+const editLabel = customerDirectoryMessages.list.actions.editAriaLabel.replace(
+  '{{name}}',
+  baseCustomer.name,
+);
 
 describe('CustomersPage row actions', () => {
   beforeEach(() => {

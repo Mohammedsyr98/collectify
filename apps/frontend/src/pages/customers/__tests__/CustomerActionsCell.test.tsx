@@ -9,7 +9,12 @@ import { CustomerActionsCell } from '../list/CustomerActionsCell';
 import { customerDirectoryResources } from '../localization/resources';
 import { resetCustomerDirectoryTestEnvironment } from './customerDirectoryTestData';
 
-const editLabel = customerDirectoryResources.en.common.customerDirectory.list.actions.editAriaLabel;
+const customerDirectoryMessages = customerDirectoryResources.en.common.customerDirectory;
+const editLabel = customerDirectoryMessages.list.actions.edit;
+const editButtonLabel = customerDirectoryMessages.list.actions.editAriaLabel.replace(
+  '{{name}}',
+  'Acme Market',
+);
 
 describe('CustomerActionsCell', () => {
   beforeEach(() => resetCustomerDirectoryTestEnvironment());
@@ -22,12 +27,13 @@ describe('CustomerActionsCell', () => {
     renderWithAppProviders(
       <CustomerActionsCell
         customerId="customer_456"
+        customerName="Acme Market"
         onEditCustomer={onEditCustomer}
         onPrefetchEditCustomer={onPrefetchEditCustomer}
       />,
     );
-    const editButton = screen.getByRole('button', { name: editLabel });
-    expect(editButton).toHaveTextContent('Edit');
+    const editButton = screen.getByRole('button', { name: editButtonLabel });
+    expect(editButton).toHaveTextContent(editLabel);
 
     await user.click(editButton);
 

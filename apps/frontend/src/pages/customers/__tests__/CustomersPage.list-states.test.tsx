@@ -92,6 +92,30 @@ describe('CustomersPage list states', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('keeps search available for no results and clears back to the unfiltered empty state', async () => {
+    const user = userEvent.setup();
+    renderCustomerRoutes(['/customers?search=missing']);
+
+    const searchInput = await screen.findByRole('searchbox', {
+      name: customerDirectoryMessages.search.label,
+    });
+    expect(searchInput).toHaveValue('missing');
+    expect(await screen.findByText(customerDirectoryMessages.list.noResults)).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('button', { name: customerDirectoryMessages.list.clearSearch }),
+    );
+
+    await waitFor(() => expect(searchInput).toHaveValue(''));
+    await waitFor(() =>
+      expect(screen.getByText(customerDirectoryMessages.page.empty)).toBeInTheDocument(),
+    );
+    expect(screen.getByRole('searchbox', { name: customerDirectoryMessages.search.label })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByTestId('router-location')).not.toHaveTextContent('search=missing'),
+    );
+  });
+
   it('shows a recoverable error and reloads customers on retry', async () => {
     const user = userEvent.setup();
     let customerListRequestCount = 0;
@@ -112,6 +136,9 @@ describe('CustomersPage list states', () => {
     const errorState = await screen.findByRole('alert', {
       name: customerDirectoryMessages.list.error.title,
     });
+    expect(
+      screen.getByRole('searchbox', { name: customerDirectoryMessages.search.label }),
+    ).toBeInTheDocument();
     expect(errorState).toHaveTextContent(sharedMessages.errors.genericDescription);
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
 

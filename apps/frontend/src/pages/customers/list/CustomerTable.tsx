@@ -79,6 +79,7 @@ export function CustomerTable({
           cell: ({ row }) => (
             <CustomerActionsCell
               customerId={row.original.id}
+              customerName={row.original.name}
               onEditCustomer={onEditCustomer}
               onPrefetchEditCustomer={onPrefetchEditCustomer}
             />

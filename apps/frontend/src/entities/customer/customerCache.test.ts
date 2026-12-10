@@ -1,7 +1,10 @@
-import { QueryClient } from '@tanstack/react-query';
-import { afterEach, describe, expect, it } from 'vitest';
+import { QueryClient, QueryObserver } from '@tanstack/react-query';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import type { CustomerPortfolioSummaryResponse } from '@collectify/contracts';
 
 import { customerCache } from './customerCache';
+import { customerQueryKeys } from './customerQueries';
 
 describe('customerCache', () => {
   let queryClient: QueryClient | undefined;
@@ -11,9 +14,21 @@ describe('customerCache', () => {
     queryClient = undefined;
   });
 
-  it('invalidates the portfolio summary when a customer is synchronized', async () => {
-    queryClient = new QueryClient();
-    queryClient.setQueryData(['customers', 'portfolio-summary'], { totalCustomerCount: 1 });
+  it('refetches an observed portfolio summary when a customer is synchronized', async () => {
+    queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const summary: CustomerPortfolioSummaryResponse = {
+      totalCustomerCount: 1,
+      balancesByCurrency: [],
+    };
+    const getSummary = vi.fn(async () => summary);
+    const observer = new QueryObserver(queryClient, {
+      queryKey: customerQueryKeys.portfolioSummary(),
+      queryFn: getSummary,
+    });
+    const unsubscribe = observer.subscribe(() => undefined);
+
+    await vi.waitFor(() => expect(getSummary).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(observer.getCurrentResult().isSuccess).toBe(true));
     await customerCache.synchronize(queryClient, {
       id: 'customer_1',
       name: 'Customer One',
@@ -25,6 +40,7 @@ describe('customerCache', () => {
       financialSummary: [],
     });
 
-    expect(queryClient.getQueryState(['customers', 'portfolio-summary'])?.isInvalidated).toBe(true);
+    await vi.waitFor(() => expect(getSummary).toHaveBeenCalledTimes(2));
+    unsubscribe();
   });
 });

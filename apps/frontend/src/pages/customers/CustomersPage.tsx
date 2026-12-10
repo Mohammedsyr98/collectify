@@ -128,60 +128,74 @@ export function CustomersPage() {
           </p>
         ) : null}
 
-        {status.status === 'error' ? (
-          <section
-            aria-label={t('customerDirectory.list.error.title')}
-            className="grid self-start gap-3 rounded-md border border-border bg-card p-5"
-            role="alert"
-          >
-            <div className="grid gap-1">
-              <h2 className="m-0 text-[1rem] font-black tracking-normal">
-                {t('customerDirectory.list.error.title')}
-              </h2>
-              <p className="m-0 text-[0.86rem] text-muted-foreground">
-                {t('errors.genericDescription')}
-              </p>
-            </div>
-            <button
-              className="w-fit rounded-[5px] border border-border bg-background px-3 py-2 text-[0.78rem] font-extrabold text-foreground"
-              disabled={status.isRetrying}
-              onClick={() => void status.retry()}
-              type="button"
-            >
-              {t('errors.retry')}
-            </button>
-          </section>
-        ) : null}
-
-        {status.status === 'empty' ? (
-          <section className="self-start rounded-md border border-dashed border-border bg-card p-8 text-center">
-            <p className="m-0 text-[0.9rem] font-bold text-muted-foreground">
-              {t('customerDirectory.page.empty')}
+        <section
+          aria-label={t('customerDirectory.list.tableLabel')}
+          className="flex min-h-0 max-h-[568px] flex-1 flex-col overflow-hidden rounded-md border border-border bg-card"
+        >
+          <div className="flex min-h-[58px] shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-2.5 sm:px-[18px]">
+            <SearchField
+              ariaLabel={t('customerDirectory.search.label')}
+              className="min-w-0 max-w-[360px] flex-1"
+              onChange={search.onChange}
+              placeholder={t('customerDirectory.search.placeholder')}
+              value={search.value}
+            />
+            <p aria-live="polite" className="m-0 shrink-0 text-[0.65rem] text-muted-foreground">
+              {t('customerDirectory.list.range', {
+                count: new Intl.NumberFormat(locale).format(totalItems),
+                from: new Intl.NumberFormat(locale).format(firstVisibleCustomer),
+                to: new Intl.NumberFormat(locale).format(lastVisibleCustomer),
+              })}
             </p>
-          </section>
-        ) : null}
-
-        {showsCustomerTable ? (
-          <section
-            aria-label={t('customerDirectory.list.tableLabel')}
-            className="flex min-h-0 max-h-[568px] flex-1 flex-col overflow-hidden rounded-md border border-border bg-card"
-          >
-            <div className="flex min-h-[58px] shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-2.5 sm:px-[18px]">
-              <SearchField
-                ariaLabel={t('customerDirectory.search.label')}
-                className="min-w-0 max-w-[360px] flex-1"
-                onChange={search.onChange}
-                placeholder={t('customerDirectory.search.placeholder')}
-                value={search.value}
-              />
-              <p aria-live="polite" className="m-0 shrink-0 text-[0.65rem] text-muted-foreground">
-                {t('customerDirectory.list.range', {
-                  count: new Intl.NumberFormat(locale).format(totalItems),
-                  from: new Intl.NumberFormat(locale).format(firstVisibleCustomer),
-                  to: new Intl.NumberFormat(locale).format(lastVisibleCustomer),
-                })}
+          </div>
+          {status.status === 'error' ? (
+            <section
+              aria-label={t('customerDirectory.list.error.title')}
+              className="m-5 grid self-start gap-3 rounded-md border border-border bg-background p-5"
+              role="alert"
+            >
+              <div className="grid gap-1">
+                <h2 className="m-0 text-[1rem] font-black tracking-normal">
+                  {t('customerDirectory.list.error.title')}
+                </h2>
+                <p className="m-0 text-[0.86rem] text-muted-foreground">
+                  {t('errors.genericDescription')}
+                </p>
+              </div>
+              <button
+                className="w-fit rounded-[5px] border border-border bg-card px-3 py-2 text-[0.78rem] font-extrabold text-foreground"
+                disabled={status.isRetrying}
+                onClick={() => void status.retry()}
+                type="button"
+              >
+                {t('errors.retry')}
+              </button>
+            </section>
+          ) : null}
+          {status.status === 'empty' ? (
+            <div className="grid min-h-[220px] flex-1 place-content-center justify-items-center gap-2 p-8 text-center">
+              <p className="m-0 text-[0.9rem] font-bold text-muted-foreground">
+                {search.value.trim()
+                  ? t('customerDirectory.list.noResults')
+                  : t('customerDirectory.page.empty')}
               </p>
+              {search.value.trim() ? (
+                <>
+                  <p className="m-0 text-[0.78rem] text-muted-foreground">
+                    {t('customerDirectory.list.noResultsDescription')}
+                  </p>
+                  <button
+                    className="cursor-pointer border-0 bg-transparent p-1 text-[0.78rem] font-semibold text-primary underline underline-offset-2"
+                    onClick={() => search.onChange('')}
+                    type="button"
+                  >
+                    {t('customerDirectory.list.clearSearch')}
+                  </button>
+                </>
+              ) : null}
             </div>
+          ) : null}
+          {showsCustomerTable ? (
             <div className="min-h-0 flex-1">
               <CustomerTable
                 customers={customers}
@@ -190,29 +204,29 @@ export function CustomersPage() {
                 onPrefetchEditCustomer={prefetchCustomerEditor}
               />
             </div>
-            {pagination.showsControls ? (
-              <footer className="flex min-h-[52px] shrink-0 items-center justify-between gap-3 border-t border-border px-4 py-2.5 sm:px-[18px]">
-                <span className="text-[0.68rem] text-muted-foreground">
-                  {t('customerDirectory.list.pagePosition', { page, totalPages })}
+          ) : null}
+          {pagination.showsControls ? (
+            <footer className="flex min-h-[52px] shrink-0 items-center justify-between gap-3 border-t border-border px-4 py-2.5 sm:px-[18px]">
+              <span className="text-[0.68rem] text-muted-foreground">
+                {t('customerDirectory.list.pagePosition', { page, totalPages })}
+              </span>
+              <div className="flex items-center gap-3">
+                <PaginationControls
+                  ariaLabel={t('customerDirectory.list.pagination.label')}
+                  canMoveToNextPage={pagination.canMoveToNextPage}
+                  canMoveToPreviousPage={pagination.canMoveToPreviousPage}
+                  nextPageLabel={t('customerDirectory.list.pagination.nextPage')}
+                  onNextPage={pagination.moveToNextPage}
+                  onPreviousPage={pagination.moveToPreviousPage}
+                  previousPageLabel={t('customerDirectory.list.pagination.previousPage')}
+                />
+                <span className="text-[0.68rem] tabular-nums text-muted-foreground">
+                  {page} / {totalPages}
                 </span>
-                <div className="flex items-center gap-3">
-                  <PaginationControls
-                    ariaLabel={t('customerDirectory.list.pagination.label')}
-                    canMoveToNextPage={pagination.canMoveToNextPage}
-                    canMoveToPreviousPage={pagination.canMoveToPreviousPage}
-                    nextPageLabel={t('customerDirectory.list.pagination.nextPage')}
-                    onNextPage={pagination.moveToNextPage}
-                    onPreviousPage={pagination.moveToPreviousPage}
-                    previousPageLabel={t('customerDirectory.list.pagination.previousPage')}
-                  />
-                  <span className="text-[0.68rem] tabular-nums text-muted-foreground">
-                    {page} / {totalPages}
-                  </span>
-                </div>
-              </footer>
-            ) : null}
-          </section>
-        ) : null}
+              </div>
+            </footer>
+          ) : null}
+        </section>
       </div>
 
       {customerCreatorDialog}

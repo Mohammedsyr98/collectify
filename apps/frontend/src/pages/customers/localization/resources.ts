@@ -10,7 +10,7 @@ export const customerDirectoryResources = {
         list: {
           actions: {
             edit: 'Edit',
-            editAriaLabel: 'Edit customer',
+            editAriaLabel: 'Edit {{name}}',
             menuLabel: 'Actions for {{name}}',
             openDetails: 'Open details',
             openMenu: 'Open actions for {{name}}',
@@ -41,6 +41,9 @@ export const customerDirectoryResources = {
             title: 'Could not load customers',
           },
           loading: 'Loading customers',
+          noResults: 'No customers found',
+          noResultsDescription: 'Try a different search, or clear your search.',
+          clearSearch: 'Clear search',
           pagePosition: 'Page {{page}} of {{totalPages}}',
           range: '{{from}}–{{to}} of {{count}} customers',
           tableLabel: 'Customer directory',
@@ -87,7 +90,7 @@ export const customerDirectoryResources = {
         list: {
           actions: {
             edit: 'Duzenle',
-            editAriaLabel: 'Musteriyi duzenle',
+            editAriaLabel: '{{name}} musterisini duzenle',
             menuLabel: '{{name}} icin islemler',
             openDetails: 'Detaylari ac',
             openMenu: '{{name}} icin islemleri ac',
@@ -118,6 +121,9 @@ export const customerDirectoryResources = {
             title: 'Musteriler yuklenemedi',
           },
           loading: 'Musteriler yukleniyor',
+          noResults: 'Musteri bulunamadi',
+          noResultsDescription: 'Baska bir arama deneyin veya aramayi temizleyin.',
+          clearSearch: 'Aramayi temizle',
           pagePosition: 'Sayfa {{page}} / {{totalPages}}',
           range: '{{count}} musteriden {{from}}–{{to}} arasi',
           tableLabel: 'Musteri listesi',
@@ -164,7 +170,7 @@ export const customerDirectoryResources = {
         list: {
           actions: {
             edit: 'تعديل',
-            editAriaLabel: 'تعديل العميل',
+            editAriaLabel: 'تعديل {{name}}',
             menuLabel: 'إجراءات {{name}}',
             openDetails: 'افتح التفاصيل',
             openMenu: 'فتح إجراءات {{name}}',
@@ -195,6 +201,9 @@ export const customerDirectoryResources = {
             title: 'تعذر تحميل العملاء',
           },
           loading: 'جارٍ تحميل العملاء',
+          noResults: 'لم يتم العثور على عملاء',
+          noResultsDescription: 'جرّب بحثًا آخر أو امسح البحث.',
+          clearSearch: 'امسح البحث',
           pagePosition: 'الصفحة {{page}} من {{totalPages}}',
           range: '{{from}}–{{to}} من أصل {{count}} عميل',
           tableLabel: 'قائمة العملاء',
