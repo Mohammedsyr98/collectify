@@ -85,6 +85,9 @@ export function useCustomerListView() {
 
   return {
     customers,
+    page: currentPage,
+    totalItems,
+    totalPages,
     pagination: {
       canMoveToNextPage: !isLoadingRows && currentPage < totalPages,
       canMoveToPreviousPage: !isLoadingRows && currentPage > 1,

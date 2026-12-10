@@ -11,6 +11,7 @@ import { server } from '@/shared/test';
 import { customerDirectoryResources } from '../localization/resources';
 import {
   customerList,
+  customerPortfolioSummary,
   emptyCustomerList,
   resetCustomerDirectoryTestEnvironment,
 } from './customerDirectoryTestData';
@@ -38,6 +39,20 @@ describe('CustomersPage list states', () => {
     renderCustomerRoutes();
 
     expect(await screen.findByRole('cell', { name: 'Acme Market' })).toBeInTheDocument();
+  });
+
+  it('renders portfolio totals separately for each currency', async () => {
+    renderCustomerRoutes(['/customers'], () => customerPortfolioSummary);
+
+    const summary = await screen.findByRole('region', {
+      name: customerDirectoryMessages.summary.label,
+    });
+    await within(summary).findByText('100.00');
+    expect(within(summary).getAllByText('USD')).toHaveLength(2);
+    expect(within(summary).getByText('EUR')).toBeInTheDocument();
+    expect(within(summary).getByText('80.00')).toBeInTheDocument();
+    expect(within(summary).getByText('5.00')).toBeInTheDocument();
+    expect(within(summary).queryByText('185.00')).not.toBeInTheDocument();
   });
 
   it('renders the customer table loading state while the list request is pending', async () => {
@@ -69,9 +84,7 @@ describe('CustomersPage list states', () => {
     renderCustomerRoutes();
 
     await waitFor(() =>
-      expect(
-        screen.getAllByText(customerDirectoryMessages.page.empty),
-      ).toHaveLength(2),
+      expect(screen.getByText(customerDirectoryMessages.page.empty)).toBeInTheDocument(),
     );
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(

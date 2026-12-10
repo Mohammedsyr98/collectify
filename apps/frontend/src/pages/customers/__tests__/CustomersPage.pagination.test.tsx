@@ -159,7 +159,7 @@ describe('CustomersPage pagination', () => {
 
     await waitFor(() => expect(requestedPages).toEqual(['99', '1']));
     expect(screen.getByTestId('router-location')).toHaveTextContent('/customers?page=1');
-    expect(screen.getAllByText(customerDirectoryMessages.page.empty)).toHaveLength(2);
+    expect(screen.getByText(customerDirectoryMessages.page.empty)).toBeInTheDocument();
     expect(
       screen.queryByRole('button', {
         name: customerDirectoryMessages.list.pagination.previousPage,

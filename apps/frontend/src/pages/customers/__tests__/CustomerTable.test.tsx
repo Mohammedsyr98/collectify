@@ -13,17 +13,6 @@ import {
 } from './customerDirectoryTestData';
 
 const customerMessages = customerDirectoryResources.en.common.customerDirectory;
-const extraCurrencyCountLabel = (count: number) =>
-  customerMessages.list.extraCurrencies.count.replace('{{count}}', String(count));
-const remainingExtraCurrenciesButtonLabel = (count: number, name: string) =>
-  customerMessages.list.extraCurrencies.remainingAriaLabelPlural
-    .replace('{{count}}', String(count))
-    .replace('{{name}}', name);
-const overdueExtraCurrenciesButtonLabel = (count: number, name: string) =>
-  customerMessages.list.extraCurrencies.overdueAriaLabelPlural
-    .replace('{{count}}', String(count))
-    .replace('{{name}}', name);
-
 describe('CustomerTable', () => {
   beforeEach(() => {
     resetCustomerDirectoryTestEnvironment();
@@ -67,7 +56,7 @@ describe('CustomerTable', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders financial summary cells for customers with and without balances', () => {
+  it('renders all financial currencies inline and a settled state for zero balances', () => {
     renderWithAppProviders(
       <CustomerTable
         customers={[financialCustomer, customerList.items[0]]}
@@ -77,25 +66,17 @@ describe('CustomerTable', () => {
     );
 
     const financialRow = screen.getByRole('row', { name: /South Ledger/ });
-    expect(within(financialRow).getByText(/125\.50 USD/)).toBeInTheDocument();
-    expect(within(financialRow).getByText(/5\.00 USD/)).toBeInTheDocument();
-    expect(
-      within(financialRow).getByRole('button', {
-        name: remainingExtraCurrenciesButtonLabel(2, 'South Ledger'),
-      }),
-    ).toHaveTextContent(extraCurrencyCountLabel(2));
-    expect(
-      within(financialRow).getByRole('button', {
-        name: overdueExtraCurrenciesButtonLabel(2, 'South Ledger'),
-      }),
-    ).toHaveTextContent(extraCurrencyCountLabel(2));
+    expect(within(financialRow).getAllByText('EUR')).toHaveLength(1);
+    expect(within(financialRow).getAllByText('TRY')).toHaveLength(2);
+    expect(within(financialRow).getByText(/125\.50/)).toBeInTheDocument();
+    expect(within(financialRow).getByText(/5\.00/)).toBeInTheDocument();
 
     const emptyFinancialRow = screen.getByRole('row', { name: /Acme Market/ });
     expect(
-      within(emptyFinancialRow).getByText(customerMessages.list.emptyFinancial.remainingDebt),
+      within(emptyFinancialRow).getByText(customerMessages.list.settled),
     ).toBeInTheDocument();
     expect(
-      within(emptyFinancialRow).getByText(customerMessages.list.emptyFinancial.overdueAmount),
+      within(emptyFinancialRow).getByText('—'),
     ).toBeInTheDocument();
   });
 

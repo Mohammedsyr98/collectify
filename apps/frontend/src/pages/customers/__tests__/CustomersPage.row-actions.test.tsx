@@ -24,8 +24,7 @@ const customerMessages = customerResources.en.common.customers;
 const customerDirectoryMessages =
   customerDirectoryResources.en.common.customerDirectory;
 const sharedMessages = sharedLocalizationResources.en.common;
-const openActionsLabel = (name: string) =>
-  customerDirectoryMessages.list.actions.openMenu.replace('{{name}}', name);
+const editLabel = customerDirectoryMessages.list.actions.editAriaLabel;
 
 describe('CustomersPage row actions', () => {
   beforeEach(() => {
@@ -66,16 +65,7 @@ describe('CustomersPage row actions', () => {
     const northStarRow = await screen.findByRole('row', {
       name: /North Star Cafe/,
     });
-    await user.click(
-      within(northStarRow).getByRole('button', {
-        name: openActionsLabel('North Star Cafe'),
-      }),
-    );
-    await user.click(
-      await screen.findByRole('menuitem', {
-        name: customerDirectoryMessages.list.actions.openDetails,
-      }),
-    );
+    await user.click(within(northStarRow).getByRole('link', { name: 'North Star Cafe' }));
 
     await waitFor(() =>
       expect(screen.getByTestId('router-location')).toHaveTextContent(
@@ -102,13 +92,8 @@ describe('CustomersPage row actions', () => {
     renderCustomerRoutes();
 
     const acmeRow = await screen.findByRole('row', { name: /Acme Market/ });
-    const actionsButton = within(acmeRow).getByRole('button', {
-      name: openActionsLabel('Acme Market'),
-    });
+    const actionsButton = within(acmeRow).getByRole('button', { name: editLabel });
     await user.click(actionsButton);
-    await user.click(
-      await screen.findByRole('menuitem', { name: customerDirectoryMessages.list.actions.edit }),
-    );
 
     expect(
       await screen.findByRole('heading', { name: customerMessages.edit.title }),
@@ -116,7 +101,7 @@ describe('CustomersPage row actions', () => {
     expect(requestedCustomerIds).toEqual([baseCustomer.id]);
   });
 
-  it('prefetches customer details when a row actions menu opens', async () => {
+  it('prefetches customer details when the row edit action receives focus', async () => {
     const user = userEvent.setup();
     const requestedCustomerIds: string[] = [];
     server.use(
@@ -134,16 +119,12 @@ describe('CustomersPage row actions', () => {
     renderCustomerRoutes();
 
     const acmeRow = await screen.findByRole('row', { name: /Acme Market/ });
-    const actionsButton = within(acmeRow).getByRole('button', {
-      name: openActionsLabel('Acme Market'),
-    });
-    await user.click(actionsButton);
+    const actionsButton = within(acmeRow).getByRole('button', { name: editLabel });
+    await user.hover(actionsButton);
 
     await waitFor(() => expect(requestedCustomerIds).toEqual([baseCustomer.id]));
 
-    await user.click(
-      await screen.findByRole('menuitem', { name: customerDirectoryMessages.list.actions.edit }),
-    );
+    await user.click(actionsButton);
 
     expect(
       await screen.findByRole('heading', { name: customerMessages.edit.title }),
@@ -163,13 +144,8 @@ describe('CustomersPage row actions', () => {
     renderCustomerRoutes();
 
     const acmeRow = await screen.findByRole('row', { name: /Acme Market/ });
-    const actionsButton = within(acmeRow).getByRole('button', {
-      name: openActionsLabel('Acme Market'),
-    });
+    const actionsButton = within(acmeRow).getByRole('button', { name: editLabel });
     await user.click(actionsButton);
-    await user.click(
-      await screen.findByRole('menuitem', { name: customerDirectoryMessages.list.actions.edit }),
-    );
     await screen.findByRole('dialog', { name: customerMessages.edit.title });
 
     await user.keyboard('{Escape}');
@@ -202,14 +178,7 @@ describe('CustomersPage row actions', () => {
     renderCustomerRoutes();
 
     const acmeRow = await screen.findByRole('row', { name: /Acme Market/ });
-    await user.click(
-      within(acmeRow).getByRole('button', {
-        name: openActionsLabel('Acme Market'),
-      }),
-    );
-    await user.click(
-      await screen.findByRole('menuitem', { name: customerDirectoryMessages.list.actions.edit }),
-    );
+    await user.click(within(acmeRow).getByRole('button', { name: editLabel }));
     await waitFor(() => expect(requestedCustomerIds).toEqual([baseCustomer.id]));
 
     const editDialog = screen.getByRole('dialog', { name: customerMessages.edit.title });
@@ -257,13 +226,8 @@ describe('CustomersPage row actions', () => {
     renderCustomerRoutes();
 
     const acmeRow = await screen.findByRole('row', { name: /Acme Market/ });
-    const actionsButton = within(acmeRow).getByRole('button', {
-      name: openActionsLabel('Acme Market'),
-    });
+    const actionsButton = within(acmeRow).getByRole('button', { name: editLabel });
     await user.click(actionsButton);
-    await user.click(
-      await screen.findByRole('menuitem', { name: customerDirectoryMessages.list.actions.edit }),
-    );
     await waitFor(() => expect(requestedCustomerIds).toContain(baseCustomer.id));
 
     expect(

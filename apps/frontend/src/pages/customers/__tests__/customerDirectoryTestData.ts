@@ -2,6 +2,7 @@ import type {
   CustomerDetailsResponse,
   CustomerListItem,
   CustomerListResponse,
+  CustomerPortfolioSummaryResponse,
   DebtListResponse,
 } from '@collectify/contracts';
 
@@ -61,6 +62,14 @@ export const emptyCustomerList: CustomerListResponse = {
   pageSize: 25,
   totalItems: 0,
   totalPages: 0,
+};
+
+export const customerPortfolioSummary: CustomerPortfolioSummaryResponse = {
+  totalCustomerCount: 2,
+  balancesByCurrency: [
+    { currency: 'USD', remainingAmount: '100.00', overdueAmount: '5.00' },
+    { currency: 'EUR', remainingAmount: '80.00', overdueAmount: '0.00' },
+  ],
 };
 
 export const financialCustomer: CustomerListItem = {

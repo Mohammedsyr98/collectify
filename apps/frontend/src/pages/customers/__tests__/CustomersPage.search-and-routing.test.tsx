@@ -240,9 +240,7 @@ describe('CustomersPage search and URL state', () => {
     );
     expect(screen.getByTestId('router-location')).toHaveTextContent('/customers?page=1');
     await waitFor(() =>
-      expect(
-        screen.getAllByText(customerDirectoryMessages.page.empty),
-      ).toHaveLength(2),
+      expect(screen.getByText(customerDirectoryMessages.page.empty)).toBeInTheDocument(),
     );
   });
 
