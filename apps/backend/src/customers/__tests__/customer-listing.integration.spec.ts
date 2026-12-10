@@ -63,7 +63,7 @@ describe('customer listing routes', () => {
 
     expect(response.status).toBe(200);
     const listBody = await response.json();
-    expect(listBody.items[0]).not.toHaveProperty('address');
+    expect(listBody.items[0]).toHaveProperty('address', 'Main Street 42');
     const list = customerListResponseSchema.parse(listBody);
 
     expect(list.items).toEqual([
@@ -72,6 +72,7 @@ describe('customer listing routes', () => {
         name: 'Acme Market',
         code: 'ACME',
         phoneNumber: '+90 555 111 11 11',
+        address: 'Main Street 42',
         createdAt: created.createdAt,
         updatedAt: created.updatedAt,
         financialSummary: {

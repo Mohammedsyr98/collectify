@@ -86,10 +86,20 @@ export const createCustomerResponseSchema = customerDetailsResponseSchema;
 export const updateCustomerResponseSchema = customerDetailsResponseSchema;
 
 export const customerListItemSchema = customerSchema
-  .omit({ address: true })
   .extend({
     financialSummary: customerListFinancialSummarySchema,
   });
+
+export const customerPortfolioCurrencySummarySchema = z.object({
+  currency: currencySchema,
+  remainingAmount: moneySchema,
+  overdueAmount: moneySchema,
+});
+
+export const customerPortfolioSummaryResponseSchema = z.object({
+  totalCustomerCount: z.number().int().min(0),
+  balancesByCurrency: z.array(customerPortfolioCurrencySummarySchema),
+});
 
 export const customerListResponseSchema = z.object({
   items: z.array(customerListItemSchema),
@@ -145,6 +155,9 @@ export type CustomerListFinancialSummary = z.infer<
 export type CustomerListItem = z.infer<typeof customerListItemSchema>;
 export type CustomerListQuery = z.infer<typeof customerListQuerySchema>;
 export type CustomerListResponse = z.infer<typeof customerListResponseSchema>;
+export type CustomerPortfolioSummaryResponse = z.infer<
+  typeof customerPortfolioSummaryResponseSchema
+>;
 export type CustomerFieldErrors = z.infer<typeof customerFieldErrorsSchema>;
 export type CustomerErrorCode = z.infer<typeof customerErrorCodeSchema>;
 export type CustomerErrorResponse = z.infer<typeof customerErrorResponseSchema>;

@@ -1,7 +1,9 @@
 export { CustomerReceivables } from './customer-receivables';
 export type {
   CustomerCurrencySummary,
+  CustomerPortfolioCurrencySummary,
   SummarizeCustomersRequest,
+  SummarizeOwnerPortfolioRequest,
 } from './customer-receivables';
 export { ReceivablesModule } from './receivables.module';
 export { loadPaidTotalsByScheduleItemId } from './schedule-item-payment-amounts';
