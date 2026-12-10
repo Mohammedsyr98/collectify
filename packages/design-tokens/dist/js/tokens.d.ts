@@ -3,17 +3,17 @@
 declare const tokens: {
   readonly "color": {
     readonly "neutral": {
-      readonly "0": "#ffffff";
-      readonly "50": "#f8fafc";
-      readonly "100": "#f1f5f9";
-      readonly "200": "#e2e8f0";
-      readonly "300": "#cbd5e1";
-      readonly "400": "#94a3b8";
-      readonly "500": "#64748b";
-      readonly "600": "#475569";
-      readonly "700": "#334155";
-      readonly "800": "#1e293b";
-      readonly "900": "#0f172a";
+      readonly "0": "#fffefa";
+      readonly "50": "#f5f4ee";
+      readonly "100": "#f0f1e9";
+      readonly "200": "#dce0d7";
+      readonly "300": "#cbd2c8";
+      readonly "400": "#89968c";
+      readonly "500": "#67726a";
+      readonly "600": "#56635b";
+      readonly "700": "#38473c";
+      readonly "800": "#26352c";
+      readonly "900": "#1f2923";
     };
     readonly "blue": {
       readonly "50": "#eff6ff";
@@ -28,6 +28,12 @@ declare const tokens: {
       readonly "600": "#059669";
       readonly "700": "#047857";
     };
+    readonly "forest": {
+      readonly "50": "#e7eee8";
+      readonly "500": "#28704f";
+      readonly "600": "#195b3d";
+      readonly "700": "#013626";
+    };
     readonly "amber": {
       readonly "50": "#fffbeb";
       readonly "400": "#fbbf24";
@@ -41,29 +47,29 @@ declare const tokens: {
       readonly "700": "#b91c1c";
     };
   };
-  readonly "background": "#f8fafc";
-  readonly "foreground": "#0f172a";
-  readonly "card": "#ffffff";
-  readonly "card-foreground": "#0f172a";
-  readonly "popover": "#ffffff";
-  readonly "popover-foreground": "#0f172a";
-  readonly "primary": "#2563eb";
-  readonly "primary-foreground": "#ffffff";
-  readonly "secondary": "#f1f5f9";
-  readonly "secondary-foreground": "#1e293b";
-  readonly "muted": "#f1f5f9";
-  readonly "muted-foreground": "#475569";
-  readonly "accent": "#eff6ff";
-  readonly "accent-foreground": "#1d4ed8";
+  readonly "background": "#f5f4ee";
+  readonly "foreground": "#1f2923";
+  readonly "card": "#fffefa";
+  readonly "card-foreground": "#1f2923";
+  readonly "popover": "#fffefa";
+  readonly "popover-foreground": "#1f2923";
+  readonly "primary": "#013626";
+  readonly "primary-foreground": "#fffefa";
+  readonly "secondary": "#f0f1e9";
+  readonly "secondary-foreground": "#26352c";
+  readonly "muted": "#f0f1e9";
+  readonly "muted-foreground": "#56635b";
+  readonly "accent": "#e7eee8";
+  readonly "accent-foreground": "#013626";
   readonly "destructive": "#dc2626";
-  readonly "destructive-foreground": "#ffffff";
-  readonly "border": "#e2e8f0";
-  readonly "input": "#cbd5e1";
-  readonly "ring": "#2563eb";
+  readonly "destructive-foreground": "#fffefa";
+  readonly "border": "#dce0d7";
+  readonly "input": "#cbd2c8";
+  readonly "ring": "#28704f";
   readonly "shadow": {
-    readonly "sm": "0 1px 2px rgb(15 23 42 / 8%)";
-    readonly "md": "0 8px 24px rgb(15 23 42 / 10%)";
-    readonly "lg": "0 18px 50px rgb(15 23 42 / 12%)";
+    readonly "sm": "0 1px 2px rgb(31 41 35 / 8%)";
+    readonly "md": "0 8px 24px rgb(31 41 35 / 10%)";
+    readonly "lg": "0 18px 50px rgb(31 41 35 / 12%)";
   };
   readonly "space": {
     readonly "0": "0px";
@@ -111,6 +117,7 @@ declare const tokens: {
   readonly "typography": {
     readonly "font-family": {
       readonly "sans": "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      readonly "display": "Georgia, 'Times New Roman', serif";
     };
     readonly "font-size": {
       readonly "xs": "0.75rem";

@@ -35,6 +35,7 @@
   --color-status-overdue-foreground: var(--status-overdue-foreground);
   --color-status-overdue-border: var(--status-overdue-border);
   --font-sans: var(--typography-font-family-sans);
+  --font-display: var(--typography-font-family-display);
   --radius-sm: var(--radius-scale-sm);
   --radius-md: var(--radius-scale-md);
   --radius-lg: var(--radius-scale-lg);

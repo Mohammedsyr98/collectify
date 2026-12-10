@@ -72,8 +72,8 @@ function contrastRatio(foreground, background) {
 }
 
 test('exports expected JavaScript token values', () => {
-  assert.equal(tokens.primary, '#2563eb');
-  assert.equal(tokens.foreground, '#0f172a');
+  assert.equal(tokens.primary, '#013626');
+  assert.equal(tokens.foreground, '#1f2923');
   assert.equal(tokens.status.overdue.border, '#ef4444');
   assert.equal(tokens['radius-scale'].lg, '0.5rem');
 });
