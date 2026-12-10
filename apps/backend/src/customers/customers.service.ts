@@ -5,6 +5,7 @@ import {
   type Currency,
   type CreateCustomerRequest,
   type CustomerDetailsResponse,
+  type CustomerPortfolioSummaryResponse,
   type CustomerListQuery,
   type CustomerListItem,
   type CustomerListResponse,
@@ -180,6 +181,29 @@ export class CustomersService {
     };
   }
 
+  async getPortfolioSummary(
+    currentOwner: AuthenticatedOwner,
+  ): Promise<CustomerPortfolioSummaryResponse> {
+    const operationInstant = new Date();
+    const ownerProfileId = currentOwner.ownerProfile.id;
+    const [{ totalCustomerCount } = { totalCustomerCount: 0 }] = await this.databaseService.db
+      .select({
+        totalCustomerCount: sql<number>`count(*)::int`,
+      })
+      .from(customers)
+      .where(eq(customers.ownerProfileId, ownerProfileId));
+    const balancesByCurrency = await this.customerReceivables.summarizeOwnerPortfolio({
+      ownerProfileId,
+      asOf: operationInstant,
+      preferredCurrency: currentOwner.ownerProfile.defaultCurrency,
+    });
+
+    return {
+      totalCustomerCount,
+      balancesByCurrency,
+    };
+  }
+
   private async getFinancialSummary(
     ownerProfileId: string,
     customerId: string,
@@ -242,6 +266,7 @@ function toCustomerListItemResponse(
     name: customer.name,
     code: customer.code,
     phoneNumber: customer.phoneNumber,
+    address: customer.address,
     createdAt: customer.createdAt.toISOString(),
     updatedAt: customer.updatedAt.toISOString(),
     financialSummary: {

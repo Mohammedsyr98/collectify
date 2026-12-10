@@ -32,6 +32,7 @@ export const customerList: CustomerListResponse = {
       name: 'Acme Market',
       code: 'ACME-001',
       phoneNumber: '+90 555 123 45 67',
+      address: null,
       createdAt: '2026-08-28T12:00:00.000Z',
       updatedAt: '2026-08-28T12:00:00.000Z',
       financialSummary: {
@@ -43,6 +44,7 @@ export const customerList: CustomerListResponse = {
       name: 'North Star Cafe',
       code: 'NSC-002',
       phoneNumber: '+90 555 456 78 90',
+      address: null,
       createdAt: '2026-08-29T12:00:00.000Z',
       updatedAt: '2026-08-29T12:00:00.000Z',
       financialSummary: {
@@ -69,6 +71,7 @@ export const financialCustomer: CustomerListItem = {
   name: 'South Ledger',
   code: 'SL-003',
   phoneNumber: '+90 555 700 00 03',
+  address: null,
   createdAt: '2026-08-30T12:00:00.000Z',
   updatedAt: '2026-08-30T12:00:00.000Z',
   financialSummary: {

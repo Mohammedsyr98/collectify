@@ -7,6 +7,7 @@ import {
   customerErrorResponseSchema,
   customerListPageSize,
   customerListResponseSchema,
+  customerPortfolioSummaryResponseSchema,
   updateCustomerRequestSchema,
 } from './customer.js';
 import { customerApiErrorCode } from './api-error-codes.js';
@@ -145,6 +146,7 @@ describe('customer contracts', () => {
             name: 'Acme Market',
             code: 'ACME-001',
             phoneNumber: '+90 555 123 45 67',
+            address: 'Main Street 42',
             createdAt: '2026-08-28T12:00:00.000Z',
             updatedAt: '2026-08-28T12:00:00.000Z',
             financialSummary: {
@@ -176,6 +178,47 @@ describe('customer contracts', () => {
             ],
           },
         },
+      ],
+    });
+  });
+
+  it('accepts a null address on a customer list item', () => {
+    expect(
+      customerListResponseSchema.parse({
+        items: [
+          {
+            id: 'customer_123',
+            name: 'Acme Market',
+            code: 'ACME-001',
+            phoneNumber: '+90 555 123 45 67',
+            address: null,
+            createdAt: '2026-08-28T12:00:00.000Z',
+            updatedAt: '2026-08-28T12:00:00.000Z',
+            financialSummary: { balancesByCurrency: [] },
+          },
+        ],
+        page: 1,
+        pageSize: customerListPageSize,
+        totalItems: 1,
+        totalPages: 1,
+      }),
+    ).toMatchObject({ items: [{ address: null }] });
+  });
+
+  it('accepts owner portfolio totals grouped by currency', () => {
+    expect(
+      customerPortfolioSummaryResponseSchema.parse({
+        totalCustomerCount: 3,
+        balancesByCurrency: [
+          { currency: 'USD', remainingAmount: '10.25', overdueAmount: '2.10' },
+          { currency: 'EUR', remainingAmount: '20.00', overdueAmount: '0.00' },
+        ],
+      }),
+    ).toEqual({
+      totalCustomerCount: 3,
+      balancesByCurrency: [
+        { currency: 'USD', remainingAmount: '10.25', overdueAmount: '2.10' },
+        { currency: 'EUR', remainingAmount: '20.00', overdueAmount: '0.00' },
       ],
     });
   });

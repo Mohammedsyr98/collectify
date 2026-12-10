@@ -17,6 +17,7 @@ import {
   type CustomerDetailsResponse,
   type CustomerListQuery,
   type CustomerListResponse,
+  type CustomerPortfolioSummaryResponse,
   type UpdateCustomerRequest,
   type UpdateCustomerResponse,
 } from '@collectify/contracts';
@@ -61,6 +62,13 @@ export class CustomersController {
     @Query(customerListQueryValidationPipe) query: CustomerListQuery,
   ): Promise<CustomerListResponse> {
     return this.customersService.listCustomers(currentOwner, query);
+  }
+
+  @Get('summary')
+  getPortfolioSummary(
+    @CurrentOwner() currentOwner: AuthenticatedOwner,
+  ): Promise<CustomerPortfolioSummaryResponse> {
+    return this.customersService.getPortfolioSummary(currentOwner);
   }
 
   @Get(':customerId')
