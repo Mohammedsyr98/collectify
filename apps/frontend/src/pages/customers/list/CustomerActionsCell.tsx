@@ -21,7 +21,7 @@ export function CustomerActionsCell({
   return (
     <button
       aria-label={t('customerDirectory.list.actions.editAriaLabel', { name: customerName })}
-      className="cursor-pointer rounded px-2 py-1 text-[0.72rem] font-semibold text-muted-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+      className="min-h-[30px] cursor-pointer rounded border border-transparent bg-transparent px-2.5 text-[0.72rem] font-semibold text-muted-foreground transition-colors hover:border-border hover:bg-muted/40 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
       onClick={(event) => onEditCustomer(customerId, event.currentTarget)}
       onFocus={() => onPrefetchEditCustomer(customerId)}
       onMouseEnter={() => onPrefetchEditCustomer(customerId)}
