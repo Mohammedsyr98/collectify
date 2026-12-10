@@ -27,6 +27,7 @@ export const customerList: CustomerListResponse = {
       name: baseCustomer.name,
       code: baseCustomer.code,
       phoneNumber: baseCustomer.phoneNumber,
+      address: baseCustomer.address,
       createdAt: baseCustomer.createdAt,
       updatedAt: baseCustomer.updatedAt,
       financialSummary: { balancesByCurrency: [] },
