@@ -3,17 +3,17 @@
  */
 
 :root {
-  --color-neutral-0: #ffffff;
-  --color-neutral-50: #f8fafc;
-  --color-neutral-100: #f1f5f9;
-  --color-neutral-200: #e2e8f0;
-  --color-neutral-300: #cbd5e1;
-  --color-neutral-400: #94a3b8;
-  --color-neutral-500: #64748b;
-  --color-neutral-600: #475569;
-  --color-neutral-700: #334155;
-  --color-neutral-800: #1e293b;
-  --color-neutral-900: #0f172a;
+  --color-neutral-0: #fffefa;
+  --color-neutral-50: #f5f4ee;
+  --color-neutral-100: #f0f1e9;
+  --color-neutral-200: #dce0d7;
+  --color-neutral-300: #cbd2c8;
+  --color-neutral-400: #89968c;
+  --color-neutral-500: #67726a;
+  --color-neutral-600: #56635b;
+  --color-neutral-700: #38473c;
+  --color-neutral-800: #26352c;
+  --color-neutral-900: #1f2923;
   --color-blue-50: #eff6ff;
   --color-blue-100: #dbeafe;
   --color-blue-500: #3b82f6;
@@ -23,6 +23,10 @@
   --color-green-500: #10b981;
   --color-green-600: #059669;
   --color-green-700: #047857;
+  --color-forest-50: #e7eee8;
+  --color-forest-500: #28704f;
+  --color-forest-600: #195b3d;
+  --color-forest-700: #013626;
   --color-amber-50: #fffbeb;
   --color-amber-400: #fbbf24;
   --color-amber-500: #f59e0b;
@@ -31,9 +35,9 @@
   --color-red-500: #ef4444;
   --color-red-600: #dc2626;
   --color-red-700: #b91c1c;
-  --shadow-sm: 0 1px 2px rgb(15 23 42 / 8%);
-  --shadow-md: 0 8px 24px rgb(15 23 42 / 10%);
-  --shadow-lg: 0 18px 50px rgb(15 23 42 / 12%);
+  --shadow-sm: 0 1px 2px rgb(31 41 35 / 8%);
+  --shadow-md: 0 8px 24px rgb(31 41 35 / 10%);
+  --shadow-lg: 0 18px 50px rgb(31 41 35 / 12%);
   --space-0: 0px;
   --space-1: 4px;
   --space-2: 8px;
@@ -52,6 +56,7 @@
   --radius-scale-xl: 0.75rem;
   --radius-scale-full: 9999px;
   --typography-font-family-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --typography-font-family-display: Georgia, 'Times New Roman', serif;
   --typography-font-size-xs: 0.75rem;
   --typography-font-size-sm: 0.875rem;
   --typography-font-size-base: 1rem;
@@ -71,19 +76,19 @@
   --card-foreground: var(--color-neutral-900);
   --popover: var(--color-neutral-0);
   --popover-foreground: var(--color-neutral-900);
-  --primary: var(--color-blue-600);
+  --primary: var(--color-forest-700);
   --primary-foreground: var(--color-neutral-0);
   --secondary: var(--color-neutral-100);
   --secondary-foreground: var(--color-neutral-800);
   --muted: var(--color-neutral-100);
   --muted-foreground: var(--color-neutral-600);
-  --accent: var(--color-blue-50);
-  --accent-foreground: var(--color-blue-700);
+  --accent: var(--color-forest-50);
+  --accent-foreground: var(--color-forest-700);
   --destructive: var(--color-red-600);
   --destructive-foreground: var(--color-neutral-0);
   --border: var(--color-neutral-200);
   --input: var(--color-neutral-300);
-  --ring: var(--color-blue-600);
+  --ring: var(--color-forest-500);
   --status-paid-background: var(--color-green-50);
   --status-paid-foreground: var(--color-green-700);
   --status-paid-border: var(--color-green-500);

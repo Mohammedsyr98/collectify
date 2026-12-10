@@ -56,15 +56,22 @@ export function OwnerWorkspaceSidebar({ session }: { session: OwnerWorkspaceSess
   return (
     <aside
       aria-label={t('app.workspace.sidebarLabel')}
-      className="flex w-57.5 shrink-0 flex-col border-e border-border bg-card px-3 py-3 max-[640px]:w-14 max-[640px]:items-center max-[640px]:px-1.5"
+      className="flex w-[232px] shrink-0 flex-col border-e border-border bg-secondary px-[15px] pb-[14px] pt-6 max-[640px]:w-14 max-[640px]:items-center max-[640px]:px-1.5"
     >
-      <p className="m-0 text-[0.76rem] font-[850] tracking-normal text-primary">
-        <span className="max-[640px]:hidden">Collectify</span>
-        <span className="hidden max-[640px]:inline">C</span>
-      </p>
+      <div className="flex items-center gap-2.5 px-[7px] pb-8 max-[640px]:px-0 max-[640px]:pb-4">
+        <span
+          aria-hidden="true"
+          className="grid size-[31px] shrink-0 place-items-center rounded-[4px] bg-primary font-display text-[1.3rem] font-bold leading-none text-primary-foreground"
+        >
+          C
+        </span>
+        <p className="m-0 text-[0.82rem] font-bold tracking-tight text-foreground max-[640px]:sr-only">
+          Collectify
+        </p>
+      </div>
 
       <nav
-        className="mt-7 grid gap-1 max-[640px]:mt-4"
+        className="grid gap-[5px]"
         aria-label={t('app.workspace.navigationLabel')}
       >
         {navigationItems.map(({ Icon, label, to }) =>
@@ -93,33 +100,33 @@ export function OwnerWorkspaceSidebar({ session }: { session: OwnerWorkspaceSess
         )}
       </nav>
 
-      <div className="mt-auto rounded-[5px] border border-border bg-background p-2 max-[640px]:grid max-[640px]:justify-items-center max-[640px]:gap-1 max-[640px]:rounded-none max-[640px]:border-0 max-[640px]:bg-transparent max-[640px]:p-0">
-        <p className="m-0 text-[0.62rem] font-bold tracking-normal text-muted-foreground max-[640px]:sr-only">
-          {t('app.workspace.userLabel')}
-        </p>
-        <div className="mt-1 flex items-center gap-2 max-[640px]:mt-0 max-[640px]:flex-col max-[640px]:gap-1">
-          <div
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[5px] bg-primary text-[0.68rem] font-black text-primary-foreground max-[640px]:hidden"
-            aria-hidden="true"
-          >
-            {session.user.name?.charAt(0) ?? session.user.email.charAt(0)}
-          </div>
+      <div className="mt-auto flex items-center gap-2.5 border-t border-border px-[7px] pt-[15px] max-[640px]:grid max-[640px]:justify-items-center max-[640px]:gap-1 max-[640px]:border-0 max-[640px]:p-0">
+        <div
+          className="grid size-[29px] shrink-0 place-items-center rounded-full border border-primary/25 bg-accent font-display text-[0.7rem] font-bold text-accent-foreground max-[640px]:hidden"
+          aria-hidden="true"
+        >
+          {session.user.name?.charAt(0) ?? session.user.email.charAt(0)}
+        </div>
+        <div className="min-w-0 flex-1 max-[640px]:hidden">
           <p
-            className="m-0 min-w-0 max-w-full flex-1 truncate text-[0.72rem] font-extrabold leading-tight max-[640px]:sr-only"
+            className="m-0 truncate text-[0.72rem] font-semibold leading-tight text-foreground"
             title={ownerDisplayName}
           >
             {ownerDisplayName}
           </p>
-          <button
-            aria-label={signOutLabel}
-            className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[5px] border border-border bg-card text-muted-foreground transition duration-150 hover:bg-muted hover:text-foreground disabled:opacity-70"
-            disabled={isSigningOut}
-            onClick={signOut}
-            type="button"
-          >
-            <LogOut aria-hidden="true" size={14} strokeWidth={2.4} />
-          </button>
+          <p className="mb-0 mt-[3px] text-[0.62rem] leading-tight text-muted-foreground">
+            {t('ownerPreferences.currency.label')}: {session.ownerProfile.defaultCurrency}
+          </p>
         </div>
+        <button
+          aria-label={signOutLabel}
+          className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-[5px] border-0 bg-transparent text-muted-foreground transition duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-70"
+          disabled={isSigningOut}
+          onClick={signOut}
+          type="button"
+        >
+          <LogOut aria-hidden="true" size={14} strokeWidth={2.4} />
+        </button>
       </div>
     </aside>
   );
@@ -127,10 +134,10 @@ export function OwnerWorkspaceSidebar({ session }: { session: OwnerWorkspaceSess
 
 function workspaceNavigationButtonClassName(isCurrent: boolean) {
   return [
-    'inline-flex min-h-10 w-full cursor-pointer items-center gap-2 overflow-hidden rounded-[5px] border-0 px-3 text-start text-[0.72rem] font-extrabold tracking-normal transition duration-150',
+    'inline-flex min-h-[39px] w-full cursor-pointer items-center gap-[11px] overflow-hidden rounded-[6px] border-0 px-[11px] text-start text-[0.75rem] font-medium tracking-normal text-muted-foreground transition-colors duration-150 hover:bg-primary/5 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
     'max-[640px]:w-10 max-[640px]:justify-center max-[640px]:px-1',
     isCurrent
-      ? 'bg-primary text-primary-foreground'
-      : 'bg-transparent text-muted-foreground',
+      ? 'relative bg-accent font-bold text-accent-foreground before:absolute before:inset-y-2 before:start-0 before:w-0.5 before:rounded-full before:bg-primary'
+      : 'bg-transparent',
   ].join(' ');
 }

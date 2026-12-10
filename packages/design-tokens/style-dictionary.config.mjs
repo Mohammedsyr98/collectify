@@ -79,6 +79,7 @@ const tailwindThemeVariables = {
   '--color-status-overdue-foreground': '--status-overdue-foreground',
   '--color-status-overdue-border': '--status-overdue-border',
   '--font-sans': '--typography-font-family-sans',
+  '--font-display': '--typography-font-family-display',
   '--radius-sm': '--radius-scale-sm',
   '--radius-md': '--radius-scale-md',
   '--radius-lg': '--radius-scale-lg',
