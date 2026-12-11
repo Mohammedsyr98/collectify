@@ -283,7 +283,7 @@ function SummaryMetric({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="border-b border-border py-3 sm:min-h-[84px] sm:border-b-0 sm:border-e sm:px-5 sm:py-0 last:sm:border-e-0">
+    <div className="border-b border-border py-3 sm:min-h-[84px] sm:border-b-0 sm:border-e sm:px-5 sm:py-0 first:sm:ps-0 last:sm:border-e-0">
       <p className="m-0 text-[0.62rem] font-black uppercase tracking-[0.09em] text-muted-foreground">
         {label}
       </p>
