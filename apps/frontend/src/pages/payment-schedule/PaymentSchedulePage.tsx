@@ -260,7 +260,7 @@ export function PaymentSchedulePage() {
   );
 }
 
-const periodTabClass = 'min-h-9 cursor-pointer rounded-[5px] border border-transparent bg-transparent px-3 text-[0.72rem] font-semibold text-muted-foreground transition hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 data-[state=active]:border-border data-[state=active]:bg-background data-[state=active]:font-bold data-[state=active]:text-primary';
+const periodTabClass = 'min-h-9 cursor-pointer border-0 border-b-2 border-transparent bg-transparent px-3 text-[0.72rem] font-semibold text-muted-foreground transition hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 data-[state=active]:border-primary data-[state=active]:font-bold data-[state=active]:text-primary';
 
 function SummaryMetric({
   count,

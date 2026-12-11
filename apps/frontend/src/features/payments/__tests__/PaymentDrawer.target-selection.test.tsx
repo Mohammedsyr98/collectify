@@ -69,6 +69,17 @@ describe('PaymentDrawer', () => {
     await waitFor(() => expect(targetListRequestCount).toBe(1));
   });
 
+  it('shows the original target amount and remaining amount for a partial target', () => {
+    renderPaymentDrawer(
+      createPaymentTargetFixture({ amount: '380.00', availableToPayAmount: '280.00' }),
+    );
+
+    expect(screen.getByText(paymentMessages.drawer.targetAmountLabel)).toBeInTheDocument();
+    expect(screen.getByText('$380.00')).toBeInTheDocument();
+    expect(screen.getByText(paymentMessages.drawer.targetRemainingLabel)).toBeInTheDocument();
+    expect(screen.getByText('$280.00')).toBeInTheDocument();
+  });
+
   it('preserves and revalidates the draft when changing to a same-currency target', async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn(async () => undefined);

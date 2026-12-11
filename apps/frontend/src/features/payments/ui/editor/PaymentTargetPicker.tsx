@@ -8,7 +8,6 @@ import type { EligiblePaymentState, PaymentTarget } from '@collectify/contracts'
 import { formatCurrencyAmount, formatDateOnly, useLocalization } from '@/shared/localization';
 import { useDebouncedValue } from '@/shared/useDebouncedValue';
 import { PaginationControls } from '@/shared/ui/pagination';
-import { SegmentedControl } from '@/shared/ui/segmented-control';
 import { usePaymentTargetListQuery } from '../../model/paymentTargetQueries';
 
 const paymentTargetSkeletonCards = [0, 1, 2];
@@ -177,6 +176,14 @@ function PaymentTargetControls({
 }) {
   const { t } = useTranslation();
   const searchId = useId();
+  const statusOptions: { label: string; value: PaymentTargetStatusFilter }[] = [
+    { label: t('payments.drawer.allTargets'), value: '' },
+    { label: t('payments.drawer.paymentStateUnpaid'), value: 'unpaid' },
+    {
+      label: t('payments.drawer.paymentStatePartiallyPaid'),
+      value: 'partiallyPaid',
+    },
+  ];
 
   return (
     <div className="grid gap-3">
@@ -201,19 +208,23 @@ function PaymentTargetControls({
           value={rawSearch}
         />
       </div>
-      <SegmentedControl
-        ariaLabel={t('payments.drawer.paymentStatus')}
-        onChange={onPaymentStateChange}
-        options={[
-          { label: t('payments.drawer.allTargets'), value: '' },
-          { label: t('payments.drawer.paymentStateUnpaid'), value: 'unpaid' },
-          {
-            label: t('payments.drawer.paymentStatePartiallyPaid'),
-            value: 'partiallyPaid',
-          },
-        ]}
-        value={paymentState}
-      />
+      <div
+        aria-label={t('payments.drawer.paymentStatus')}
+        className="flex flex-wrap gap-2"
+        role="group"
+      >
+        {statusOptions.map((option) => (
+          <button
+            aria-pressed={paymentState === option.value}
+            className="min-h-8 cursor-pointer rounded-[4px] border border-border bg-background px-3 text-[0.72rem] font-semibold text-muted-foreground transition hover:border-primary/50 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 aria-pressed:border-primary aria-pressed:bg-primary/5 aria-pressed:text-primary"
+            key={option.value || 'all'}
+            onClick={() => onPaymentStateChange(option.value)}
+            type="button"
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

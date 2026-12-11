@@ -107,7 +107,7 @@ describe('PaymentSchedulePage', () => {
     expect(screen.getByRole('tab', { name: /Upcoming \(2\)/ })).toBeInTheDocument();
     expect(screen.getByRole('row', { name: /ACME/ })).toHaveTextContent('+1 (503) 555-0100');
     expect(screen.getByText('75.00')).toBeInTheDocument();
-    expect(screen.getByText('Paid 25.00 of 100.00')).toBeInTheDocument();
+    expect(screen.getByText(messages.table.partialPayment.replace('{{paid}}', '25.00').replace('{{target}}', '100.00'))).toBeInTheDocument();
     expect(screen.queryByText('1–1 of 1 targets')).not.toBeInTheDocument();
   });
 

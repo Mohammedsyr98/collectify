@@ -413,13 +413,23 @@ function SelectedTargetSummary({
           )}
         </p>
       </div>
-      <div className="flex items-baseline justify-between gap-3 border-t border-border pt-3">
-        <span className="text-[0.72rem] font-bold text-muted-foreground">
-          {t('payments.drawer.targetRemainingLabel')}
-        </span>
-        <bdi className="shrink-0 text-lg font-black text-foreground" dir="ltr">
-          {formatCurrencyAmount(target.availableToPayAmount, target.currency, locale)}
-        </bdi>
+      <div className="grid gap-2 border-t border-border pt-3">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="text-[0.72rem] font-bold text-muted-foreground">
+            {t('payments.drawer.targetAmountLabel')}
+          </span>
+          <bdi className="shrink-0 text-sm font-bold text-foreground" dir="ltr">
+            {formatCurrencyAmount(target.amount, target.currency, locale)}
+          </bdi>
+        </div>
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="text-[0.72rem] font-bold text-muted-foreground">
+            {t('payments.drawer.targetRemainingLabel')}
+          </span>
+          <bdi className="shrink-0 text-lg font-black text-foreground" dir="ltr">
+            {formatCurrencyAmount(target.availableToPayAmount, target.currency, locale)}
+          </bdi>
+        </div>
       </div>
     </section>
   );
