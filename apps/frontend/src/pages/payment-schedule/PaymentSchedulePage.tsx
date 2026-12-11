@@ -111,10 +111,10 @@ export function PaymentSchedulePage() {
           aria-label={t('payments.schedule.table.label')}
           className="flex min-h-0 max-h-[568px] flex-1 flex-col overflow-hidden rounded-md border border-border bg-card"
         >
-          <div className="flex min-h-[58px] shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-2.5 sm:px-[18px]">
+          <div className="grid min-h-[58px] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-b border-border px-4 py-2.5 sm:px-[18px]">
             <SearchField
               ariaLabel={t('payments.schedule.filters.searchLabel')}
-              className="min-w-0 max-w-[360px] flex-1"
+              className="min-w-0 w-full max-w-[360px]"
               onChange={schedule.search.onChange}
               placeholder={t('payments.schedule.filters.searchPlaceholder')}
               value={schedule.search.value}
@@ -149,15 +149,15 @@ export function PaymentSchedulePage() {
                 <span aria-hidden="true" className="pointer-events-none absolute end-3 text-[0.62rem] text-muted-foreground">⌄</span>
               </label>
             </div>
-            {!schedule.isLoadingRows && !schedule.error ? (
-              <p aria-live="polite" className="m-0 shrink-0 text-[0.65rem] text-muted-foreground">
-                {t('payments.schedule.list.range', {
-                  count: numberFormat.format(schedule.totalItems),
-                  from: numberFormat.format(pageStart),
-                  to: numberFormat.format(pageEnd),
-                })}
-              </p>
-            ) : null}
+            <p aria-live="polite" className="m-0 justify-self-end text-end text-[0.65rem] text-muted-foreground">
+              {!schedule.isLoadingRows && !schedule.error
+                ? t('payments.schedule.list.range', {
+                    count: numberFormat.format(schedule.totalItems),
+                    from: numberFormat.format(pageStart),
+                    to: numberFormat.format(pageEnd),
+                  })
+                : ''}
+            </p>
           </div>
 
           <Tabs.Content
@@ -262,7 +262,7 @@ export function PaymentSchedulePage() {
   );
 }
 
-const periodTabClass = 'min-h-9 cursor-pointer border-0 border-b-2 border-transparent bg-transparent px-3 text-[0.72rem] font-semibold text-muted-foreground transition hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 data-[state=active]:border-primary data-[state=active]:font-bold data-[state=active]:text-primary';
+const periodTabClass = 'min-h-9 min-w-[108px] cursor-pointer border-0 border-b-2 border-transparent bg-transparent px-3 text-start text-[0.72rem] font-semibold text-muted-foreground transition hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 data-[state=active]:border-primary data-[state=active]:text-primary';
 
 function SummaryMetric({
   count,
