@@ -58,7 +58,7 @@ describe('CustomerDetailsPage view and lifecycle', () => {
     renderCustomerRoutes([`/customers/${customerWithAddress.id}`]);
 
     expect(await screen.findByRole('heading', { name: 'Acme Market' })).toBeInTheDocument();
-    expect(screen.getByText(`${customerMessages.details.code}: ACME-001`)).toBeInTheDocument();
+    expect(screen.getByText('ACME-001')).toBeInTheDocument();
     expect(screen.getByText('+90 555 123 45 67')).toBeInTheDocument();
     expect(screen.getByText('Istanbul')).toBeInTheDocument();
     expect(
@@ -66,7 +66,7 @@ describe('CustomerDetailsPage view and lifecycle', () => {
     ).toHaveTextContent(customerMessages.details.noFinancialActivity);
     expect(screen.getByRole('region', { name: debtMessages.section.title })).toBeInTheDocument();
     const payments = screen.getByRole('region', {
-      name: customerMessages.details.payments,
+      name: customerMessages.details.paymentHistory.title,
     });
     expect(
       await within(payments).findByText(customerMessages.details.paymentHistory.empty),

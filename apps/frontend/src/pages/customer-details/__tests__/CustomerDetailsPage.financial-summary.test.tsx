@@ -1,6 +1,5 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -15,9 +14,6 @@ import {
   resetCustomerTestEnvironment,
 } from './customerDetailsTestData';
 import { renderCustomerRoutes } from './renderCustomerRoutes';
-
-const paymentProgressLabel = (currency: string) =>
-  customerMessages.details.paymentProgress.replace('{{currency}}', currency);
 
 const customerWithFinancialActivity = {
   ...baseCustomer,
@@ -74,40 +70,25 @@ describe('CustomerDetailsPage financial summary', () => {
     expect(summary).toHaveTextContent('139.75');
   });
 
-  it('shows all currency summaries by default and filters to one currency', async () => {
-    const user = userEvent.setup();
+  it('shows the one currency present without a redundant currency switch', async () => {
+    const singleCurrencyCustomer = {
+      ...customerWithFinancialActivity,
+      financialSummary: [customerWithFinancialActivity.financialSummary[0]!],
+    };
     server.use(
       http.get(`${getBackendUrl()}/customers/:customerId`, () =>
-        HttpResponse.json(customerWithFinancialActivity),
+        HttpResponse.json(singleCurrencyCustomer),
       ),
     );
 
-    renderCustomerRoutes([`/customers/${customerWithFinancialActivity.id}`]);
+    renderCustomerRoutes([`/customers/${singleCurrencyCustomer.id}`]);
 
     const summary = await screen.findByRole('region', {
       name: customerMessages.details.financialSummary,
     });
-    const allCurrencies = screen.getByRole('button', {
-      name: customerMessages.details.allCurrencies,
-    });
-    const usd = screen.getByRole('button', { name: 'USD' });
-
-    expect(allCurrencies).toHaveAttribute('aria-pressed', 'true');
-    expect(
-      within(summary)
-        .getAllByRole('progressbar')
-        .map((progressbar) => progressbar.getAttribute('aria-label')),
-    ).toEqual([paymentProgressLabel('USD'), paymentProgressLabel('EUR')]);
-
-    await user.click(usd);
-
-    expect(usd).toHaveAttribute('aria-pressed', 'true');
-    expect(
-      within(summary)
-        .getAllByRole('progressbar')
-        .map((progressbar) => progressbar.getAttribute('aria-label')),
-    ).toEqual([paymentProgressLabel('USD')]);
     expect(summary).toHaveTextContent('75.00');
+    expect(summary).not.toHaveTextContent('EUR');
+    expect(within(summary).queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('isolates localized currency amounts for Arabic reading order', async () => {
@@ -124,7 +105,7 @@ describe('CustomerDetailsPage financial summary', () => {
       name: 'الملخص المالي',
     });
     const amount = Array.from(summary.querySelectorAll('[dir="ltr"]')).find((element) =>
-      element.textContent?.includes('€'),
+      element.textContent?.includes('EUR'),
     );
 
     if (!amount) {

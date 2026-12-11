@@ -109,7 +109,7 @@ describe('CustomerDebtLedger', () => {
         ).toBeDisabled();
         expect(screen.getByRole('heading', { name: baseCustomer.name })).toBeInTheDocument();
         expect(
-          screen.getByRole('region', { name: customerMessages.details.payments }),
+          screen.getByRole('region', { name: customerMessages.details.paymentHistory.title }),
         ).toBeInTheDocument();
       } finally {
         resolveNextPageRequest();

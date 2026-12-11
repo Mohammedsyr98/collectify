@@ -1,5 +1,5 @@
-import { ReceiptText, Plus } from 'lucide-react';
-import { useRef } from 'react';
+import { ReceiptText } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { DebtResponse } from '@collectify/contracts';
@@ -15,16 +15,20 @@ const debtSkeletonCards = Array.from({ length: 5 }, (_, index) => index);
 
 export function CustomerDebtLedger({
   customerId,
+  addDebtButtonRef: providedAddDebtButtonRef,
   onAddDebt,
   onRecordPayment,
 }: {
   customerId: string;
-  onAddDebt: (trigger: HTMLButtonElement) => void;
+  addDebtButtonRef?: { current: HTMLButtonElement | null };
+  onAddDebt?: (trigger: HTMLButtonElement) => void;
   onRecordPayment: (debt: DebtResponse, scheduleItemId: string, trigger: HTMLButtonElement) => void;
 }) {
   const { t } = useTranslation();
   const debtQuery = useDebtListView(customerId);
-  const addDebtButtonRef = useRef<HTMLButtonElement>(null);
+  const fallbackAddDebtButtonRef = useRef<HTMLButtonElement>(null);
+  const addDebtButtonRef = providedAddDebtButtonRef ?? fallbackAddDebtButtonRef;
+  const [expandedDebtId, setExpandedDebtId] = useState<string | null>(null);
   const debtEditor = useDebtEditor({ customerId });
   const debtDeleter = useDebtDeleter({ customerId });
   const debtStatus = debtQuery.status;
@@ -36,28 +40,38 @@ export function CustomerDebtLedger({
       <section
         aria-label={t('debts.section.title')}
         aria-busy={isSectionBusy || undefined}
-        className="grid min-h-[190px] gap-4 rounded-md border border-border bg-card p-4"
+        className="customer-ledger rounded-md border border-border bg-card"
       >
-        <header className="flex items-center justify-between gap-3">
-          <h2 className="m-0 text-[0.95rem] font-black tracking-normal">
-            {t('debts.section.title')}
-          </h2>
-          <button
-            className="inline-flex min-h-9 items-center justify-center gap-2 rounded-[5px] border border-border bg-card px-3 text-[0.78rem] font-extrabold text-foreground transition duration-150 hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
-            onClick={(event) => onAddDebt(event.currentTarget)}
-            ref={addDebtButtonRef}
-            type="button"
-          >
-            <Plus aria-hidden="true" size={15} strokeWidth={2.6} />
-            {t('customers.actions.addDebt')}
-          </button>
+        <header className="customer-section-heading justify-between">
+          <h2>{t('debts.section.title')}</h2>
+          {!providedAddDebtButtonRef && onAddDebt ? (
+            <button
+              className="customer-ledger-add"
+              onClick={(event) => onAddDebt(event.currentTarget)}
+              ref={addDebtButtonRef}
+              type="button"
+            >
+              {t('customers.actions.addDebt')}
+            </button>
+          ) : null}
         </header>
-        <SearchField
-          ariaLabel={t('debts.search.label')}
-          onChange={debtQuery.search.onChange}
-          placeholder={t('debts.search.placeholder')}
-          value={debtQuery.search.value}
-        />
+        <div className="customer-ledger-toolbar">
+          <SearchField
+            className="customer-debt-search"
+            ariaLabel={t('debts.search.label')}
+            onChange={debtQuery.search.onChange}
+            placeholder={t('debts.search.placeholder')}
+            value={debtQuery.search.value}
+          />
+          {debtQuery.data && debtStatus.status === 'ready' ? (
+            <span className="customer-result-count">
+              {debtQuery.data.totalItems > 0
+                ? `${(debtQuery.data.page - 1) * debtQuery.data.pageSize + 1}–${Math.min(debtQuery.data.page * debtQuery.data.pageSize, debtQuery.data.totalItems)} / `
+                : ''}
+              {debtQuery.data.totalItems} {t('debts.section.title').toLowerCase()}
+            </span>
+          ) : null}
+        </div>
         {debtStatus.status === 'error' ? (
           <section
             aria-label={t('debts.list.error.title')}
@@ -118,45 +132,82 @@ export function CustomerDebtLedger({
             <p className="m-0 text-[0.82rem] font-bold">{t('debts.section.empty')}</p>
           </div>
         ) : (
-          <div className="grid gap-3">
-            {(debtQuery.data?.items ?? []).map((debt) => (
-              <DebtCard
-                debt={debt}
-                key={debt.id}
-                onDelete={(selectedDebt, trigger) => {
-                  debtDeleter.open(selectedDebt, {
-                    afterDelete: () => addDebtButtonRef.current,
-                    returnFocusTarget: trigger ?? addDebtButtonRef.current,
-                  });
-                }}
-                onEdit={(selectedDebt, trigger) => {
-                  debtEditor.open(selectedDebt, trigger ?? addDebtButtonRef.current);
-                }}
-                onRecordPayment={(selectedDebt, scheduleItemId, trigger) => {
-                  const scheduleItem = selectedDebt.scheduleItems.find(
-                    ({ id }) => id === scheduleItemId,
-                  );
+          <div className="customer-debt-scroll">
+            <div className="customer-debt-table" role="table" aria-label={t('debts.section.title')}>
+              <div className="customer-debt-table-head" role="row">
+                {[
+                  t('customers.details.ledgerColumns.debt'),
+                  t('customers.details.ledgerColumns.currency'),
+                  t('customers.details.ledgerColumns.total'),
+                  t('customers.details.ledgerColumns.paid'),
+                  t('customers.details.ledgerColumns.due'),
+                  t('customers.details.ledgerColumns.remaining'),
+                  t('customers.details.ledgerColumns.actions'),
+                ].map((label, index) => (
+                  <span
+                    className={[2, 3, 5, 6].includes(index) ? 'text-end' : ''}
+                    key={`${label}-${index}`}
+                    role="columnheader"
+                  >
+                    {label}
+                  </span>
+                ))}
+              </div>
+              <div role="rowgroup">
+                {(debtQuery.data?.items ?? []).map((debt) => (
+                  <DebtCard
+                    debt={debt}
+                    expanded={expandedDebtId === debt.id}
+                    key={debt.id}
+                    onToggle={() =>
+                      setExpandedDebtId((current) => (current === debt.id ? null : debt.id))
+                    }
+                    onDelete={(selectedDebt, trigger) => {
+                      debtDeleter.open(selectedDebt, {
+                        afterDelete: () => addDebtButtonRef.current,
+                        returnFocusTarget: trigger ?? addDebtButtonRef.current,
+                      });
+                    }}
+                    onEdit={(selectedDebt, trigger) => {
+                      debtEditor.open(selectedDebt, trigger ?? addDebtButtonRef.current);
+                    }}
+                    onRecordPayment={(selectedDebt, scheduleItemId, trigger) => {
+                      const scheduleItem = selectedDebt.scheduleItems.find(
+                        ({ id }) => id === scheduleItemId,
+                      );
 
-                  if (!scheduleItem || scheduleItem.paymentState === 'paid') {
-                    return;
-                  }
+                      if (!scheduleItem || scheduleItem.paymentState === 'paid') {
+                        return;
+                      }
 
-                  onRecordPayment(selectedDebt, scheduleItem.id, trigger);
-                }}
-              />
-            ))}
+                      onRecordPayment(selectedDebt, scheduleItem.id, trigger);
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
           </div>
         )}
-        {debtQuery.pagination.showsControls ? (
-          <PaginationControls
-            ariaLabel={t('debts.list.pagination.label')}
-            canMoveToNextPage={debtQuery.pagination.canMoveToNextPage}
-            canMoveToPreviousPage={debtQuery.pagination.canMoveToPreviousPage}
-            nextPageLabel={t('debts.list.pagination.nextPage')}
-            onNextPage={debtQuery.pagination.moveToNextPage}
-            onPreviousPage={debtQuery.pagination.moveToPreviousPage}
-            previousPageLabel={t('debts.list.pagination.previousPage')}
-          />
+        {debtQuery.pagination.showsControls || (debtQuery.data && debtStatus.status === 'ready') ? (
+          <footer className="customer-ledger-footer">
+            <span>
+              {t('debts.list.pagination.pagePosition', {
+                page: debtQuery.data?.page ?? 1,
+                totalPages: debtQuery.data?.totalPages ?? 1,
+              })}
+            </span>
+            {debtQuery.pagination.showsControls ? (
+              <PaginationControls
+                ariaLabel={t('debts.list.pagination.label')}
+                canMoveToNextPage={debtQuery.pagination.canMoveToNextPage}
+                canMoveToPreviousPage={debtQuery.pagination.canMoveToPreviousPage}
+                nextPageLabel={t('debts.list.pagination.nextPage')}
+                onNextPage={debtQuery.pagination.moveToNextPage}
+                onPreviousPage={debtQuery.pagination.moveToPreviousPage}
+                previousPageLabel={t('debts.list.pagination.previousPage')}
+              />
+            ) : null}
+          </footer>
         ) : null}
       </section>
 

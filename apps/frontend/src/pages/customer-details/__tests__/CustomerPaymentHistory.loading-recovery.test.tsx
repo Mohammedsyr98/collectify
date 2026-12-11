@@ -69,7 +69,7 @@ describe('CustomerPaymentHistory loading and recovery', () => {
     renderCustomerRoutes([`/customers/${baseCustomer.id}`]);
 
     expect(await screen.findByRole('heading', { name: baseCustomer.name })).toBeInTheDocument();
-    const payments = screen.getByRole('region', { name: 'Payments' });
+    const payments = screen.getByRole('region', { name: 'Payment history' });
     const error = await within(payments).findByRole('alert', {
       name: 'Could not load payments',
     });
@@ -102,7 +102,7 @@ describe('CustomerPaymentHistory loading and recovery', () => {
 
     try {
       expect(await screen.findByRole('heading', { name: baseCustomer.name })).toBeInTheDocument();
-      const payments = screen.getByRole('region', { name: 'Payments' });
+      const payments = screen.getByRole('region', { name: 'Payment history' });
       expect(payments).toHaveAttribute('aria-busy', 'true');
       expect(within(payments).getByRole('status')).toHaveTextContent('Loading payments');
       expect(within(payments).getAllByTestId('payment-history-skeleton')).toHaveLength(3);
@@ -125,7 +125,7 @@ describe('CustomerPaymentHistory loading and recovery', () => {
 
     renderCustomerRoutes([`/customers/${baseCustomer.id}`]);
 
-    const payments = await screen.findByRole('region', { name: 'Payments' });
+    const payments = await screen.findByRole('region', { name: 'Payment history' });
     expect(await within(payments).findByText('No payments yet.')).toBeInTheDocument();
     expect(within(payments).queryByRole('list')).not.toBeInTheDocument();
   });

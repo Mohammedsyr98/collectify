@@ -92,7 +92,7 @@ describe('CustomerDetailsPage payment actions', () => {
     expect(targetRequestCount).toBe(1);
   });
 
-  it('switches the header action to Add debt after the last eligible payment', async () => {
+  it('keeps Add debt visible and disables Record payment after the last eligible payment', async () => {
     const user = userEvent.setup();
     const initialCustomer = {
       ...baseCustomer,
@@ -163,8 +163,9 @@ describe('CustomerDetailsPage payment actions', () => {
       ).toHaveFocus(),
     );
     expect(
-      screen.queryByRole('button', { name: paymentMessages.drawer.title }),
-    ).not.toBeInTheDocument();
+      screen.getByRole('button', { name: customerMessages.actions.addDebt }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: paymentMessages.drawer.title })).toBeDisabled();
   });
 
   it('refreshes the selected installment, debt, and customer balances after recording a payment', async () => {
@@ -241,10 +242,12 @@ describe('CustomerDetailsPage payment actions', () => {
     await user.click(
       within(debtCard).getByRole('button', { name: debtMessages.card.viewInstallments }),
     );
-    const schedule = within(debtCard).getByRole('region', {
+    const schedule = screen.getByRole('region', {
       name: installmentScheduleLabel(initialDebt.description),
     });
-    const firstInstallmentRow = within(schedule).getAllByRole('listitem')[0]!;
+    const firstInstallmentRow = within(schedule)
+      .getAllByRole('row')
+      .find((row) => row.querySelector('[role="cell"]'))!;
     await user.click(
       within(firstInstallmentRow).getByRole('button', {
         name: paymentMessages.drawer.title,
@@ -264,22 +267,21 @@ describe('CustomerDetailsPage payment actions', () => {
     );
 
     const refreshedDebtCard = await findDebtCard(updatedDebt.description);
-    expect(within(refreshedDebtCard).getByRole('progressbar')).toHaveAttribute(
-      'aria-valuenow',
-      '25',
-    );
-    const refreshedSchedule = within(refreshedDebtCard).getByRole('region', {
+    expect(within(refreshedDebtCard).getByRole('progressbar')).toHaveAttribute('value', '25');
+    const refreshedSchedule = screen.getByRole('region', {
       name: installmentScheduleLabel(updatedDebt.description),
     });
-    const refreshedInstallmentRow = within(refreshedSchedule).getAllByRole('listitem')[0]!;
-    expect(refreshedInstallmentRow).toHaveTextContent('$25.00');
-    expect(refreshedInstallmentRow).toHaveTextContent('$35.00');
+    const refreshedInstallmentRow = within(refreshedSchedule)
+      .getAllByRole('row')
+      .find((row) => row.querySelector('[role="cell"]'))!;
+    expect(refreshedInstallmentRow).toHaveTextContent('USD 25.00');
+    expect(refreshedInstallmentRow).toHaveTextContent('USD 35.00');
 
     const summary = screen.getByRole('region', {
       name: customerMessages.details.financialSummary,
     });
-    expect(summary).toHaveTextContent('$25.00');
-    expect(summary).toHaveTextContent('$75.00');
+    expect(summary).toHaveTextContent('USD 25.00');
+    expect(summary).toHaveTextContent('USD 75.00');
   });
 
   it('resets loaded history to the newest page after recording a payment', async () => {
@@ -288,37 +290,22 @@ describe('CustomerDetailsPage payment actions', () => {
 
     renderCustomerRoutes([`/customers/${scenario.customerId}`]);
 
-    const payments = await screen.findByRole('region', { name: customerMessages.details.payments });
+    const payments = await screen.findByRole('region', { name: customerMessages.details.paymentHistory.title });
     expect(
       await within(payments).findByText(scenario.initialPaymentDescription),
     ).toBeInTheDocument();
-    await user.click(
-      within(payments).getByRole('button', { name: 'Load 10 older payments' }),
-    );
-    expect(
-      await within(payments).findByText(scenario.olderPaymentDescription),
-    ).toBeInTheDocument();
+    await user.click(within(payments).getByRole('button', { name: 'Load 10 older payments' }));
+    expect(await within(payments).findByText(scenario.olderPaymentDescription)).toBeInTheDocument();
 
-    await user.click(
-      screen.getByRole('button', { name: paymentMessages.drawer.title }),
-    );
+    await user.click(screen.getByRole('button', { name: paymentMessages.drawer.title }));
     const drawer = await screen.findByRole('dialog', {
       name: paymentMessages.drawer.title,
     });
-    await user.type(
-      within(drawer).getByLabelText(paymentMessages.drawer.amountLabel),
-      '25',
-    );
-    await user.click(
-      within(drawer).getByRole('button', { name: paymentMessages.drawer.submit }),
-    );
+    await user.type(within(drawer).getByLabelText(paymentMessages.drawer.amountLabel), '25');
+    await user.click(within(drawer).getByRole('button', { name: paymentMessages.drawer.submit }));
 
-    expect(
-      await within(payments).findByText(scenario.newPaymentDescription),
-    ).toBeInTheDocument();
-    expect(
-      within(payments).queryByText(scenario.olderPaymentDescription),
-    ).not.toBeInTheDocument();
+    expect(await within(payments).findByText(scenario.newPaymentDescription)).toBeInTheDocument();
+    expect(within(payments).queryByText(scenario.olderPaymentDescription)).not.toBeInTheDocument();
     expect(scenario.requestedCursors).toEqual([null, 'cursor-after-initial', null]);
   });
 
@@ -351,10 +338,12 @@ describe('CustomerDetailsPage payment actions', () => {
     await user.click(
       within(debtCard).getByRole('button', { name: debtMessages.card.viewInstallments }),
     );
-    const schedule = within(debtCard).getByRole('region', {
+    const schedule = screen.getByRole('region', {
       name: installmentScheduleLabel(debt.description),
     });
-    const rows = within(schedule).getAllByRole('listitem');
+    const rows = within(schedule)
+      .getAllByRole('row')
+      .filter((row) => row.querySelector('[role="cell"]'));
 
     await user.click(within(rows[1]!).getByRole('button', { name: paymentMessages.drawer.title }));
 
@@ -412,7 +401,7 @@ describe('CustomerDetailsPage payment actions', () => {
 
     const debtCard = await findDebtCard(initialDebt.description);
     const paymentAction = within(debtCard).getByRole('button', {
-      name: paymentMessages.drawer.title,
+      name: /Record payment/,
     });
     await user.click(paymentAction);
 
@@ -435,10 +424,9 @@ describe('CustomerDetailsPage payment actions', () => {
         screen.queryByRole('dialog', { name: paymentMessages.drawer.title }),
       ).not.toBeInTheDocument(),
     );
-    expect(paymentAction).toHaveAttribute('aria-disabled', 'true');
-    expect(paymentAction).toHaveFocus();
+    expect(paymentAction).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: customerMessages.actions.addDebt })).toHaveFocus();
 
-    await user.click(paymentAction);
     expect(
       screen.queryByRole('dialog', { name: paymentMessages.drawer.title }),
     ).not.toBeInTheDocument();
@@ -557,9 +545,7 @@ function servePaymentHistoryResetScenario() {
   let recordedRequest: RecordPaymentRequest | undefined;
 
   server.use(
-    http.get(`${getBackendUrl()}/customers/:customerId`, () =>
-      HttpResponse.json(customer),
-    ),
+    http.get(`${getBackendUrl()}/customers/:customerId`, () => HttpResponse.json(customer)),
     http.get(`${getBackendUrl()}/customers/:customerId/payment-targets`, () =>
       HttpResponse.json({
         items: [target],

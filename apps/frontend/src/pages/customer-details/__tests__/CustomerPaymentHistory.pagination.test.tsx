@@ -4,10 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import type {
-  PaymentHistoryItem,
-  PaymentHistoryListResponse,
-} from '@collectify/contracts';
+import type { PaymentHistoryItem, PaymentHistoryListResponse } from '@collectify/contracts';
 
 import { getBackendUrl } from '@/shared/api';
 
@@ -20,9 +17,7 @@ describe('CustomerPaymentHistory pagination', () => {
   beforeEach(() => {
     resetCustomerTestEnvironment();
     server.use(
-      http.get(`${getBackendUrl()}/customers/:customerId`, () =>
-        HttpResponse.json(baseCustomer),
-      ),
+      http.get(`${getBackendUrl()}/customers/:customerId`, () => HttpResponse.json(baseCustomer)),
       http.get(`${getBackendUrl()}/customers/:customerId/debts`, () =>
         HttpResponse.json(emptyDebtList),
       ),
@@ -36,9 +31,7 @@ describe('CustomerPaymentHistory pagination', () => {
   it('appends the page addressed by the opaque cursor and keeps the completed action focused', async () => {
     const user = userEvent.setup();
     const requestedCursors: Array<string | null> = [];
-    const firstItems = Array.from({ length: 10 }, (_, index) =>
-      createHistoryItem(index + 1),
-    );
+    const firstItems = Array.from({ length: 10 }, (_, index) => createHistoryItem(index + 1));
     const olderItems = [createHistoryItem(11), createHistoryItem(12)];
 
     server.use(
@@ -66,8 +59,10 @@ describe('CustomerPaymentHistory pagination', () => {
 
     renderCustomerRoutes([`/customers/${baseCustomer.id}`]);
 
-    const payments = await screen.findByRole('region', { name: 'Payments' });
-    expect(await within(payments).findAllByRole('listitem')).toHaveLength(10);
+    const payments = await screen.findByRole('region', { name: 'Payment history' });
+    expect(
+      (await within(payments).findAllByRole('row')).filter((row) => row.querySelector('td')),
+    ).toHaveLength(10);
     expect(payments).toHaveTextContent('Showing 10 of 12');
 
     const loadOlderButton = within(payments).getByRole('button', {
@@ -77,7 +72,11 @@ describe('CustomerPaymentHistory pagination', () => {
     await user.click(loadOlderButton);
 
     await waitFor(() => {
-      expect(within(payments).getAllByRole('listitem')).toHaveLength(12);
+      expect(
+        within(payments)
+          .getAllByRole('row')
+          .filter((row) => row.querySelector('td')),
+      ).toHaveLength(12);
     });
     expect(requestedCursors).toEqual([null, 'cursor-after-10']);
     expect(payments).toHaveTextContent('Showing 12 of 12');
@@ -121,8 +120,10 @@ describe('CustomerPaymentHistory pagination', () => {
 
     renderCustomerRoutes([`/customers/${baseCustomer.id}`]);
 
-    const payments = await screen.findByRole('region', { name: 'Payments' });
-    expect(await within(payments).findAllByRole('listitem')).toHaveLength(1);
+    const payments = await screen.findByRole('region', { name: 'Payment history' });
+    expect(
+      (await within(payments).findAllByRole('row')).filter((row) => row.querySelector('td')),
+    ).toHaveLength(1);
 
     await user.click(
       within(payments).getByRole('button', {
@@ -132,18 +133,22 @@ describe('CustomerPaymentHistory pagination', () => {
 
     const appendError = await within(payments).findByRole('alert');
     expect(appendError).toHaveTextContent('Could not load older payments.');
-    expect(within(payments).getAllByRole('listitem')).toHaveLength(1);
+    expect(
+      within(payments)
+        .getAllByRole('row')
+        .filter((row) => row.querySelector('td')),
+    ).toHaveLength(1);
 
     await user.click(within(appendError).getByRole('button', { name: 'Try again' }));
 
     await waitFor(() => {
-      expect(within(payments).getAllByRole('listitem')).toHaveLength(2);
+      expect(
+        within(payments)
+          .getAllByRole('row')
+          .filter((row) => row.querySelector('td')),
+      ).toHaveLength(2);
     });
-    expect(requestedCursors).toEqual([
-      null,
-      'cursor-after-first',
-      'cursor-after-first',
-    ]);
+    expect(requestedCursors).toEqual([null, 'cursor-after-first', 'cursor-after-first']);
     expect(within(payments).queryByRole('alert')).not.toBeInTheDocument();
   });
 });

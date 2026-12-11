@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactNode, type RefObject } from 'react';
 
 import type { DebtResponse, PaymentHistoryItem, PaymentTarget } from '@collectify/contracts';
 
@@ -37,9 +37,11 @@ type PaymentDialogSessionState =
 export function usePaymentDialog({
   customerId,
   customerName,
+  fallbackFocusTargetRef,
 }: {
   customerId: string;
   customerName?: string;
+  fallbackFocusTargetRef?: RefObject<HTMLElement | null>;
 }): PaymentDialog {
   const [session, setSession] = useState<PaymentDialogSessionState | null>(null);
   const { replacePayment } = useReplacePaymentMutation({
@@ -53,6 +55,7 @@ export function usePaymentDialog({
         <PaymentRecorder
           customerId={customerId}
           customerName={customerName}
+          fallbackFocusTarget={fallbackFocusTargetRef?.current}
           initialTarget={session.initialTarget}
           onClose={() => setSession(null)}
           returnFocusTarget={session.returnFocusTarget}
