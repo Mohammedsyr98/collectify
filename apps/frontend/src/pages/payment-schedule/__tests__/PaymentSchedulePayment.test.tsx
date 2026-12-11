@@ -20,11 +20,14 @@ import { paymentResources } from '@/features/payments';
 import { PaymentSchedulePage } from '../PaymentSchedulePage';
 import { renderWithAppProviders, RouterLocationProbe } from './render';
 
+const messages = paymentResources.en.common.payments.schedule;
+
 const scheduleRow: PaymentScheduleListResponse['items'][number] = {
   scheduleItemId: 'schedule_1',
   customerId: 'customer_1',
   customerName: 'Acme Market',
   customerCode: 'ACME',
+  customerPhoneNumber: '+1 (503) 555-0100',
   debtId: 'debt_1',
   debtDescription: 'Office equipment',
   debtVersion: 3,
@@ -193,7 +196,8 @@ describe('PaymentSchedulePage payment action', () => {
     await user.type(amountInput, '25.00');
     await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
 
-    expect(await screen.findAllByRole('cell', { name: '$50.00' })).toHaveLength(2);
+    expect(await screen.findByText('50.00')).toBeInTheDocument();
+    expect(screen.getByText(messages.table.partialPayment.replace('{{paid}}', '50.00').replace('{{target}}', '100.00'))).toBeInTheDocument();
     expect(await screen.findByRole('status', { name: 'Payment recorded' })).toHaveTextContent(
       'The payment was recorded and balances were updated.',
     );
@@ -356,7 +360,7 @@ describe('PaymentSchedulePage payment action', () => {
     const currentDialog = screen.getByRole('dialog', { name: 'Record payment' });
     expect(within(currentDialog).getByLabelText('Payment amount')).toHaveValue('20.00');
     expect(screen.getByRole('link', { name: 'Acme Market', hidden: true })).toBeInTheDocument();
-    expect(screen.getByRole('cell', { name: '$75.00', hidden: true })).toBeInTheDocument();
+    expect(screen.getByRole('row', { name: /75\.00/, hidden: true })).toHaveTextContent('75.00');
   });
 
   it('keeps the draft and schedule visible after a payment conflict', async () => {
@@ -381,7 +385,7 @@ describe('PaymentSchedulePage payment action', () => {
     const currentDialog = screen.getByRole('dialog', { name: 'Record payment' });
     expect(within(currentDialog).getByLabelText('Payment amount')).toHaveValue('20.00');
     expect(screen.getByRole('link', { name: 'Acme Market', hidden: true })).toBeInTheDocument();
-    expect(screen.getByRole('cell', { name: '$75.00', hidden: true })).toBeInTheDocument();
+    expect(screen.getByRole('row', { name: /75\.00/, hidden: true })).toHaveTextContent('75.00');
   });
 
   it('localizes the row action and page direction in Arabic', async () => {

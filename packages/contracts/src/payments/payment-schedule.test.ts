@@ -12,6 +12,7 @@ const validRow = {
   customerId: 'customer_1',
   customerName: 'Acme Market',
   customerCode: 'ACME',
+  customerPhoneNumber: '+1 (503) 555-0100',
   debtId: 'debt_1',
   debtDescription: 'Office equipment',
   debtVersion: 1,

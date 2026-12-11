@@ -133,6 +133,8 @@ export function usePaymentScheduleView() {
       && totalItems === 0,
     hasActiveFilters: Boolean(query.search) || currency !== 'all',
     totalItems,
+    page,
+    totalPages,
     pagination: {
       canMoveToNextPage: page < totalPages,
       canMoveToPreviousPage: page > 1,

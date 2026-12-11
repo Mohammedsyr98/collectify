@@ -25,6 +25,7 @@ const dueNowResponse: PaymentScheduleListResponse = {
       customerId: 'customer_1',
       customerName: 'Acme Market',
       customerCode: 'ACME',
+      customerPhoneNumber: '+1 (503) 555-0100',
       debtId: 'debt_1',
       debtDescription: 'Office equipment',
       debtVersion: 1,
@@ -55,6 +56,7 @@ const dueNowWithAnotherCurrencyResponse: PaymentScheduleListResponse = {
       customerId: 'customer_2',
       customerName: 'Mina Atelier',
       customerCode: 'MINA',
+      customerPhoneNumber: '+1 (503) 555-0101',
       debtId: 'debt_2',
       debtDescription: 'Workshop supplies',
       currency: 'EUR',
@@ -94,13 +96,18 @@ describe('PaymentSchedulePage', () => {
   it('shows due-now rows and both period counts', async () => {
     renderPage();
 
+    expect(await screen.findByText(messages.summary.paymentQueue)).toBeInTheDocument();
+    expect(await screen.findByText('3')).toBeInTheDocument();
+    expect(screen.getByText(messages.summary.scheduledItems)).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'Acme Market' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /Due now \(1\)/ })).toHaveAttribute(
       'aria-selected',
       'true',
     );
     expect(screen.getByRole('tab', { name: /Upcoming \(2\)/ })).toBeInTheDocument();
-    expect(screen.getByRole('cell', { name: '$75.00' })).toBeInTheDocument();
+    expect(screen.getByRole('row', { name: /ACME/ })).toHaveTextContent('+1 (503) 555-0100');
+    expect(screen.getByText('75.00')).toBeInTheDocument();
+    expect(screen.getByText(messages.table.partialPayment.replace('{{paid}}', '25.00').replace('{{target}}', '100.00'))).toBeInTheDocument();
     expect(screen.queryByText('1–1 of 1 targets')).not.toBeInTheDocument();
   });
 
@@ -165,9 +172,8 @@ describe('PaymentSchedulePage', () => {
     renderPage(['/payment-schedule?page=3']);
     expect(await screen.findByRole('link', { name: 'Acme Market' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Mina Atelier' })).toBeInTheDocument();
-    const usdButton = screen.getByRole('button', { name: 'USD' });
-    usdButton.focus();
-    await user.keyboard('{Enter}');
+    const currencySelect = screen.getByRole('combobox', { name: 'Currency' });
+    await user.selectOptions(currencySelect, 'USD');
 
     await waitFor(() => {
       expect(screen.getByTestId('router-location')).toHaveTextContent(
@@ -189,10 +195,7 @@ describe('PaymentSchedulePage', () => {
       expect(screen.getByTestId('router-location')).toHaveTextContent(
         '/payment-schedule?page=3',
       );
-      expect(screen.getByRole('button', { name: 'All currencies' })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      );
+      expect(currencySelect).toHaveValue('all');
     });
 
     await user.click(screen.getByRole('button', { name: 'Go forward' }));
@@ -200,7 +203,7 @@ describe('PaymentSchedulePage', () => {
       expect(screen.getByTestId('router-location')).toHaveTextContent(
         '/payment-schedule?page=1&currency=USD',
       );
-      expect(usdButton).toHaveAttribute('aria-pressed', 'true');
+      expect(currencySelect).toHaveValue('USD');
     });
   });
 
@@ -215,10 +218,7 @@ describe('PaymentSchedulePage', () => {
         '/payment-schedule?period=dueNow&page=1&search=mina',
       );
       expect(screen.getByRole('searchbox')).toHaveValue('mina');
-      expect(screen.getByRole('button', { name: 'All currencies' })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      );
+      expect(screen.getByRole('combobox', { name: 'Currency' })).toHaveValue('all');
     });
   });
 
@@ -256,8 +256,17 @@ describe('PaymentSchedulePage', () => {
     expect(screen.queryByRole('link', { name: 'Acme Market' })).not.toBeInTheDocument();
     expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true');
     expect(screen.getAllByTestId('payment-schedule-skeleton-row')).toHaveLength(6);
-    expect(screen.getByRole('tab', { name: /Due now \(1\)/ })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: /Upcoming \(2\)/ })).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        messages.list.range
+          .replace('{{from}}', '1')
+          .replace('{{to}}', '1')
+          .replace('{{count}}', '1'),
+      ),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Due now' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Upcoming' })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: /Due now \(1\)/ })).not.toBeInTheDocument();
 
     await waitFor(() => expect(finishSearch).toBeDefined());
     finishSearch?.();
@@ -363,9 +372,8 @@ describe('PaymentSchedulePage', () => {
       await screen.findByRole('searchbox', { name: arabicFilters.searchLabel }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('group', { name: arabicFilters.currencyLabel }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: arabicFilters.allCurrencies })).toBeInTheDocument();
+      screen.getByRole('combobox', { name: arabicFilters.currencyLabel }),
+    ).toHaveValue('all');
     expect(document.documentElement).toHaveAttribute('lang', 'ar');
     expect(document.documentElement).toHaveAttribute('dir', 'rtl');
   });

@@ -89,6 +89,7 @@ describe('payment schedule routes', () => {
       customerId: 'schedule_customer',
       customerName: 'Customer schedule_customer',
       customerCode: 'SCHEDULE_CUSTOMER',
+      customerPhoneNumber: expect.any(String),
       debtDescription: 'Office equipment',
       paidAmount: '25.00',
       remainingAmount: '75.00',
