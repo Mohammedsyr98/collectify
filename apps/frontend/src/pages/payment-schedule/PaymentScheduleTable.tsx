@@ -134,7 +134,7 @@ export function PaymentScheduleTable({
                         debtDescription: item.debtDescription,
                         plan: paymentPlanLabel(item.plan, t),
                       })}
-                      className="cursor-pointer rounded-sm border-0 bg-transparent px-1 py-1 text-[0.76rem] font-bold text-primary transition hover:font-extrabold hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+                      className="cursor-pointer rounded-sm border-0 bg-transparent px-1 py-1 text-[0.76rem] font-bold text-primary transition hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
                       onClick={(event) => onRecordPayment(item, event.currentTarget)}
                       type="button"
                     >

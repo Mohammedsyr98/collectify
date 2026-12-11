@@ -1,6 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CalendarDays, CircleDollarSign, FileText, X } from 'lucide-react';
+import { CalendarDays, CircleDollarSign, X } from 'lucide-react';
 import { useId, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -317,7 +317,6 @@ export function PaymentDrawer(props: PaymentDrawerProps) {
                       formatError={formatValidationError}
                     />
                     <FormTextarea<PaymentFormInput>
-                      icon={<FileText aria-hidden="true" size={16} strokeWidth={2.2} />}
                       formatError={formatValidationError}
                       label={t('payments.drawer.noteLabel')}
                       maxLength={500}
