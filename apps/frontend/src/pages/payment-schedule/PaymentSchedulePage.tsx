@@ -149,13 +149,15 @@ export function PaymentSchedulePage() {
                 <span aria-hidden="true" className="pointer-events-none absolute end-3 text-[0.62rem] text-muted-foreground">⌄</span>
               </label>
             </div>
-            <p aria-live="polite" className="m-0 shrink-0 text-[0.65rem] text-muted-foreground">
-              {t('payments.schedule.list.range', {
-                count: numberFormat.format(schedule.totalItems),
-                from: numberFormat.format(pageStart),
-                to: numberFormat.format(pageEnd),
-              })}
-            </p>
+            {!schedule.isLoadingRows && !schedule.error ? (
+              <p aria-live="polite" className="m-0 shrink-0 text-[0.65rem] text-muted-foreground">
+                {t('payments.schedule.list.range', {
+                  count: numberFormat.format(schedule.totalItems),
+                  from: numberFormat.format(pageStart),
+                  to: numberFormat.format(pageEnd),
+                })}
+              </p>
+            ) : null}
           </div>
 
           <Tabs.Content

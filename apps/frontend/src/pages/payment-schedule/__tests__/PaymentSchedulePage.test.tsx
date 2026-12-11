@@ -256,6 +256,14 @@ describe('PaymentSchedulePage', () => {
     expect(screen.queryByRole('link', { name: 'Acme Market' })).not.toBeInTheDocument();
     expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true');
     expect(screen.getAllByTestId('payment-schedule-skeleton-row')).toHaveLength(6);
+    expect(
+      screen.queryByText(
+        messages.list.range
+          .replace('{{from}}', '1')
+          .replace('{{to}}', '1')
+          .replace('{{count}}', '1'),
+      ),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Due now' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Upcoming' })).toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: /Due now \(1\)/ })).not.toBeInTheDocument();
