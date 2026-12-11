@@ -14,9 +14,14 @@ export const customerCache = {
       customerQueryKeys.detail(customer.id),
       customer,
     );
-    await queryClient.invalidateQueries({
-      queryKey: customerQueryKeys.lists(),
-    });
+    await Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: customerQueryKeys.lists(),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: customerQueryKeys.portfolioSummary(),
+      }),
+    ]);
   },
 
   async invalidateAll(queryClient: QueryClient): Promise<void> {
@@ -36,6 +41,9 @@ export const customerCache = {
       }),
       queryClient.invalidateQueries({
         queryKey: customerQueryKeys.lists(),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: customerQueryKeys.portfolioSummary(),
       }),
     ]);
   },

@@ -1,8 +1,4 @@
-import { ArrowUpRight, Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
-
-import { AnchoredMenu } from '@/shared/ui/anchored-menu';
 
 type CustomerActionsCellProps = {
   customerId: string;
@@ -21,31 +17,17 @@ export function CustomerActionsCell({
   onPrefetchEditCustomer,
 }: CustomerActionsCellProps) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
 
   return (
-    <AnchoredMenu
-      items={[
-        {
-          icon: <Pencil aria-hidden="true" size={15} strokeWidth={2.5} />,
-          id: 'edit-customer',
-          label: t('customerDirectory.list.actions.edit'),
-          onSelect: (trigger) => onEditCustomer(customerId, trigger),
-        },
-        {
-          icon: <ArrowUpRight aria-hidden="true" size={15} strokeWidth={2.5} />,
-          id: 'open-details',
-          label: t('customerDirectory.list.actions.openDetails'),
-          onSelect: () => void navigate(`/customers/${customerId}`),
-        },
-      ]}
-      menuLabel={t('customerDirectory.list.actions.menuLabel', {
-        name: customerName,
-      })}
-      onOpen={() => onPrefetchEditCustomer(customerId)}
-      triggerLabel={t('customerDirectory.list.actions.openMenu', {
-        name: customerName,
-      })}
-    />
+    <button
+      aria-label={t('customerDirectory.list.actions.editAriaLabel', { name: customerName })}
+      className="min-h-[30px] cursor-pointer rounded border border-transparent bg-transparent px-2.5 text-[0.72rem] font-semibold text-muted-foreground transition-colors hover:border-border hover:bg-muted/40 hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+      onClick={(event) => onEditCustomer(customerId, event.currentTarget)}
+      onFocus={() => onPrefetchEditCustomer(customerId)}
+      onMouseEnter={() => onPrefetchEditCustomer(customerId)}
+      type="button"
+    >
+      {t('customerDirectory.list.actions.edit')}
+    </button>
   );
 }

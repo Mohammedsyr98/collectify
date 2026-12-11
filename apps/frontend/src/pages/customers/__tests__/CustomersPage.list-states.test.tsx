@@ -11,6 +11,7 @@ import { server } from '@/shared/test';
 import { customerDirectoryResources } from '../localization/resources';
 import {
   customerList,
+  customerPortfolioSummary,
   emptyCustomerList,
   resetCustomerDirectoryTestEnvironment,
 } from './customerDirectoryTestData';
@@ -38,6 +39,20 @@ describe('CustomersPage list states', () => {
     renderCustomerRoutes();
 
     expect(await screen.findByRole('cell', { name: 'Acme Market' })).toBeInTheDocument();
+  });
+
+  it('renders portfolio totals separately for each currency', async () => {
+    renderCustomerRoutes(['/customers'], () => customerPortfolioSummary);
+
+    const summary = await screen.findByRole('region', {
+      name: customerDirectoryMessages.summary.label,
+    });
+    await within(summary).findByText('100.00');
+    expect(within(summary).getAllByText('USD')).toHaveLength(2);
+    expect(within(summary).getByText('EUR')).toBeInTheDocument();
+    expect(within(summary).getByText('80.00')).toBeInTheDocument();
+    expect(within(summary).getByText('5.00')).toBeInTheDocument();
+    expect(within(summary).queryByText('185.00')).not.toBeInTheDocument();
   });
 
   it('renders the customer table loading state while the list request is pending', async () => {
@@ -69,14 +84,36 @@ describe('CustomersPage list states', () => {
     renderCustomerRoutes();
 
     await waitFor(() =>
-      expect(
-        screen.getAllByText(customerDirectoryMessages.page.empty),
-      ).toHaveLength(2),
+      expect(screen.getByText(customerDirectoryMessages.page.empty)).toBeInTheDocument(),
     );
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(
       screen.queryByRole('columnheader', { name: customerDirectoryMessages.list.columns.name }),
     ).not.toBeInTheDocument();
+  });
+
+  it('keeps search available for no results and clears back to the unfiltered empty state', async () => {
+    const user = userEvent.setup();
+    renderCustomerRoutes(['/customers?search=missing']);
+
+    const searchInput = await screen.findByRole('searchbox', {
+      name: customerDirectoryMessages.search.label,
+    });
+    expect(searchInput).toHaveValue('missing');
+    expect(await screen.findByText(customerDirectoryMessages.list.noResults)).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('button', { name: customerDirectoryMessages.list.clearSearch }),
+    );
+
+    await waitFor(() => expect(searchInput).toHaveValue(''));
+    await waitFor(() =>
+      expect(screen.getByText(customerDirectoryMessages.page.empty)).toBeInTheDocument(),
+    );
+    expect(screen.getByRole('searchbox', { name: customerDirectoryMessages.search.label })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByTestId('router-location')).not.toHaveTextContent('search=missing'),
+    );
   });
 
   it('shows a recoverable error and reloads customers on retry', async () => {
@@ -99,6 +136,9 @@ describe('CustomersPage list states', () => {
     const errorState = await screen.findByRole('alert', {
       name: customerDirectoryMessages.list.error.title,
     });
+    expect(
+      screen.getByRole('searchbox', { name: customerDirectoryMessages.search.label }),
+    ).toBeInTheDocument();
     expect(errorState).toHaveTextContent(sharedMessages.errors.genericDescription);
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
 

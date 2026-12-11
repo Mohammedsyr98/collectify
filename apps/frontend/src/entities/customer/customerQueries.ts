@@ -8,14 +8,23 @@ import { useCallback } from 'react';
 import type { CustomerListQuery } from '@collectify/contracts';
 
 import { getCustomer } from './api/get-customer';
+import { getCustomerPortfolioSummary } from './api/get-portfolio-summary';
 import { listCustomers } from './api/list-customers';
 
 export const customerQueryKeys = {
   lists: () => ['customers', 'list'] as const,
+  portfolioSummary: () => ['customers', 'portfolio-summary'] as const,
   list: (query: CustomerListQuery) =>
     [...customerQueryKeys.lists(), query] as const,
   detail: (customerId: string) => ['customers', customerId] as const,
 };
+
+export function useCustomerPortfolioSummaryQuery() {
+  return useQuery({
+    queryKey: customerQueryKeys.portfolioSummary(),
+    queryFn: getCustomerPortfolioSummary,
+  });
+}
 
 const customerDetailsStaleTimeMs = 30_000;
 
