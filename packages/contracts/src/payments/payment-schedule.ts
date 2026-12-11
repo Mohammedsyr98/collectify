@@ -37,6 +37,7 @@ export const paymentScheduleRowSchema = z
     customerId: z.string().min(1),
     customerName: z.string().min(1),
     customerCode: z.string().min(1),
+    customerPhoneNumber: z.string().min(1),
     debtId: z.string().min(1),
     debtDescription: z.string().min(1).max(200),
     debtVersion: z.number().int().positive(),

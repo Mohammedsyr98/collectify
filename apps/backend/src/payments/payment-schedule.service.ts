@@ -26,6 +26,7 @@ type PaymentScheduleDbRow = {
   customerId: string;
   customerName: string;
   customerCode: string;
+  customerPhoneNumber: string;
   debtId: string;
   debtDescription: string;
   debtVersion: number;
@@ -176,6 +177,7 @@ export function buildPaymentScheduleRowsQuery(
       customerId: customers.id,
       customerName: customers.name,
       customerCode: customers.code,
+      customerPhoneNumber: customers.phoneNumber,
       debtId: debts.id,
       debtDescription: debts.description,
       debtVersion: debts.version,
@@ -238,6 +240,7 @@ function toPaymentScheduleRow(
     customerId: row.customerId,
     customerName: row.customerName,
     customerCode: row.customerCode,
+    customerPhoneNumber: row.customerPhoneNumber,
     debtId: row.debtId,
     debtDescription: row.debtDescription,
     debtVersion: row.debtVersion,

@@ -38,6 +38,7 @@ const timingLabelKeys = {
 export type PaymentDrawerProps = {
   customerId: string;
   customerName?: string;
+  customerCode?: string;
   onClose: () => void;
   returnFocusTarget?: HTMLElement | null;
   fallbackFocusTarget?: HTMLElement | null;
@@ -61,6 +62,7 @@ export function PaymentDrawer(props: PaymentDrawerProps) {
   const {
     customerId,
     customerName,
+    customerCode,
     onClose,
     returnFocusTarget,
     fallbackFocusTarget,
@@ -167,19 +169,24 @@ export function PaymentDrawer(props: PaymentDrawerProps) {
             }
           }}
         >
-          <header className="flex min-h-[84px] items-start justify-between gap-4 border-b border-border px-6 py-5 max-[620px]:min-h-[78px] max-[620px]:px-5 max-[620px]:py-4">
+          <header className="flex min-h-[108px] items-start justify-between gap-4 border-b border-border px-6 py-5 max-[620px]:min-h-[92px] max-[620px]:px-5 max-[620px]:py-4">
             <Dialog.Title className="sr-only">
               {t(isEditMode ? 'payments.drawer.editTitle' : 'payments.drawer.title')}
             </Dialog.Title>
             <div className="min-w-0">
-              <h2 className="m-0 text-base font-black leading-tight tracking-normal">
+              {!isEditMode ? (
+                <p className="m-0 mb-1 text-[0.6rem] font-black uppercase tracking-[0.14em] text-muted-foreground">
+                  {t('payments.schedule.drawer.newPayment')}
+                </p>
+              ) : null}
+              <h2 className="m-0 font-serif text-[1.55rem] font-medium leading-tight tracking-tight">
                 {screen.kind === 'targetPicker'
                   ? t('payments.drawer.chooseTargetTitle')
                   : t(isEditMode ? 'payments.drawer.editTitle' : 'payments.drawer.title')}
               </h2>
               {customerName ? (
-                <p className="mb-0 mt-1 truncate text-[0.75rem] text-muted-foreground">
-                  {customerName}
+                <p className="mb-0 mt-1 truncate text-[0.7rem] text-muted-foreground">
+                  {customerName}{customerCode ? ` · ${customerCode}` : ''}
                 </p>
               ) : null}
             </div>

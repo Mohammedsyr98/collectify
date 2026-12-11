@@ -7,6 +7,7 @@ import { PaymentDrawer } from './editor/PaymentDrawer';
 export function PaymentRecorder({
   customerId,
   customerName,
+  customerCode,
   fallbackFocusTarget,
   initialTarget,
   onClose,
@@ -14,6 +15,7 @@ export function PaymentRecorder({
 }: {
   customerId: string;
   customerName?: string;
+  customerCode?: string;
   fallbackFocusTarget?: HTMLElement | null;
   initialTarget?: PaymentTarget;
   onClose: () => void;
@@ -32,6 +34,7 @@ export function PaymentRecorder({
       canChangeTarget={canChangeTarget}
       customerId={customerId}
       customerName={customerName}
+      customerCode={customerCode}
       fallbackFocusTarget={fallbackFocusTarget}
       initialTarget={initialTarget}
       onClose={onClose}
