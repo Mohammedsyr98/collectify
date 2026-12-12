@@ -36,7 +36,7 @@
 .customer-debt-table-head > span:first-child { padding-inline-start: 17px; }
 .customer-debt-group { display: block; border-top: 1px solid color-mix(in srgb, var(--border), transparent 25%); }
 .customer-debt-group:first-of-type { border-top: 1px solid var(--border); }
-.customer-debt-expanded-row { border-top: 1px solid color-mix(in srgb, var(--border), transparent 25%); }
+.customer-debt-expanded-row { border-top: 1px solid color-mix(in srgb, var(--border), transparent 25%); background: color-mix(in srgb, var(--muted), transparent 55%); }
 .customer-installment-cell { display: block; }
 .customer-debt-row { min-height: 51px; transition: background-color 120ms; }
 .customer-debt-row:hover { background: color-mix(in srgb, var(--muted), transparent 45%); }
