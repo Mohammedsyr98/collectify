@@ -33,7 +33,6 @@
 .customer-debt-table-head, .customer-debt-row { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(60px, .5fr) minmax(100px, .9fr) minmax(105px, 1fr) minmax(132px, 1.08fr) minmax(100px, .9fr) minmax(154px, 1.25fr); align-items: center; }
 .customer-debt-table-head { min-height: 34px; background: var(--muted); color: var(--muted-foreground); }
 .customer-debt-table-head > span { padding: 0 8px; font-size: .6875rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
-.customer-debt-table-head > span.text-end { text-align: end; }
 .customer-debt-table-head > span:first-child { padding-inline-start: 17px; }
 .customer-debt-group { display: block; border-top: 1px solid color-mix(in srgb, var(--border), transparent 25%); }
 .customer-debt-group:first-of-type { border-top: 1px solid var(--border); }
@@ -84,7 +83,6 @@
 .customer-history-scroll { overflow-x: auto; }
 .customer-history-table { width: 100%; min-width: 870px; border-collapse: collapse; table-layout: fixed; text-align: start; }
 .customer-history-table th { height: 34px; padding: 0 12px; border-bottom: 1px solid var(--border); background: var(--muted); color: var(--muted-foreground); font-size: .6875rem; font-weight: 800; letter-spacing: .07em; text-align: start; text-transform: uppercase; white-space: nowrap; }
-.customer-history-table th.text-end { text-align: end; }
 .customer-history-table th:first-child, .customer-history-table td:first-child { padding-inline-start: 17px; }
 .customer-history-table th:last-child, .customer-history-table td:last-child { padding-inline-end: 12px; }
 .customer-history-table th:nth-child(1) { width: 12%; }
@@ -96,6 +94,8 @@
 .customer-history-row td { height: 54px; padding: 8px 12px; border-bottom: 1px solid color-mix(in srgb, var(--border), transparent 20%); color: var(--muted-foreground); font-size: .75rem; vertical-align: middle; }
 .customer-history-row:hover { background: color-mix(in srgb, var(--muted), transparent 45%); }
 .customer-history-row td:nth-child(1), .customer-history-row td:nth-child(3) { white-space: nowrap; }
+/* rtl-allow-physical -- numeric labels and values share the LTR numeral edge in both directions. */
+.customer-debt-table-head > span.text-end, .customer-history-table th.text-end, .customer-history-row td.text-end { text-align: right; }
 .customer-history-debt { display: block; overflow: hidden; color: var(--foreground); font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .customer-history-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .customer-history-load-more { min-height: 30px; }
