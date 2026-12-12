@@ -42,7 +42,7 @@ export function InstallmentSchedulePreview({
       >
         <div className="flex items-center justify-between gap-3 border-b border-border bg-background px-3 py-2">
           <h3
-            className="m-0 text-[0.68rem] font-semibold text-muted-foreground"
+            className="m-0 text-[0.68rem] font-bold text-foreground"
             id="installment-preview-heading"
           >
             {t('debts.form.installmentPreviewLabel')}
@@ -59,6 +59,11 @@ export function InstallmentSchedulePreview({
         <div className="max-h-[205px] overflow-auto">
           <table className="w-full border-collapse text-start text-[0.68rem]">
             <caption className="sr-only">{t('debts.form.installmentPreviewCaption')}</caption>
+            <colgroup>
+              <col />
+              <col className="w-[112px] max-sm:w-[104px]" />
+              <col className="w-[104px] max-sm:w-[96px]" />
+            </colgroup>
             <thead className="sr-only">
               <tr>
                 <th className="px-2 py-1 text-start font-bold" scope="col">
