@@ -116,7 +116,7 @@ export function DebtPlanFields({
       </fieldset>
 
       {lockedSummary ? (
-        <p className="m-0 text-[0.68rem] leading-[1.4] text-muted-foreground" role="note">
+        <p className="m-0 text-[0.68rem] leading-[1.4] text-muted-foreground">
           {lockedSummary}
         </p>
       ) : null}

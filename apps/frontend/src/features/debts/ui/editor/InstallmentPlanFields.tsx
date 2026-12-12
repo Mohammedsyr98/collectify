@@ -190,16 +190,6 @@ export function InstallmentPlanFields({
               >
                 <span aria-hidden="true">+</span> {t('debts.form.addInstallment')}
               </button>
-              {!allowScheduleGeneration ? (
-                <button
-                  className="border-0 bg-transparent p-0 text-[0.68rem] font-semibold text-primary underline underline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-                  disabled={isSplitDisabled}
-                  onClick={splitAmountsEqually}
-                  type="button"
-                >
-                  {t('debts.form.splitAmountsEqually')}
-                </button>
-              ) : null}
             </div>
           </div>
           <div className="flex items-center justify-between gap-3 text-[0.68rem]">
@@ -299,8 +289,8 @@ export function InstallmentPlanFields({
                   <FormInput<DebtDraft>
                     className={
                       fullyPaidAmount
-                        ? 'min-h-[28px] read-only:cursor-not-allowed read-only:text-muted-foreground'
-                        : 'min-h-[28px]'
+                        ? 'min-h-[28px] text-end read-only:cursor-not-allowed read-only:text-muted-foreground'
+                        : 'min-h-[28px] text-end'
                     }
                     frameClassName="!min-h-[34px] bg-card"
                     disabled={isSubmitting}
@@ -336,8 +326,18 @@ export function InstallmentPlanFields({
               </div>
               {installmentPaymentsById.size > 0 ? (
                 <p className="m-0 mt-2 text-[0.65rem] leading-[1.35] text-muted-foreground">
-                  {t('debts.drawer.installmentsWithPaymentsCannotBeRemoved')}
+                  {t('debts.drawer.paidInstallmentAmountsNote')} {t('debts.drawer.installmentsWithPaymentsCannotBeRemoved')}
                 </p>
+              ) : null}
+              {!allowScheduleGeneration ? (
+                <button
+                  className="mt-2 border-0 bg-transparent p-0 text-[0.65rem] font-semibold text-muted-foreground underline underline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                  disabled={isSplitDisabled}
+                  onClick={splitAmountsEqually}
+                  type="button"
+                >
+                  {t('debts.form.splitAmountsEqually')}
+                </button>
               ) : null}
             </div>
           </div>

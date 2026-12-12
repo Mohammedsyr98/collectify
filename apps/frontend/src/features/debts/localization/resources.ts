@@ -38,13 +38,15 @@ export const debtResources = {
             'This debt is paid in full. Currency, plan, total, and installment amounts are locked; due dates remain editable. You can’t add installments. Create a new debt for any additional amount.',
           installmentsWithPaymentsCannotBeRemoved:
             'Installments with recorded payments cannot be removed.',
+          paidInstallmentAmountsNote:
+            'Paid amounts are preserved. Fully paid installment amounts are locked; partial payments set a minimum.',
           paymentRestrictionsSummary: 'Payments have been recorded. Currency and payment plan are locked.',
         },
         errors: debtApiErrorTranslations.en,
         form: {
           cancel: 'Cancel',
           addInstallment: 'Add installment',
-          customizeInstallments: 'Customize installments',
+          customizeInstallments: 'Customize schedule',
           currencyLabel: 'Currency',
           descriptionLabel: 'Description',
           descriptionPlaceholder: 'Website redesign',
@@ -67,6 +69,8 @@ export const debtResources = {
           installmentPreviewCaption: 'Generated installment schedule',
           installmentPreviewLabel: 'Schedule preview',
           installmentPreviewNumber: 'Installment {{number}} of {{count}}',
+          installmentPreviewPaymentCount: '{{count}} payments',
+          installmentPreviewTotalSuffix: 'total',
           installmentAmountDistributionHelper: 'Amounts are distributed evenly; the final payment includes any rounding difference.',
           installmentSummaryLabel: 'Installment summary',
           installmentScheduleLabel: 'Installment schedule',
@@ -152,12 +156,14 @@ export const debtResources = {
             'Bu borç tamamen ödendi. Para birimi, plan, toplam ve taksit tutarları kilitli; vade tarihleri düzenlenebilir. Yeni taksit ekleyemezsiniz. Ek tutar için yeni bir borç oluşturun.',
           installmentsWithPaymentsCannotBeRemoved:
             'Kaydedilmiş ödemesi olan taksitler kaldırılamaz.',
+          paidInstallmentAmountsNote:
+            'Ödenen tutarlar korunur. Tamamen ödenen taksit tutarları kilitlenir; kısmi ödemeler asgari tutarı belirler.',
           paymentRestrictionsSummary: 'Ödeme kaydı var. Para birimi ve ödeme planı kilitlidir.',
         },
         form: {
           cancel: 'İptal',
           addInstallment: 'Taksit ekle',
-          customizeInstallments: 'Taksitleri özelleştir',
+          customizeInstallments: 'Ödeme planını özelleştir',
           currencyLabel: 'Para birimi',
           descriptionLabel: 'Açıklama',
           descriptionPlaceholder: 'Web sitesi yeniden tasarımı',
@@ -180,6 +186,8 @@ export const debtResources = {
           installmentPreviewCaption: 'Oluşturulan taksit planı',
           installmentPreviewLabel: 'Ödeme planı önizlemesi',
           installmentPreviewNumber: '{{count}} ödemeden {{number}}. ödeme',
+          installmentPreviewPaymentCount: '{{count}} ödeme',
+          installmentPreviewTotalSuffix: 'toplam',
           installmentAmountDistributionHelper: 'Tutarlar eşit dağıtılır; yuvarlama farkı son ödemeye eklenir.',
           installmentSummaryLabel: 'Taksit özeti',
           installmentScheduleLabel: 'Taksit planı',
@@ -266,12 +274,14 @@ export const debtResources = {
             'تم سداد هذا الدين بالكامل. العملة والخطة والإجمالي ومبالغ الأقساط مقفلة، ويمكن تعديل تواريخ الاستحقاق. لا يمكن إضافة أقساط. أنشئ دينًا جديدًا لأي مبلغ إضافي.',
           installmentsWithPaymentsCannotBeRemoved:
             'لا يمكن إزالة الأقساط التي لديها مدفوعات مسجلة.',
+          paidInstallmentAmountsNote:
+            'يتم الحفاظ على المبالغ المدفوعة. تُقفل مبالغ الأقساط المدفوعة بالكامل؛ وتحدد الدفعات الجزئية الحد الأدنى.',
           paymentRestrictionsSummary: 'تم تسجيل دفعات. العملة وخطة الدفع مقفلتان.',
         },
         form: {
           cancel: 'إلغاء',
           addInstallment: 'إضافة قسط',
-          customizeInstallments: 'تخصيص الأقساط',
+          customizeInstallments: 'تخصيص الجدول',
           currencyLabel: 'العملة',
           descriptionLabel: 'الوصف',
           descriptionPlaceholder: 'إعادة تصميم الموقع الإلكتروني',
@@ -294,6 +304,8 @@ export const debtResources = {
           installmentPreviewCaption: 'جدول الأقساط المُنشأ',
           installmentPreviewLabel: 'معاينة جدول الدفعات',
           installmentPreviewNumber: 'الدفعة {{number}} من {{count}}',
+          installmentPreviewPaymentCount: '{{count}} دفعات',
+          installmentPreviewTotalSuffix: 'الإجمالي',
           installmentAmountDistributionHelper: 'تُوزّع المبالغ بالتساوي؛ ويشمل القسط الأخير أي فرق ناتج عن التقريب.',
           installmentSummaryLabel: 'ملخص الأقساط',
           installmentScheduleLabel: 'جدول الأقساط',

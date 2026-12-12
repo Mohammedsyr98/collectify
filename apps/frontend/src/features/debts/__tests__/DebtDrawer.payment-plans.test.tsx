@@ -237,6 +237,26 @@ describe('DebtDrawer payment plans', () => {
   });
 
   describe('installment plan / manual schedule', () => {
+    it('calculates the live summary for a 20-row generated manual schedule', async () => {
+      const { drawer, user } = renderDebtDrawer();
+      await user.type(drawer.getByLabelText(debtMessages.form.totalAmountLabel), '2000');
+      await user.click(drawer.getByRole('button', { name: debtMessages.form.installmentsOption }));
+      await user.clear(drawer.getByLabelText(debtMessages.form.firstInstallmentDueDateLabel));
+      await user.type(drawer.getByLabelText(debtMessages.form.firstInstallmentDueDateLabel), '2026-10-01');
+      await user.clear(drawer.getByLabelText(debtMessages.form.installmentCountLabel));
+      await user.type(drawer.getByLabelText(debtMessages.form.installmentCountLabel), '20');
+      await user.click(drawer.getByRole('button', { name: debtMessages.form.customizeInstallments }));
+
+      const amountInputs = Array.from({ length: 20 }, (_, index) =>
+        drawer.getByLabelText(installmentAmountLabel(index + 1)),
+      );
+      expect(amountInputs).toHaveLength(20);
+      amountInputs.forEach((input) => expect(input).toHaveValue('100.00'));
+      const summary = drawer.getByRole('region', { name: debtMessages.form.installmentSummaryLabel });
+      expect(within(summary).getByText(debtMessages.form.scheduleTotalLabel).parentElement).toHaveTextContent('USD 2,000.00');
+      expect(within(summary).getByText(debtMessages.form.amountsMatch)).toBeInTheDocument();
+    });
+
     it('resets customized rows to generated values without leaving manual mode', async () => {
       const { drawer, user } = renderDebtDrawer();
       await user.type(drawer.getByLabelText(debtMessages.form.totalAmountLabel), '100.01');
@@ -268,6 +288,8 @@ describe('DebtDrawer payment plans', () => {
       await user.clear(drawer.getByLabelText(debtMessages.form.installmentCountLabel));
       await user.type(drawer.getByLabelText(debtMessages.form.installmentCountLabel), '3');
 
+      expect(drawer.getByText('3 payments', { exact: false })).toBeInTheDocument();
+      expect(drawer.getByText('USD 100.01', { exact: false })).toBeInTheDocument();
       const preview = drawer.getByRole('table', { name: debtMessages.form.installmentPreviewCaption });
       expect(within(preview).getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
         debtMessages.form.installmentNumberLabel,

@@ -48,9 +48,12 @@ export function InstallmentSchedulePreview({
             {t('debts.form.installmentPreviewLabel')}
           </h3>
           <span className="text-end text-[0.68rem] text-muted-foreground">
+            {t('debts.form.installmentPreviewPaymentCount', {
+              count: schedulePreview.scheduleItems.length,
+            })}{' '}·{' '}
             <bdi dir="ltr" className="font-bold text-foreground">
               {formatCurrencyAmount(totalAmount, currency, locale, 'code')}
-            </bdi>
+            </bdi>{' '}{t('debts.form.installmentPreviewTotalSuffix')}
           </span>
         </div>
         <div className="max-h-[205px] overflow-auto">
