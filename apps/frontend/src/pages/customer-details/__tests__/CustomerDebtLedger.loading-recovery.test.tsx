@@ -68,11 +68,9 @@ describe('CustomerDebtLedger', () => {
 
         expect(debtRegion).toHaveAttribute('aria-busy', 'true');
         expect(within(debtRegion).getAllByTestId('debt-card-skeleton')).toHaveLength(5);
-        expect(within(debtRegion).getByRole('status')).toHaveTextContent(
-          debtMessages.list.loading,
-        );
+        expect(within(debtRegion).getByRole('status')).toHaveTextContent(debtMessages.list.loading);
         expect(
-          screen.getByRole('region', { name: customerMessages.details.payments }),
+          screen.getByRole('region', { name: customerMessages.details.paymentHistory.title }),
         ).toBeInTheDocument();
         expect(within(debtRegion).queryByText(debtMessages.section.empty)).not.toBeInTheDocument();
       } finally {
@@ -122,7 +120,7 @@ describe('CustomerDebtLedger', () => {
         expect(errorState).toHaveTextContent(sharedMessages.errors.genericDescription);
         expect(screen.getByRole('heading', { name: baseCustomer.name })).toBeInTheDocument();
         expect(
-          screen.getByRole('region', { name: customerMessages.details.payments }),
+          screen.getByRole('region', { name: customerMessages.details.paymentHistory.title }),
         ).toBeInTheDocument();
         expect(screen.getByTestId('router-location')).toHaveTextContent(
           `/customers/${baseCustomer.id}?debtPage=2&view=summary`,

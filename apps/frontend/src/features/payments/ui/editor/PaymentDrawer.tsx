@@ -158,9 +158,9 @@ export function PaymentDrawer(props: PaymentDrawerProps) {
           aria-describedby="payment-drawer-description"
           className="fixed inset-y-0 end-0 z-10 grid w-full max-w-[486px] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden border-s border-border bg-card shadow-[var(--shadow-md)]"
           onCloseAutoFocus={(event) => {
-            const focusTarget = returnFocusTarget?.isConnected
+            const focusTarget = returnFocusTarget?.isConnected && !returnFocusTarget.matches(':disabled')
               ? returnFocusTarget
-              : fallbackFocusTarget?.isConnected
+              : fallbackFocusTarget?.isConnected && !fallbackFocusTarget.matches(':disabled')
                 ? fallbackFocusTarget
                 : null;
             if (focusTarget) {

@@ -282,8 +282,7 @@ function renderCustomerDebtRoute(initialEntries: string[]) {
 async function openAndFillDebtDrawer(user: ReturnType<typeof userEvent.setup>) {
   expect(await screen.findByRole('heading', { name: baseCustomer.name })).toBeInTheDocument();
 
-  const debtRegion = screen.getByRole('region', { name: debtMessages.section.title });
-  const addDebtButton = within(debtRegion).getByRole('button', {
+  const addDebtButton = screen.getByRole('button', {
     name: customerMessages.actions.addDebt,
   });
   expect(addDebtButton).toBeEnabled();

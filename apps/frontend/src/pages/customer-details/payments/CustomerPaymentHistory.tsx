@@ -5,11 +5,9 @@ import { useTranslation } from 'react-i18next';
 import type { PaymentHistoryItem } from '@collectify/contracts';
 
 import { useCustomerPaymentHistoryQuery } from '@/entities/customer';
-import {
-  formatCurrencyAmount,
-  formatDateOnly,
-  useLocalization,
-} from '@/shared/localization';
+import { AnchoredMenu } from '@/shared/ui/anchored-menu';
+import { formatDateOnly, useLocalization } from '@/shared/localization';
+import { formatCustomerDetailsAmount } from '../formatCustomerDetailsAmount';
 
 const paymentSkeletonRows = Array.from({ length: 3 }, (_, index) => index);
 
@@ -39,15 +37,22 @@ export function CustomerPaymentHistory({
       aria-busy={
         historyQuery.isPending || historyQuery.isFetchingNextPage || isInitialRetry || undefined
       }
-      aria-label={t('customers.details.payments')}
-      className="grid min-h-[190px] content-start gap-4 rounded-md border border-border bg-card p-4"
+      aria-labelledby="customer-payment-history-label"
+      className="customer-history rounded-md border border-border bg-card"
     >
       <h2
-        className="m-0 text-[0.95rem] font-black tracking-normal"
+        className="customer-section-heading"
         ref={headingRef}
         tabIndex={-1}
       >
-        {t('customers.details.payments')}
+        <span id="customer-payment-history-label">
+          {t('customers.details.paymentHistory.title')}
+        </span>
+        {historyQuery.data ? (
+          <span className="customer-history-count">
+            {t('customers.details.paymentHistory.loadedCount', { count: items.length })}
+          </span>
+        ) : null}
       </h2>
 
       {historyQuery.isPending ? (
@@ -102,24 +107,39 @@ export function CustomerPaymentHistory({
         </div>
       ) : (
         <>
-          <ol className="m-0 grid list-none gap-3 p-0">
-            {items.map((payment) => (
-              <PaymentHistoryRow
-                key={payment.id}
-                locale={locale}
-                onDeletePayment={(selectedPayment, trigger) =>
-                  onDeletePayment(selectedPayment, trigger, headingRef.current)
-                }
-                onEditPayment={onEditPayment}
-                payment={payment}
-              />
-            ))}
-          </ol>
-          <footer className="flex flex-wrap items-center justify-between gap-3">
-            <p
-              aria-live="polite"
-              className="m-0 text-[0.76rem] font-bold text-muted-foreground"
-            >
+          <div className="customer-history-scroll">
+            <table className="customer-history-table">
+              <thead>
+                <tr>
+                  <th scope="col">{t('customers.details.historyDate')}</th>
+                  <th scope="col">{t('customers.details.historyDebt')}</th>
+                  <th scope="col">{t('customers.details.historyPayment')}</th>
+                  <th scope="col">{t('customers.details.historyNote')}</th>
+                  <th className="text-end" scope="col">
+                    {t('customers.details.historyAmount')}
+                  </th>
+                  <th className="text-end" scope="col">
+                    {t('customers.details.historyActions')}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((payment) => (
+                  <PaymentHistoryRow
+                    key={payment.id}
+                    locale={locale}
+                    onDeletePayment={(selectedPayment, trigger) =>
+                      onDeletePayment(selectedPayment, trigger, headingRef.current)
+                    }
+                    onEditPayment={onEditPayment}
+                    payment={payment}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <footer className="customer-history-footer">
+            <p aria-live="polite" className="m-0 text-[0.76rem] font-bold text-muted-foreground">
               {t('customers.details.paymentHistory.showing', {
                 shown: items.length,
                 total: totalItems,
@@ -131,15 +151,12 @@ export function CustomerPaymentHistory({
               ) : null}
             </p>
             {historyQuery.isFetchNextPageError ? (
-              <div
-                className="flex flex-wrap items-center justify-end gap-2"
-                role="alert"
-              >
+              <div className="flex flex-wrap items-center justify-end gap-2" role="alert">
                 <span className="text-[0.76rem] font-bold text-destructive">
                   {t('customers.details.paymentHistory.loadOlderError')}
                 </span>
                 <button
-                  className="rounded-[5px] border border-border bg-card px-3 py-2 text-[0.78rem] font-extrabold text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                  className="customer-history-load-more rounded-[5px] border border-border bg-card px-3 py-2 text-[0.68rem] font-semibold text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                   disabled={historyQuery.isFetchingNextPage}
                   onClick={() => {
                     void historyQuery.fetchNextPage();
@@ -151,15 +168,10 @@ export function CustomerPaymentHistory({
               </div>
             ) : (
               <button
-                aria-disabled={
-                  historyQuery.isFetchingNextPage || !historyQuery.hasNextPage
-                }
-                className="rounded-[5px] border border-border bg-card px-3 py-2 text-[0.78rem] font-extrabold text-foreground aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+                aria-disabled={historyQuery.isFetchingNextPage || !historyQuery.hasNextPage}
+                className="customer-history-load-more rounded-[5px] border border-border bg-card px-3 py-2 text-[0.68rem] font-semibold text-foreground aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                 onClick={() => {
-                  if (
-                    historyQuery.isFetchingNextPage ||
-                    !historyQuery.hasNextPage
-                  ) {
+                  if (historyQuery.isFetchingNextPage || !historyQuery.hasNextPage) {
                     return;
                   }
 
@@ -197,56 +209,59 @@ function PaymentHistoryRow({
   const { t } = useTranslation();
 
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 rounded-[5px] border border-border bg-background p-3">
-      <div className="grid min-w-0 gap-2">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <bdi className="text-[1rem] font-black" dir="ltr">
-            {formatCurrencyAmount(payment.amount, payment.currency, locale)}
-          </bdi>
-          <time
-            className="text-[0.75rem] font-bold text-muted-foreground"
-            dateTime={payment.paymentDate}
-          >
-            {formatDateOnly(payment.paymentDate, locale)}
-          </time>
-        </div>
-        <div className="grid gap-1">
-          <span className="truncate text-[0.86rem] font-extrabold">
-            {payment.debtDescription}
-          </span>
-          <span className="text-[0.75rem] font-bold text-muted-foreground">
-            {payment.plan.type === 'onePayment'
-              ? t('customers.details.paymentHistory.onePayment')
-              : t('customers.details.paymentHistory.installment', {
-                  position: payment.plan.position,
-                  total: payment.plan.total,
-                })}
-          </span>
-          {payment.note ? (
-            <p className="m-0 break-words whitespace-pre-wrap text-[0.78rem] text-muted-foreground">
-              {payment.note}
-            </p>
-          ) : null}
-        </div>
-      </div>
-      <div className="flex items-start gap-1">
-        <button
-          aria-label={t('customers.details.paymentHistory.editPayment')}
-          className="inline-flex min-h-9 min-w-9 items-center justify-center self-start rounded-[5px] border border-border bg-card text-muted-foreground transition hover:bg-muted hover:text-foreground"
-          onClick={(event) => onEditPayment(payment, event.currentTarget)}
-          type="button"
-        >
-          <Pencil aria-hidden="true" size={15} strokeWidth={2.5} />
-        </button>
-        <button
-          aria-label={t('customers.details.paymentHistory.deletePayment')}
-          className="inline-flex min-h-9 min-w-9 items-center justify-center self-start rounded-[5px] border border-border bg-card text-muted-foreground transition hover:bg-muted hover:text-foreground"
-          onClick={(event) => onDeletePayment(payment, event.currentTarget)}
-          type="button"
-        >
-          <Trash2 aria-hidden="true" size={15} strokeWidth={2.5} />
-        </button>
-      </div>
-    </li>
+    <tr className="customer-history-row">
+      <td>
+        <time dateTime={payment.paymentDate}>{formatDateOnly(payment.paymentDate, locale)}</time>
+      </td>
+      <td>
+        <span className="customer-history-debt" title={payment.debtDescription}>
+          {payment.debtDescription}
+        </span>
+      </td>
+      <td>
+        <span className="text-muted-foreground">
+          {payment.plan.type === 'onePayment'
+            ? t('customers.details.paymentHistory.onePayment')
+            : t('customers.details.paymentHistory.installment', {
+                position: payment.plan.position,
+                total: payment.plan.total,
+              })}
+        </span>
+      </td>
+      <td className="customer-history-note">{payment.note || '—'}</td>
+      <td className="text-end">
+        <bdi className="customer-money-cell" dir="ltr">
+          {formatCustomerDetailsAmount(payment.amount, payment.currency, locale)}
+        </bdi>
+      </td>
+      <td className="text-end">
+        <AnchoredMenu
+          items={[
+            {
+              icon: <Pencil aria-hidden="true" size={14} />,
+              id: 'edit-payment',
+              label: t('customers.details.paymentHistory.editPayment'),
+              onSelect: (trigger) => {
+                if (trigger) onEditPayment(payment, trigger);
+              },
+            },
+            {
+              icon: <Trash2 aria-hidden="true" size={14} />,
+              id: 'delete-payment',
+              label: t('customers.details.paymentHistory.deletePayment'),
+              onSelect: (trigger) => {
+                if (trigger) onDeletePayment(payment, trigger);
+              },
+            },
+          ]}
+          menuLabel={t('customers.details.paymentHistory.actionsFor', {
+            debtDescription: payment.debtDescription,
+          })}
+          triggerLabel={t('customers.details.paymentHistory.openActionsFor', {
+            debtDescription: payment.debtDescription,
+          })}
+        />
+      </td>
+    </tr>
   );
 }

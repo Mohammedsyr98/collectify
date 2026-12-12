@@ -16,9 +16,7 @@ describe('CustomerPaymentHistory', () => {
   beforeEach(() => {
     resetCustomerTestEnvironment();
     server.use(
-      http.get(`${getBackendUrl()}/customers/:customerId`, () =>
-        HttpResponse.json(baseCustomer),
-      ),
+      http.get(`${getBackendUrl()}/customers/:customerId`, () => HttpResponse.json(baseCustomer)),
       http.get(`${getBackendUrl()}/customers/:customerId/debts`, () =>
         HttpResponse.json(emptyDebtList),
       ),
@@ -55,10 +53,12 @@ describe('CustomerPaymentHistory', () => {
   it('shows received payment details in the customer Payments section', async () => {
     renderCustomerRoutes([`/customers/${baseCustomer.id}`]);
 
-    const payments = await screen.findByRole('region', { name: 'Payments' });
-    const row = await within(payments).findByRole('listitem');
+    const payments = await screen.findByRole('region', { name: 'Payment history' });
+    const row = (await within(payments).findAllByRole('row')).find((candidate) =>
+      candidate.querySelector('td'),
+    )!;
 
-    expect(row).toHaveTextContent('$25.00');
+    expect(row).toHaveTextContent('USD 25.00');
     expect(row).toHaveTextContent('October 20, 2026');
     expect(row).toHaveTextContent('Office equipment');
     expect(row).toHaveTextContent('Installment 2 of 4');
@@ -100,8 +100,10 @@ describe('CustomerPaymentHistory', () => {
 
     renderCustomerRoutes([`/customers/${baseCustomer.id}`]);
 
-    const payments = await screen.findByRole('region', { name: 'Ödemeler' });
-    const row = await within(payments).findByRole('listitem');
+    const payments = await screen.findByRole('region', { name: 'Ödeme geçmişi' });
+    const row = (await within(payments).findAllByRole('row')).find((candidate) =>
+      candidate.querySelector('td'),
+    )!;
 
     expect(row).toHaveTextContent('5 taksitten 3.');
   });
@@ -139,8 +141,10 @@ describe('CustomerPaymentHistory', () => {
 
     renderCustomerRoutes([`/customers/${baseCustomer.id}`]);
 
-    const payments = await screen.findByRole('region', { name: 'الدفعات' });
-    const row = await within(payments).findByRole('listitem');
+    const payments = await screen.findByRole('region', { name: 'سجل المدفوعات' });
+    const row = (await within(payments).findAllByRole('row')).find((candidate) =>
+      candidate.querySelector('td'),
+    )!;
     const isolatedAmount = row.querySelector('bdi');
 
     expect(document.documentElement).toHaveAttribute('lang', 'ar');

@@ -1,6 +1,7 @@
-import { CreditCard, Pencil, Plus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CreditCard, Pencil, Plus } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 
 import {
   customerApiErrorCode,
@@ -18,10 +19,12 @@ import { useCustomerEditor } from '@/features/customers';
 import { usePaymentDeleter, usePaymentDialog } from '@/features/payments';
 import { ErrorStatePage } from '@/shared/ui/error';
 import { LoadingScreen } from '@/shared/ui/loading';
+import { useLocalization } from '@/shared/localization';
 
 import { CustomerDebtLedger } from './ledger/CustomerDebtLedger';
 import { CustomerPaymentHistory } from './payments/CustomerPaymentHistory';
 import { CustomerFinancialSummary } from './CustomerFinancialSummary';
+import './customerDetails.css';
 
 export function CustomerDetailsPage({ defaultCurrency }: { defaultCurrency: Currency }) {
   const { customerId } = useParams();
@@ -86,18 +89,33 @@ function CustomerDetailsContent({
   onEditCustomer: (trigger: HTMLButtonElement) => void;
 }) {
   const { t } = useTranslation();
+  const { metadata } = useLocalization();
+  const BackIcon = metadata.direction === 'rtl' ? ArrowRight : ArrowLeft;
   const debtCreator = useDebtCreator({
     customerId: customer.id,
     defaultCurrency,
   });
+  const addDebtButtonRef = useRef<HTMLButtonElement>(null);
   const paymentDialog = usePaymentDialog({
     customerId: customer.id,
     customerName: customer.name,
+    fallbackFocusTargetRef: addDebtButtonRef,
   });
   const paymentDeleter = usePaymentDeleter({ customerId: customer.id });
   const hasEligiblePayment = customer.financialSummary.some(
     ({ remainingAmount }) => parseMoney(remainingAmount) > 0,
   );
+  const paymentDialogWasOpenRef = useRef(false);
+
+  useEffect(() => {
+    const paymentDialogIsOpen = Boolean(paymentDialog.dialog);
+
+    if (paymentDialogWasOpenRef.current && !paymentDialogIsOpen && !hasEligiblePayment) {
+      addDebtButtonRef.current?.focus();
+    }
+
+    paymentDialogWasOpenRef.current = paymentDialogIsOpen;
+  }, [hasEligiblePayment, paymentDialog.dialog]);
 
   const openPaymentRecording = (trigger: HTMLElement) => {
     paymentDialog.openForRecord(undefined, trigger);
@@ -123,21 +141,31 @@ function CustomerDetailsContent({
     <>
       <main
         aria-label={customer.name}
-        className="min-h-screen flex-1 bg-background p-6 text-foreground"
+        className="customer-details-page min-h-screen flex-1 bg-background text-foreground"
       >
-        <div className="mx-auto grid w-full max-w-6xl gap-6">
-          <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
-            <div className="grid gap-2">
-              <h1 className="m-0 text-[1.8rem] font-black leading-tight tracking-normal">
+        <div className="customer-details-content mx-auto grid w-full max-w-[1270px] gap-3">
+          <Link className="customer-back-link" to="/customers">
+            <BackIcon aria-hidden="true" size={12} />
+            <span>{t('customers.details.backToCustomers')}</span>
+          </Link>
+          <header className="customer-details-header flex flex-wrap items-center justify-between gap-4">
+            <div className="customer-details-identity min-w-0">
+              <h1 className="m-0 font-serif text-[2.25rem] font-medium leading-tight tracking-tight">
                 {customer.name}
               </h1>
-              <p className="m-0 inline-flex w-fit rounded-[5px] bg-muted px-2.5 py-1 text-[0.72rem] font-black text-muted-foreground">
-                {t('customers.details.code')}: {customer.code}
-              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.7rem] text-muted-foreground">
+                <span className="rounded-[3px] bg-muted px-2 py-1 text-[0.62rem] font-bold">
+                  <bdi dir="ltr">{customer.code}</bdi>
+                </span>
+                <a className="no-underline hover:underline" href={`tel:${customer.phoneNumber}`}>
+                  <bdi dir="ltr">{customer.phoneNumber}</bdi>
+                </a>
+                <span>{customer.address ?? t('customers.details.noAddress')}</span>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               <button
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-[5px] border border-border bg-card px-4 text-[0.8rem] font-extrabold text-foreground transition duration-150 hover:bg-muted"
+                className="customer-quiet-button inline-flex min-h-9 items-center justify-center gap-2 rounded-[5px] border border-border bg-card px-3 text-[0.78rem] font-semibold text-foreground transition duration-150 hover:bg-muted"
                 onClick={(event) => onEditCustomer(event.currentTarget)}
                 type="button"
               >
@@ -145,59 +173,44 @@ function CustomerDetailsContent({
                 {t('customers.actions.edit')}
               </button>
               <button
-                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-[5px] border border-border bg-card px-4 text-[0.8rem] font-extrabold text-foreground transition duration-150 hover:bg-muted"
+                className="customer-quiet-button inline-flex min-h-9 items-center justify-center gap-2 rounded-[5px] border border-border bg-card px-3 text-[0.78rem] font-semibold text-foreground transition duration-150 hover:bg-muted"
+                onClick={(event) => openDebtCreation(event.currentTarget)}
+                ref={addDebtButtonRef}
+                type="button"
+              >
+                <Plus aria-hidden="true" size={16} strokeWidth={2.6} />
+                {t('customers.actions.addDebt')}
+              </button>
+              <button
+                className="customer-primary-action inline-flex min-h-9 items-center justify-center gap-2 rounded-[5px] border border-primary bg-primary px-3 text-[0.78rem] font-semibold text-primary-foreground transition duration-150 hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={!hasEligiblePayment}
                 onClick={(event) => {
-                  if (hasEligiblePayment) {
-                    openPaymentRecording(event.currentTarget);
-                  } else {
-                    openDebtCreation(event.currentTarget);
-                  }
+                  openPaymentRecording(event.currentTarget);
                 }}
                 type="button"
               >
-                {hasEligiblePayment ? (
-                  <CreditCard aria-hidden="true" size={16} strokeWidth={2.6} />
-                ) : (
-                  <Plus aria-hidden="true" size={16} strokeWidth={2.6} />
-                )}
-                {t(
-                  hasEligiblePayment
-                    ? 'customers.actions.recordPayment'
-                    : 'customers.actions.addDebt',
-                )}
+                <CreditCard aria-hidden="true" size={16} strokeWidth={2.6} />
+                {t('customers.actions.recordPayment')}
               </button>
             </div>
           </header>
 
-          <section className="grid gap-4 lg:grid-cols-[1fr_1.1fr]">
-            <div className="grid gap-3 rounded-md border border-border bg-card p-4">
-              <InfoRow label={t('customers.details.phoneNumber')} value={customer.phoneNumber} />
-              <InfoRow
-                label={t('customers.details.address')}
-                value={customer.address ?? t('customers.details.noAddress')}
-              />
-            </div>
-
-            <CustomerFinancialSummary summaries={customer.financialSummary} />
-          </section>
-
-          <section className="grid gap-4 lg:grid-cols-2">
-            <CustomerDebtLedger
-              customerId={customer.id}
-              onAddDebt={openDebtCreation}
-              onRecordPayment={openPaymentRecordingForScheduleItem}
-            />
-            <CustomerPaymentHistory
-              customerId={customer.id}
-              onDeletePayment={(payment, trigger, historyHeading) =>
-                paymentDeleter.open(payment, {
-                  returnFocusTarget: trigger,
-                  afterDelete: historyHeading,
-                })
-              }
-              onEditPayment={openPaymentCorrection}
-            />
-          </section>
+          <CustomerFinancialSummary summaries={customer.financialSummary} />
+          <CustomerDebtLedger
+            customerId={customer.id}
+            addDebtButtonRef={addDebtButtonRef}
+            onRecordPayment={openPaymentRecordingForScheduleItem}
+          />
+          <CustomerPaymentHistory
+            customerId={customer.id}
+            onDeletePayment={(payment, trigger, historyHeading) =>
+              paymentDeleter.open(payment, {
+                returnFocusTarget: trigger,
+                afterDelete: historyHeading,
+              })
+            }
+            onEditPayment={openPaymentCorrection}
+          />
         </div>
       </main>
 
@@ -205,14 +218,5 @@ function CustomerDetailsContent({
       {paymentDeleter.dialog}
       {debtCreator.dialog}
     </>
-  );
-}
-
-function InfoRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="grid gap-1">
-      <span className="text-[0.68rem] font-black text-muted-foreground">{label}</span>
-      <span className="text-[0.88rem] font-bold">{value}</span>
-    </div>
   );
 }

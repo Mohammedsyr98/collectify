@@ -53,13 +53,10 @@ describe('CustomerDebtLedger', () => {
 
       const debtCard = await getDebtCard('Website redesign');
 
-      expect(within(debtCard).getAllByText('$125.50')).toHaveLength(2);
+      expect(within(debtCard).getAllByText('USD 125.50')).toHaveLength(2);
       expect(within(debtCard).getByText(debtMessages.card.onePayment)).toBeInTheDocument();
       expect(within(debtCard).getByText(debtMessages.card.upcoming)).toBeInTheDocument();
-      expect(within(debtCard).getByText(debtMessages.card.paid)).toBeInTheDocument();
-      expect(within(debtCard).getByText('$0.00')).toBeInTheDocument();
-      expect(within(debtCard).getByText(debtMessages.card.remaining)).toBeInTheDocument();
-      expect(within(debtCard).getByText(debtMessages.card.dueDate)).toBeInTheDocument();
+      expect(within(debtCard).getByText('USD 0.00')).toBeInTheDocument();
       expect(within(debtCard).getByText('September 30, 2026')).toBeInTheDocument();
       expect(within(debtCard).queryByText(debtMessages.card.dueToday)).not.toBeInTheDocument();
       expect(within(debtCard).queryByText(debtMessages.card.overdue)).not.toBeInTheDocument();
@@ -135,19 +132,11 @@ describe('CustomerDebtLedger', () => {
       expect(
         within(debtCard).getByText(debtMessages.card.installmentCount.replace('{{count}}', '4')),
       ).toBeInTheDocument();
-      expect(
-        within(debtCard).getByText(
-          debtMessages.card.overdueInstallmentCount.replace('{{count}}', '2'),
-        ),
-      ).toBeInTheDocument();
-      expect(
-        within(debtCard).getByText(
-          debtMessages.card.dueTodayInstallmentCount.replace('{{count}}', '1'),
-        ),
-      ).toBeInTheDocument();
+      expect(within(debtCard).getByText(debtMessages.card.overdue)).toBeInTheDocument();
+      expect(within(debtCard).queryByText(debtMessages.card.dueToday)).not.toBeInTheDocument();
       expect(within(debtCard).queryByText(debtMessages.card.upcoming)).not.toBeInTheDocument();
       expect(within(debtCard).queryByText('Next installment')).not.toBeInTheDocument();
-      expect(within(debtCard).queryByText('$50.00')).not.toBeInTheDocument();
+      expect(within(debtCard).queryByText('USD 50.00')).not.toBeInTheDocument();
     });
 
     it('expands an installment card into ordered read-only schedule rows', async () => {
@@ -161,7 +150,7 @@ describe('CustomerDebtLedger', () => {
 
       expect(expandButton).toHaveAttribute('aria-expanded', 'false');
       expect(
-        within(debtCard).queryByRole('region', {
+        screen.queryByRole('region', {
           name: debtMessages.card.installmentScheduleLabel.replace(
             '{{description}}',
             'Website redesign installments',
@@ -172,24 +161,30 @@ describe('CustomerDebtLedger', () => {
       await user.click(expandButton);
 
       expect(expandButton).toHaveAttribute('aria-expanded', 'true');
-      const schedule = within(debtCard).getByRole('region', {
+      const schedule = screen.getByRole('region', {
         name: debtMessages.card.installmentScheduleLabel.replace(
           '{{description}}',
           'Website redesign installments',
         ),
       });
       expect(expandButton).toHaveAttribute('aria-controls', schedule.id);
-      const rows = within(schedule).getAllByRole('listitem');
+      expect(within(debtCard).getAllByRole('cell')).toHaveLength(7);
+      const expandedRow = schedule.closest('[role="row"]');
+      expect(expandedRow).not.toBe(debtCard);
+      expect(expandedRow?.querySelectorAll(':scope > [role="cell"]')).toHaveLength(1);
+      const rows = within(schedule)
+        .getAllByRole('row')
+        .filter((row) => row.querySelector('[role="cell"]'));
 
       expect(rows).toHaveLength(4);
-      expect(rows[0]).toHaveTextContent('$20.00');
+      expect(rows[0]).toHaveTextContent('USD 20.00');
       expect(rows[0]).toHaveTextContent(debtMessages.card.overdue);
-      expect(rows[1]).toHaveTextContent('$30.00');
+      expect(rows[1]).toHaveTextContent('USD 30.00');
       expect(rows[1]).toHaveTextContent(debtMessages.card.overdue);
-      expect(rows[2]).toHaveTextContent('$25.00');
+      expect(rows[2]).toHaveTextContent('USD 25.00');
       expect(rows[2]).toHaveTextContent(debtMessages.card.dueToday);
-      expect(rows[3]).toHaveTextContent('$25.00');
-      expect(rows[3]).toHaveTextContent(debtMessages.card.upcoming);
+      expect(rows[3]).toHaveTextContent('USD 25.00');
+      expect(rows[3]).not.toHaveTextContent(debtMessages.card.upcoming);
       expect(within(schedule).queryByRole('textbox')).not.toBeInTheDocument();
 
       await user.click(
@@ -198,7 +193,7 @@ describe('CustomerDebtLedger', () => {
 
       expect(expandButton).toHaveAttribute('aria-expanded', 'false');
       expect(
-        within(debtCard).queryByRole('region', {
+        screen.queryByRole('region', {
           name: debtMessages.card.installmentScheduleLabel.replace(
             '{{description}}',
             'Website redesign installments',
@@ -228,7 +223,7 @@ describe('CustomerDebtLedger', () => {
 
         expect(progressBars).toHaveLength(1);
         expect(progressBars[0]).toHaveAccessibleName(`Payment progress for ${description}`);
-        expect(progressBars[0]).toHaveAttribute('aria-valuenow', '0');
+        expect(progressBars[0]).toHaveAttribute('value', '0');
       },
     );
 
@@ -309,13 +304,10 @@ describe('CustomerDebtLedger', () => {
       renderLedger([overdueDebt]);
 
       const debtCard = await getDebtCard('Website redesign');
-      const localizedAmount = new Intl.NumberFormat('ar', {
-        currency: 'USD',
-        currencyDisplay: 'symbol',
+      const localizedAmount = `USD ${new Intl.NumberFormat('ar', {
         maximumFractionDigits: 2,
         minimumFractionDigits: 2,
-        style: 'currency',
-      }).format(125.5);
+      }).format(125.5)}`;
       const localizedDueDate = new Intl.DateTimeFormat('ar', {
         dateStyle: 'long',
         timeZone: 'UTC',
@@ -325,8 +317,7 @@ describe('CustomerDebtLedger', () => {
       expect(within(debtCard).getByText(messages.onePayment)).toBeInTheDocument();
       expect(within(debtCard).getByText(localizedDueDate)).toBeInTheDocument();
       expect(within(debtCard).getByText(messages.overdue)).toBeInTheDocument();
-      expect(within(debtCard).getByText(messages.paid)).toBeInTheDocument();
-      expect(within(debtCard).getByText(messages.remaining)).toBeInTheDocument();
+      expect(within(debtCard).getByRole('progressbar')).toHaveAttribute('aria-valuetext');
 
       const isolatedAmount = debtCard.querySelector('bdi[dir="ltr"]');
 
@@ -365,7 +356,7 @@ describe('CustomerDebtLedger', () => {
       const debtCard = await getDebtCard('Website redesign installments');
       await user.click(within(debtCard).getByRole('button', { name: messages.viewInstallments }));
 
-      const schedule = within(debtCard).getByRole('region', {
+      const schedule = screen.getByRole('region', {
         name: messages.installmentScheduleLabel.replace(
           '{{description}}',
           'Website redesign installments',

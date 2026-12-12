@@ -53,9 +53,7 @@ describe('CustomerDetailsPage payment deletion', () => {
   it('opens the deletion dialog for the payment whose history action was clicked', async () => {
     const user = userEvent.setup();
     server.use(
-      http.get(`${getBackendUrl()}/customers/:customerId`, () =>
-        HttpResponse.json(baseCustomer),
-      ),
+      http.get(`${getBackendUrl()}/customers/:customerId`, () => HttpResponse.json(baseCustomer)),
       http.get(`${getBackendUrl()}/customers/:customerId/debts`, () =>
         HttpResponse.json(emptyDebtList),
       ),
@@ -72,11 +70,18 @@ describe('CustomerDetailsPage payment deletion', () => {
     renderCustomerRoutes([`/customers/${baseCustomer.id}`]);
 
     const history = await screen.findByRole('region', {
-      name: customerDetailsResources.en.common.customers.details.payments,
+      name: customerDetailsResources.en.common.customers.details.paymentHistory.title,
     });
-    const rows = await within(history).findAllByRole('listitem');
+    const rows = (await within(history).findAllByRole('row')).filter((row) =>
+      row.querySelector('td'),
+    );
     await user.click(
       within(rows[1]!).getByRole('button', {
+        name: 'Open actions for payment on Office equipment',
+      }),
+    );
+    await user.click(
+      screen.getByRole('menuitem', {
         name: customerDetailsResources.en.common.customers.details.paymentHistory.deletePayment,
       }),
     );

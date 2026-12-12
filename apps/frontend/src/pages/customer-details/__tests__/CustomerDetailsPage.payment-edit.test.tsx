@@ -40,9 +40,7 @@ describe('CustomerDetailsPage payment editing', () => {
   beforeEach(() => {
     resetCustomerTestEnvironment();
     server.use(
-      http.get(`${getBackendUrl()}/customers/:customerId`, () =>
-        HttpResponse.json(baseCustomer),
-      ),
+      http.get(`${getBackendUrl()}/customers/:customerId`, () => HttpResponse.json(baseCustomer)),
       http.get(`${getBackendUrl()}/customers/:customerId/debts`, () =>
         HttpResponse.json({
           items: [],
@@ -110,10 +108,12 @@ describe('CustomerDetailsPage payment editing', () => {
     );
 
     renderCustomerRoutes([`/customers/${baseCustomer.id}`]);
-    const editButton = await screen.findByRole('button', {
-      name: 'Edit payment',
-    });
-    await user.click(editButton);
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Open actions for payment on Office equipment',
+      }),
+    );
+    await user.click(await screen.findByRole('menuitem', { name: 'Edit payment' }));
 
     const drawer = await screen.findByRole('dialog', { name: messages.drawer.editTitle });
     const amountInput = within(drawer).getByLabelText(messages.drawer.correctedAmountLabel);
@@ -121,17 +121,21 @@ describe('CustomerDetailsPage payment editing', () => {
     await user.type(amountInput, '35.00');
     await user.click(within(drawer).getByRole('button', { name: messages.drawer.saveCorrection }));
 
-    await waitFor(() => expect(receivedBody).toEqual({
-      targetScheduleItemId: payment.scheduleItemId,
-      amount: '35.00',
-      paymentDate: '2026-10-20',
-      note: 'Original note',
-      expectedSourceDebtVersion: 4,
-    }));
     await waitFor(() =>
-      expect(screen.queryByRole('dialog', { name: messages.drawer.editTitle })).not.toBeInTheDocument(),
+      expect(receivedBody).toEqual({
+        targetScheduleItemId: payment.scheduleItemId,
+        amount: '35.00',
+        paymentDate: '2026-10-20',
+        note: 'Original note',
+        expectedSourceDebtVersion: 4,
+      }),
     );
-    expect(await screen.findByText('$35.00')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: messages.drawer.editTitle }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(await screen.findByText('USD 35.00')).toBeInTheDocument();
   });
 
   it('shows a conflict toast, keeps the draft, and re-enables save', async () => {
@@ -146,21 +150,24 @@ describe('CustomerDetailsPage payment editing', () => {
           nextCursor: null,
         }),
       ),
-      http.put(
-        `${getBackendUrl()}/customers/:customerId/payments/:paymentId`,
-        () =>
-          HttpResponse.json(
-            {
-              code: paymentApiErrorCode.paymentDebtVersionConflict,
-              message: 'Debt changed.',
-            },
-            { status: 409 },
-          ),
+      http.put(`${getBackendUrl()}/customers/:customerId/payments/:paymentId`, () =>
+        HttpResponse.json(
+          {
+            code: paymentApiErrorCode.paymentDebtVersionConflict,
+            message: 'Debt changed.',
+          },
+          { status: 409 },
+        ),
       ),
     );
 
     renderCustomerRoutes([`/customers/${baseCustomer.id}`]);
-    await user.click(await screen.findByRole('button', { name: 'Edit payment' }));
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Open actions for payment on Office equipment',
+      }),
+    );
+    await user.click(await screen.findByRole('menuitem', { name: 'Edit payment' }));
     const drawer = await screen.findByRole('dialog', { name: messages.drawer.editTitle });
     const amountInput = within(drawer).getByLabelText(messages.drawer.correctedAmountLabel);
     await user.clear(amountInput);
@@ -175,6 +182,8 @@ describe('CustomerDetailsPage payment editing', () => {
       messages.errors[paymentApiErrorCode.paymentDebtVersionConflict],
     );
     expect(amountInput).toHaveValue('36.00');
-    expect(within(drawer).getByRole('button', { name: messages.drawer.saveCorrection })).toBeEnabled();
+    expect(
+      within(drawer).getByRole('button', { name: messages.drawer.saveCorrection }),
+    ).toBeEnabled();
   });
 });

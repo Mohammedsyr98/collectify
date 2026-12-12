@@ -44,7 +44,7 @@ describe('CustomerDetailsPage debt actions', () => {
     cleanup();
   });
 
-  it('opens Add debt from either customer action and restores focus to the trigger', async () => {
+  it('opens Add debt from the customer header action and restores focus to the trigger', async () => {
     const user = userEvent.setup();
 
     server.use(
@@ -53,15 +53,7 @@ describe('CustomerDetailsPage debt actions', () => {
 
     renderCustomerRoutes([`/customers/${baseCustomer.id}`]);
 
-    const headerAddDebtButton = (
-      await screen.findAllByRole('button', {
-        name: customerMessages.actions.addDebt,
-      })
-    )[0]!;
-    const debtSection = await screen.findByRole('region', {
-      name: debtMessages.section.title,
-    });
-    const ledgerAddDebtButton = within(debtSection).getByRole('button', {
+    const headerAddDebtButton = await screen.findByRole('button', {
       name: customerMessages.actions.addDebt,
     });
 
@@ -71,13 +63,6 @@ describe('CustomerDetailsPage debt actions', () => {
     ).toBeInTheDocument();
     await user.keyboard('{Escape}');
     await waitFor(() => expect(headerAddDebtButton).toHaveFocus());
-
-    await user.click(ledgerAddDebtButton);
-    expect(
-      await screen.findByRole('dialog', { name: debtMessages.drawer.createTitle }),
-    ).toBeInTheDocument();
-    await user.keyboard('{Escape}');
-    await waitFor(() => expect(ledgerAddDebtButton).toHaveFocus());
   });
 
   it('deletes the confirmed debt and refreshes customer views', async () => {
@@ -441,13 +426,13 @@ describe('CustomerDetailsPage debt actions', () => {
     await screen.findByRole('heading', { name: updatedDebt.description });
     const updatedDebtCard = getDebtCard(updatedDebt.description);
 
-    expect(updatedDebtCard).toHaveTextContent('€275.70');
+    expect(updatedDebtCard).toHaveTextContent('EUR 275.70');
     expect(within(updatedDebtCard).getByRole('time')).toHaveAttribute('datetime', '2026-10-15');
 
     const summary = await screen.findByRole('region', {
       name: customerMessages.details.financialSummary,
     });
-    expect(summary).toHaveTextContent('€275.70');
+    expect(summary).toHaveTextContent('EUR 275.70');
 
     await user.click(screen.getByRole('button', { name: 'Go back' }));
     expect(await screen.findByRole('cell', { name: baseCustomer.name })).toBeInTheDocument();
