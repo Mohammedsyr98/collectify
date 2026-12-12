@@ -1,4 +1,4 @@
-import { CreditCard, Pencil, Plus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CreditCard, Pencil, Plus } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -19,6 +19,7 @@ import { useCustomerEditor } from '@/features/customers';
 import { usePaymentDeleter, usePaymentDialog } from '@/features/payments';
 import { ErrorStatePage } from '@/shared/ui/error';
 import { LoadingScreen } from '@/shared/ui/loading';
+import { useLocalization } from '@/shared/localization';
 
 import { CustomerDebtLedger } from './ledger/CustomerDebtLedger';
 import { CustomerPaymentHistory } from './payments/CustomerPaymentHistory';
@@ -88,6 +89,8 @@ function CustomerDetailsContent({
   onEditCustomer: (trigger: HTMLButtonElement) => void;
 }) {
   const { t } = useTranslation();
+  const { metadata } = useLocalization();
+  const BackIcon = metadata.direction === 'rtl' ? ArrowRight : ArrowLeft;
   const debtCreator = useDebtCreator({
     customerId: customer.id,
     defaultCurrency,
@@ -142,7 +145,8 @@ function CustomerDetailsContent({
       >
         <div className="customer-details-content mx-auto grid w-full max-w-[1270px] gap-3">
           <Link className="customer-back-link" to="/customers">
-            ← <span>{t('customers.details.backToCustomers')}</span>
+            <BackIcon aria-hidden="true" size={12} />
+            <span>{t('customers.details.backToCustomers')}</span>
           </Link>
           <header className="customer-details-header flex flex-wrap items-center justify-between gap-4">
             <div className="customer-details-identity min-w-0">
@@ -151,10 +155,10 @@ function CustomerDetailsContent({
               </h1>
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.7rem] text-muted-foreground">
                 <span className="rounded-[3px] bg-muted px-2 py-1 text-[0.62rem] font-bold">
-                  {customer.code}
+                  <bdi dir="ltr">{customer.code}</bdi>
                 </span>
                 <a className="no-underline hover:underline" href={`tel:${customer.phoneNumber}`}>
-                  {customer.phoneNumber}
+                  <bdi dir="ltr">{customer.phoneNumber}</bdi>
                 </a>
                 <span>{customer.address ?? t('customers.details.noAddress')}</span>
               </div>
