@@ -206,6 +206,26 @@ describe('DebtDrawer payment plans', () => {
       ).not.toBeInTheDocument();
     });
 
+    it('keeps localized preview dates on one line in a five-row TRY schedule', async () => {
+      const { drawer, user } = renderDebtDrawer();
+      await user.type(drawer.getByLabelText(debtMessages.form.totalAmountLabel), '500');
+      await user.selectOptions(drawer.getByLabelText(debtMessages.form.currencyLabel), 'TRY');
+      await user.click(drawer.getByRole('button', { name: debtMessages.form.installmentsOption }));
+      await user.clear(drawer.getByLabelText(debtMessages.form.firstInstallmentDueDateLabel));
+      await user.type(drawer.getByLabelText(debtMessages.form.firstInstallmentDueDateLabel), '2026-12-13');
+      await user.clear(drawer.getByLabelText(debtMessages.form.installmentCountLabel));
+      await user.type(drawer.getByLabelText(debtMessages.form.installmentCountLabel), '5');
+
+      const preview = drawer.getByRole('table', { name: debtMessages.form.installmentPreviewCaption });
+      const rows = within(preview).getAllByRole('row').slice(1);
+      expect(rows).toHaveLength(5);
+      expect(rows[0]).toHaveTextContent('Dec 13, 2026');
+      expect(rows[0]).toHaveTextContent('TRY 100.00');
+      rows.forEach((row) => {
+        expect(row.querySelector('time')).toHaveClass('whitespace-nowrap');
+      });
+    });
+
     it('submits the generated request for the selected installment plan', async () => {
       const onSubmit = vi.fn<(request: CreateDebtRequest) => Promise<void>>(async () => undefined);
       const { drawer, user } = renderDebtDrawer(onSubmit);
@@ -298,13 +318,19 @@ describe('DebtDrawer payment plans', () => {
       ]);
       const previewRows = within(preview).getAllByRole('row');
       expect(previewRows[1]).toHaveTextContent('Installment 1 of 3');
+      expect(previewRows[1]).toHaveTextContent('Oct 1, 2026');
+      expect(within(previewRows[1]).getByText('Oct 1, 2026').tagName).toBe('TIME');
+      expect(within(previewRows[1]).getByText('Oct 1, 2026')).toHaveClass('whitespace-nowrap');
       expect(previewRows[1]).toHaveTextContent('USD 33.33');
+      expect(drawer.getByRole('button', { name: debtMessages.form.customizeInstallments })).toHaveClass('cursor-pointer');
 
       await user.click(drawer.getByRole('button', { name: debtMessages.form.customizeInstallments }));
 
       expect(
         drawer.getByRole('button', { name: debtMessages.form.backToAutomaticSchedule }),
       ).toBeInTheDocument();
+      expect(drawer.getByRole('button', { name: debtMessages.form.backToAutomaticSchedule })).toHaveClass('cursor-pointer');
+      expect(drawer.getByRole('button', { name: debtMessages.form.resetSchedule })).toHaveClass('cursor-pointer');
       expect(
         drawer.queryByRole('button', { name: debtMessages.form.splitAmountsEqually }),
       ).not.toBeInTheDocument();

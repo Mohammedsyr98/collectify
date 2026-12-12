@@ -194,9 +194,9 @@ export function InstallmentPlanFields({
           </div>
           <div className="flex items-center justify-between gap-3 text-[0.68rem]">
             {allowScheduleGeneration ? (
-              <span className="flex items-center gap-3">
+              <>
                 <button
-                  className="border-0 bg-transparent p-0 text-primary underline underline-offset-2 disabled:cursor-wait disabled:opacity-70"
+                  className="cursor-pointer border-0 bg-transparent p-0 text-primary underline underline-offset-2 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-70"
                   disabled={isSubmitting}
                   onClick={reset}
                   type="button"
@@ -204,15 +204,15 @@ export function InstallmentPlanFields({
                   {t('debts.form.backToAutomaticSchedule')}
                 </button>
                 <button
-                  className="border-0 bg-transparent p-0 text-muted-foreground underline underline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="cursor-pointer border-0 bg-transparent p-0 text-muted-foreground transition-colors hover:text-foreground focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
                   disabled={isSubmitting || schedulePreview === undefined}
                   onClick={resetSchedule}
                   type="button"
                 >
                   {t('debts.form.resetSchedule')}
                 </button>
-              </span>
-            ) : <span />}
+              </>
+            ) : null}
           </div>
           <p
             className="sr-only"

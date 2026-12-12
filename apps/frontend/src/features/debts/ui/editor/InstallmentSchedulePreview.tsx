@@ -4,7 +4,6 @@ import type { Currency } from '@collectify/contracts';
 
 import {
   formatCurrencyAmount,
-  formatDateOnly,
   useLocalization,
 } from '@/shared/localization';
 import type { buildAutomaticSchedulePreview } from '../../model/debt-draft';
@@ -24,6 +23,14 @@ export function InstallmentSchedulePreview({
 }) {
   const { t } = useTranslation();
   const { locale } = useLocalization();
+
+  const formatPreviewDate = (value: string) =>
+    new Intl.DateTimeFormat(locale, {
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+      year: 'numeric',
+    }).format(new Date(`${value}T00:00:00.000Z`));
 
   if (schedulePreview === undefined) {
     return null;
@@ -87,8 +94,8 @@ export function InstallmentSchedulePreview({
                     })}
                   </th>
                   <td className="px-3 py-2">
-                    <time dateTime={scheduleItem.dueDate}>
-                      {formatDateOnly(scheduleItem.dueDate, locale)}
+                    <time className="whitespace-nowrap" dateTime={scheduleItem.dueDate}>
+                      {formatPreviewDate(scheduleItem.dueDate)}
                     </time>
                   </td>
                   <td className="px-3 py-2 text-end font-medium">
@@ -103,7 +110,7 @@ export function InstallmentSchedulePreview({
         </div>
       </section>
       <button
-        className="justify-self-start border-0 bg-transparent p-0 text-[0.7rem] font-bold text-primary underline underline-offset-4 disabled:cursor-wait disabled:opacity-70"
+        className="justify-self-start cursor-pointer border-0 bg-transparent p-0 text-[0.7rem] font-bold text-primary underline underline-offset-4 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-70"
         disabled={disabled}
         onClick={onCustomize}
         type="button"
