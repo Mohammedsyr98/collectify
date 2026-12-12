@@ -11,6 +11,7 @@ export function FormField({
   htmlFor,
   icon,
   label,
+  labelClassName,
 }: {
   children: ReactNode;
   error?: string;
@@ -18,6 +19,7 @@ export function FormField({
   htmlFor: string;
   icon?: ReactNode;
   label: string;
+  labelClassName?: string;
 }) {
   const errorId = getFieldErrorId(htmlFor);
   const displayedError = error ? (formatError?.(error) ?? error) : undefined;
@@ -27,7 +29,9 @@ export function FormField({
   return (
     <div className="grid gap-[5px]">
       <label
-        className="text-[0.73rem] font-bold leading-[1.3] text-card-foreground"
+        className={['text-[0.73rem] font-bold leading-[1.3] text-card-foreground', labelClassName]
+          .filter(Boolean)
+          .join(' ')}
         htmlFor={htmlFor}
       >
         {label}

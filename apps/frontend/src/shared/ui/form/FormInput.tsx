@@ -28,6 +28,7 @@ type FormInputProps<
   endAdornment?: ReactNode;
   formatError?: FormErrorFormatter;
   icon?: ReactNode;
+  labelClassName?: string;
   label: string;
   name: TName;
 };
@@ -43,6 +44,7 @@ export function FormInput<
   formatError,
   icon,
   label,
+  labelClassName,
   name,
   onBlur,
   onChange,
@@ -77,6 +79,7 @@ export function FormInput<
       htmlFor={id}
       icon={icon}
       label={label}
+      labelClassName={labelClassName}
     >
       <input
         {...inputProps}

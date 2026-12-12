@@ -91,9 +91,8 @@ describe('DebtDrawer payment plans', () => {
         'true',
       );
       expect(drawer.getByLabelText(debtMessages.form.installmentCountLabel)).toHaveValue('2');
-      expect(drawer.getByRole('button', { name: debtMessages.form.monthlyOption })).toHaveAttribute(
-        'aria-pressed',
-        'true',
+      expect(drawer.getByRole('combobox', { name: debtMessages.form.frequencyLabel })).toHaveValue(
+        'monthly',
       );
       expect(drawer.getByLabelText(debtMessages.form.firstInstallmentDueDateLabel)).toHaveValue('2026-09-30');
     });
@@ -112,9 +111,8 @@ describe('DebtDrawer payment plans', () => {
       await user.clear(drawer.getByLabelText(debtMessages.form.installmentCountLabel));
       await user.type(drawer.getByLabelText(debtMessages.form.installmentCountLabel), '4');
 
-      const weekly = drawer.getByRole('button', { name: debtMessages.form.weeklyOption });
-      weekly.focus();
-      await user.keyboard('{Enter}');
+      const frequency = drawer.getByRole('combobox', { name: debtMessages.form.frequencyLabel });
+      await user.selectOptions(frequency, 'weekly');
 
       const onePayment = drawer.getByRole('button', {
         name: debtMessages.form.onePaymentOption,
@@ -129,7 +127,7 @@ describe('DebtDrawer payment plans', () => {
 
       expect(installments).toHaveAttribute('aria-pressed', 'true');
       expect(drawer.getByLabelText(debtMessages.form.installmentCountLabel)).toHaveValue('4');
-      expect(weekly).toHaveAttribute('aria-pressed', 'true');
+      expect(frequency).toHaveValue('weekly');
       expect(drawer.getByLabelText(debtMessages.form.firstInstallmentDueDateLabel)).toHaveValue('2026-10-01');
 
       onePayment.focus();
@@ -159,7 +157,10 @@ describe('DebtDrawer payment plans', () => {
       expect(rows[2]).toHaveTextContent('$50.01');
       expect(rows[2].querySelector('time')).toHaveAttribute('datetime', '2026-11-01');
 
-      await user.click(drawer.getByRole('button', { name: debtMessages.form.weeklyOption }));
+      await user.selectOptions(
+        drawer.getByRole('combobox', { name: debtMessages.form.frequencyLabel }),
+        'weekly',
+      );
       rows = within(table).getAllByRole('row');
       expect(rows[2].querySelector('time')).toHaveAttribute('datetime', '2026-10-08');
 
@@ -203,7 +204,10 @@ describe('DebtDrawer payment plans', () => {
       await user.type(drawer.getByLabelText(debtMessages.form.firstInstallmentDueDateLabel), '2026-10-01');
       await user.clear(drawer.getByLabelText(debtMessages.form.installmentCountLabel));
       await user.type(drawer.getByLabelText(debtMessages.form.installmentCountLabel), '3');
-      await user.click(drawer.getByRole('button', { name: debtMessages.form.weeklyOption }));
+      await user.selectOptions(
+        drawer.getByRole('combobox', { name: debtMessages.form.frequencyLabel }),
+        'weekly',
+      );
       await user.click(drawer.getByRole('button', { name: debtMessages.form.save }));
 
       expect(onSubmit).toHaveBeenCalledWith({
@@ -626,9 +630,8 @@ describe('DebtDrawer payment plans', () => {
 
       expect(drawer.getByLabelText(debtMessages.form.installmentCountLabel)).toHaveValue('3');
       expect(drawer.getByLabelText(debtMessages.form.firstInstallmentDueDateLabel)).toHaveValue('2026-10-01');
-      expect(drawer.getByRole('button', { name: debtMessages.form.monthlyOption })).toHaveAttribute(
-        'aria-pressed',
-        'true',
+      expect(drawer.getByRole('combobox', { name: debtMessages.form.frequencyLabel })).toHaveValue(
+        'monthly',
       );
       expect(drawer.queryByLabelText(installmentAmountLabel(1))).not.toBeInTheDocument();
       expect(drawer.getByRole('button', { name: debtMessages.form.customizeInstallments })).toBeInTheDocument();

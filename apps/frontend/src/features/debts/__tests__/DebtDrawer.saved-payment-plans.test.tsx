@@ -155,9 +155,8 @@ describe('DebtDrawer saved payment plans', () => {
       await user.click(drawer.getByRole('button', { name: debtMessages.form.installmentsOption }));
 
       expect(drawer.getByLabelText(debtMessages.form.installmentCountLabel)).toHaveValue('2');
-      expect(drawer.getByRole('button', { name: debtMessages.form.monthlyOption })).toHaveAttribute(
-        'aria-pressed',
-        'true',
+      expect(drawer.getByRole('combobox', { name: debtMessages.form.frequencyLabel })).toHaveValue(
+        'monthly',
       );
       expect(drawer.getByLabelText(debtMessages.form.firstInstallmentDueDateLabel)).toHaveValue('2026-09-30');
     });

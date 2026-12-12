@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
-import { CalendarDays } from 'lucide-react';
-import { useController, useFieldArray, useFormContext, useWatch } from 'react-hook-form';
+import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -12,8 +11,7 @@ import {
 import { parseMoney } from '@collectify/domain/money';
 
 import { formatCurrencyAmount, useLocalization } from '@/shared/localization';
-import { FormInput } from '@/shared/ui/form';
-import { SegmentedControl } from '@/shared/ui/segmented-control';
+import { FormInput, FormSelect } from '@/shared/ui/form';
 import {
   buildAutomaticSchedulePreview,
   getManualScheduleMaximum,
@@ -51,10 +49,6 @@ export function InstallmentPlanFields({
     control,
     name: 'installmentPlan.manual.scheduleItems',
   });
-  const frequencyField = useController({
-    control,
-    name: 'installmentPlan.automatic.frequency',
-  }).field;
   const { append, fields, remove, replace } = useFieldArray({
     control,
     name: 'installmentPlan.manual.scheduleItems',
@@ -132,48 +126,39 @@ export function InstallmentPlanFields({
     <div className="grid gap-[13px]">
       {mode === 'automatic' ? (
         <>
-          <FormInput<DebtDraft>
-            disabled={isSubmitting}
-            formatError={formatError}
-            inputMode="numeric"
-            label={t('debts.form.installmentCountLabel')}
-            name="installmentPlan.automatic.installmentCount"
-            type="text"
-          />
-          <fieldset className="m-0 grid gap-[5px] border-0 p-0" disabled={isSubmitting}>
-            <legend className="p-0 text-[0.73rem] font-bold leading-[1.3] text-card-foreground">
-              {t('debts.form.frequencyLabel')}
-            </legend>
-            <SegmentedControl
-              ariaLabel={t('debts.form.frequencyLabel')}
+          <div className="grid grid-cols-[0.85fr_0.85fr_1.2fr] items-start gap-2.5 max-[520px]:grid-cols-1">
+            <FormInput<DebtDraft>
               disabled={isSubmitting}
-              onChange={(value: 'weekly' | 'monthly') => frequencyField.onChange(value)}
-              options={[
-                {
-                  label: t('debts.form.weeklyOption'),
-                  value: 'weekly',
-                },
-                {
-                  label: t('debts.form.monthlyOption'),
-                  value: 'monthly',
-                },
-              ]}
-              value={frequencyField.value}
+              formatError={formatError}
+              inputMode="numeric"
+              label={t('debts.form.installmentCountLabel')}
+              name="installmentPlan.automatic.installmentCount"
+              type="text"
             />
-          </fieldset>
-          <FormInput<DebtDraft>
-            disabled={isSubmitting}
-            formatError={formatError}
-            icon={<CalendarDays aria-hidden="true" size={16} strokeWidth={2.2} />}
-            label={t('debts.form.firstInstallmentDueDateLabel')}
-            name="installmentPlan.automatic.firstInstallmentDueDate"
-            type="date"
-          />
+            <FormSelect<DebtDraft>
+              disabled={isSubmitting}
+              formatError={formatError}
+              label={t('debts.form.frequencyLabel')}
+              name="installmentPlan.automatic.frequency"
+              options={[
+                { label: t('debts.form.monthlyOption'), value: 'monthly' },
+                { label: t('debts.form.weeklyOption'), value: 'weekly' },
+              ]}
+            />
+            <FormInput<DebtDraft>
+              disabled={isSubmitting}
+              formatError={formatError}
+              label={t('debts.form.firstInstallmentDueDateLabel')}
+              name="installmentPlan.automatic.firstInstallmentDueDate"
+              type="date"
+            />
+          </div>
           <InstallmentSchedulePreview
             currency={currency}
             disabled={isSubmitting}
             onCustomize={customize}
             schedulePreview={schedulePreview}
+              totalAmount={totalAmount}
           />
         </>
       ) : (
@@ -189,7 +174,7 @@ export function InstallmentPlanFields({
             </button>
           ) : null}
           <p
-            className="m-0 text-[0.72rem] leading-[1.35] text-muted-foreground"
+            className="m-0 text-[0.68rem] leading-[1.35] text-muted-foreground"
             id="manual-installment-count-guidance"
           >
             {manualCountGuidance}
@@ -204,7 +189,23 @@ export function InstallmentPlanFields({
               {t('debts.form.splitAmountsEqually')}
             </button>
           ) : null}
-          <div className="grid gap-3">
+          <ManualInstallmentSummary
+            currency={currency}
+            formatError={formatError}
+            planErrors={manualPlanErrors}
+            scheduleItems={manualScheduleItems}
+            totalAmount={totalAmount}
+          />
+          <div className="overflow-x-auto">
+            <div className="min-w-[510px]">
+              <div className="grid grid-cols-[88px_minmax(120px,1fr)_minmax(120px,1fr)_86px_30px] gap-2 px-2 pb-1.5 text-[0.62rem] font-bold text-muted-foreground">
+                <span>{t('debts.form.installmentNumberLabel')}</span>
+                <span>{t('debts.form.installmentDueDateLabel')}</span>
+                <span className="text-end">{t('debts.form.installmentAmountLabel')} ({currency})</span>
+                <span>{t('debts.form.installmentStateLabel')}</span>
+                <span />
+              </div>
+              <div className="grid gap-1.5">
             {fields.map((field, index) => {
               const dateBounds = getManualDateBounds(manualScheduleItems, index);
               const installmentPayment =
@@ -227,8 +228,27 @@ export function InstallmentPlanFields({
                   }),
               );
 
+              const status = installmentPayment?.paymentState === 'paid'
+                ? t('debts.form.installmentStatePaid')
+                : installmentPayment?.paymentState === 'partiallyPaid'
+                  ? t('debts.form.installmentStatePartiallyPaid')
+                  : t('debts.form.installmentStateUpcoming');
+
               return (
-                <div className="grid gap-2" key={field.id}>
+                <div className="grid grid-cols-[88px_minmax(120px,1fr)_minmax(120px,1fr)_86px_30px] items-center gap-2 rounded-[4px] border border-border bg-background px-2 py-1" key={field.id}>
+                  <span className="text-[0.68rem] font-bold text-foreground">
+                    {t('debts.form.installmentNumberLabel')} {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <FormInput<DebtDraft>
+                    disabled={isSubmitting}
+                    formatError={formatError}
+                    label={t('debts.form.installmentDueDateFieldLabel', { number: index + 1 })}
+                    labelClassName="sr-only"
+                    max={dateBounds.latestDueDate}
+                    min={dateBounds.earliestDueDate}
+                    name={`installmentPlan.manual.scheduleItems.${index}.dueDate`}
+                    type="date"
+                  />
                   <FormInput<DebtDraft>
                     className={
                       fullyPaidAmount
@@ -239,19 +259,12 @@ export function InstallmentPlanFields({
                     formatError={formatError}
                     inputMode="decimal"
                     label={amountLabel}
+                    labelClassName="sr-only"
                     name={`installmentPlan.manual.scheduleItems.${index}.amount`}
                     readOnly={fullyPaidAmount}
                     type="text"
                   />
-                  <FormInput<DebtDraft>
-                    disabled={isSubmitting}
-                    formatError={formatError}
-                    label={t('debts.form.installmentDueDateFieldLabel', { number: index + 1 })}
-                    max={dateBounds.latestDueDate}
-                    min={dateBounds.earliestDueDate}
-                    name={`installmentPlan.manual.scheduleItems.${index}.dueDate`}
-                    type="date"
-                  />
+                  <span className="text-[0.65rem] text-muted-foreground">{status}</span>
                   <button
                     aria-describedby={
                       installmentHasPayments
@@ -259,26 +272,21 @@ export function InstallmentPlanFields({
                         : 'manual-installment-count-guidance'
                     }
                     aria-label={t('debts.form.removeInstallment', { number: index + 1 })}
-                    className="min-h-9 cursor-pointer rounded-[5px] border border-border bg-background px-3 text-[0.75rem] font-extrabold text-foreground transition duration-150 hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[4px] border-0 bg-transparent text-[1.1rem] text-muted-foreground transition hover:text-status-overdue-foreground disabled:cursor-not-allowed disabled:opacity-40"
                     disabled={
                       isSubmitting || fields.length <= 2 || installmentHasPayments
                     }
                     onClick={() => remove(index)}
                     type="button"
                   >
-                    {t('debts.form.removeInstallment', { number: index + 1 })}
+                    <span aria-hidden="true">×</span>
                   </button>
                 </div>
               );
             })}
+              </div>
+            </div>
           </div>
-          <ManualInstallmentSummary
-            currency={currency}
-            formatError={formatError}
-            planErrors={manualPlanErrors}
-            scheduleItems={manualScheduleItems}
-            totalAmount={totalAmount}
-          />
           <button
             aria-describedby="manual-installment-count-guidance"
             className="min-h-10 cursor-pointer rounded-[5px] border border-border bg-background px-3 text-[0.78rem] font-extrabold text-foreground transition duration-150 hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"

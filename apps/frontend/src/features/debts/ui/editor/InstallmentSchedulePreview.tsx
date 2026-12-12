@@ -14,11 +14,13 @@ export function InstallmentSchedulePreview({
   disabled,
   onCustomize,
   schedulePreview,
+  totalAmount,
 }: {
   currency: Currency;
   disabled: boolean;
   onCustomize: () => void;
   schedulePreview: ReturnType<typeof buildAutomaticSchedulePreview>;
+  totalAmount: string;
 }) {
   const { t } = useTranslation();
   const { locale } = useLocalization();
@@ -39,15 +41,23 @@ export function InstallmentSchedulePreview({
       <section
         aria-live="polite"
         aria-labelledby="installment-preview-heading"
-        className="grid gap-2 rounded-[5px] border border-border bg-background p-3"
+        className="grid gap-2 overflow-hidden rounded-[5px] border border-border bg-background p-3"
       >
-        <h3
-          className="m-0 text-[0.78rem] font-black text-foreground"
-          id="installment-preview-heading"
-        >
-          {t('debts.form.installmentPreviewLabel')}
-        </h3>
-        <div className="overflow-x-auto">
+        <div className="flex items-center justify-between gap-3 border-b border-border pb-2">
+          <h3
+            className="m-0 text-[0.78rem] font-black text-foreground"
+            id="installment-preview-heading"
+          >
+            {t('debts.form.installmentPreviewLabel')}
+          </h3>
+          <span className="text-end text-[0.68rem] text-muted-foreground">
+            {schedulePreview.scheduleItems.length} {t('debts.form.installmentsOption').toLowerCase()} ·{' '}
+            <bdi dir="ltr" className="font-bold text-foreground">
+              {formatCurrencyAmount(totalAmount, currency, locale)}
+            </bdi>
+          </span>
+        </div>
+        <div className="max-h-[205px] overflow-auto">
           <table className="w-full border-collapse text-start text-[0.75rem]">
             <caption className="sr-only">{t('debts.form.installmentPreviewCaption')}</caption>
             <thead className="text-muted-foreground">
@@ -69,30 +79,30 @@ export function InstallmentSchedulePreview({
                   <th className="px-2 py-2 text-start font-bold" scope="row">
                     {index + 1}
                   </th>
-                  <td className="px-2 py-2 font-bold">
-                    <bdi dir="ltr">
-                      {formatCurrencyAmount(scheduleItem.amount, currency, locale)}
-                    </bdi>
-                  </td>
                   <td className="px-2 py-2">
                     <time dateTime={scheduleItem.dueDate}>
                       {formatDateOnly(scheduleItem.dueDate, locale)}
                     </time>
+                  </td>
+                  <td className="px-2 py-2 text-end font-bold">
+                    <bdi dir="ltr">
+                      {formatCurrencyAmount(scheduleItem.amount, currency, locale)}
+                    </bdi>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <button
-          className="min-h-10 cursor-pointer rounded-[5px] border border-border bg-background px-3 text-[0.78rem] font-extrabold text-foreground transition duration-150 hover:bg-muted disabled:cursor-wait disabled:opacity-70"
-          disabled={disabled}
-          onClick={onCustomize}
-          type="button"
-        >
-          {t('debts.form.customizeInstallments')}
-        </button>
       </section>
+      <button
+        className="justify-self-start border-0 bg-transparent p-0 text-[0.7rem] font-bold text-primary underline underline-offset-4 disabled:cursor-wait disabled:opacity-70"
+        disabled={disabled}
+        onClick={onCustomize}
+        type="button"
+      >
+        {t('debts.form.customizeInstallments')}
+      </button>
     </div>
   );
 }

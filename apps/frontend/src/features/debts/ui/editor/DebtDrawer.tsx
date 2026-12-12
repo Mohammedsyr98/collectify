@@ -1,6 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CircleDollarSign, FileText, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { type RefObject, useMemo } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -25,6 +25,7 @@ import {
 type DebtDrawerProps = {
   isSubmitting: boolean;
   onClose: () => void;
+  customerName?: string;
   returnFocusRef?: RefObject<HTMLElement | null>;
 } & (
   | {
@@ -42,7 +43,7 @@ type DebtDrawerProps = {
 );
 
 export function DebtDrawer(props: DebtDrawerProps) {
-  const { isSubmitting, mode = 'create', onClose, returnFocusRef } = props;
+  const { isSubmitting, mode = 'create', onClose, returnFocusRef, customerName } = props;
   const { t } = useTranslation();
   const formatValidationError = useDebtValidationErrorFormatter();
   const hasPayments = props.mode === 'edit' && props.debt.paymentCount > 0;
@@ -117,13 +118,21 @@ export function DebtDrawer(props: DebtDrawerProps) {
             returnFocusRef.current.focus();
           }}
         >
-          <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+          <header className="flex min-h-[104px] items-center justify-between gap-3 border-b border-border px-5 py-4">
             <Dialog.Description className="sr-only" id="debt-drawer-description">
               {t(descriptionKey)}
             </Dialog.Description>
-            <Dialog.Title className="m-0 font-serif text-[1.45rem] font-medium leading-tight tracking-tight">
-              {t(mode === 'edit' ? 'debts.drawer.editTitle' : 'debts.drawer.createTitle')}
-            </Dialog.Title>
+            <div>
+              <p className="mb-1 mt-0 text-[0.58rem] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">
+                {t(mode === 'edit' ? 'debts.drawer.editEyebrow' : 'debts.drawer.createEyebrow')}
+              </p>
+              <Dialog.Title className="m-0 font-serif text-[1.55rem] font-medium leading-tight tracking-tight">
+                {t(mode === 'edit' ? 'debts.drawer.editTitle' : 'debts.drawer.createTitle')}
+              </Dialog.Title>
+              {customerName ? (
+                <p className="mb-0 mt-1 text-[0.68rem] text-muted-foreground">{customerName}</p>
+              ) : null}
+            </div>
             <Dialog.Close asChild>
               <button
                 aria-label={t('debts.drawer.close')}
@@ -150,7 +159,7 @@ export function DebtDrawer(props: DebtDrawerProps) {
                 return props.onSubmit(request);
               })}
             >
-              <div className="min-h-0 overflow-y-auto px-5 py-4">
+              <div className="min-h-0 overflow-y-auto px-5 py-5">
                 <div className="grid gap-4">
                   {hasPayments ? (
                     <p
@@ -170,7 +179,6 @@ export function DebtDrawer(props: DebtDrawerProps) {
                     </h2>
                     <FormInput<DebtDraft>
                       autoComplete="off"
-                      icon={<FileText aria-hidden="true" size={16} strokeWidth={2.2} />}
                       label={t('debts.form.descriptionLabel')}
                       name="description"
                       placeholder={t('debts.form.descriptionPlaceholder')}
@@ -180,7 +188,6 @@ export function DebtDrawer(props: DebtDrawerProps) {
                     <div className="grid grid-cols-[minmax(0,1fr)_minmax(110px,0.36fr)] items-start gap-3 max-[430px]:grid-cols-1">
                       <FormInput<DebtDraft>
                         autoComplete="off"
-                        icon={<CircleDollarSign aria-hidden="true" size={16} strokeWidth={2.2} />}
                         label={t('debts.form.totalAmountLabel')}
                         name="totalAmount"
                         disabled={isSubmitting || isFullyPaid}

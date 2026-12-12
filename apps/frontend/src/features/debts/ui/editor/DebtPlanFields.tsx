@@ -1,4 +1,3 @@
-import { CalendarDays } from 'lucide-react';
 import { useRef } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -117,7 +116,6 @@ export function DebtPlanFields({
         <FormInput<DebtDraft>
           disabled={isSubmitting}
           formatError={formatError}
-          icon={<CalendarDays aria-hidden="true" size={16} strokeWidth={2.2} />}
           label={t('debts.form.dueDateLabel')}
           name="onePayment.dueDate"
           type="date"

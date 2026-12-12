@@ -15,11 +15,13 @@ const debtSkeletonCards = Array.from({ length: 5 }, (_, index) => index);
 
 export function CustomerDebtLedger({
   customerId,
+  customerName,
   addDebtButtonRef: providedAddDebtButtonRef,
   onAddDebt,
   onRecordPayment,
 }: {
   customerId: string;
+  customerName?: string;
   addDebtButtonRef?: { current: HTMLButtonElement | null };
   onAddDebt?: (trigger: HTMLButtonElement) => void;
   onRecordPayment: (debt: DebtResponse, scheduleItemId: string, trigger: HTMLButtonElement) => void;
@@ -29,7 +31,7 @@ export function CustomerDebtLedger({
   const fallbackAddDebtButtonRef = useRef<HTMLButtonElement>(null);
   const addDebtButtonRef = providedAddDebtButtonRef ?? fallbackAddDebtButtonRef;
   const [expandedDebtId, setExpandedDebtId] = useState<string | null>(null);
-  const debtEditor = useDebtEditor({ customerId });
+  const debtEditor = useDebtEditor({ customerId, customerName });
   const debtDeleter = useDebtDeleter({ customerId });
   const debtStatus = debtQuery.status;
   const isRetrying = debtStatus.status === 'error' && debtStatus.isRetrying;
