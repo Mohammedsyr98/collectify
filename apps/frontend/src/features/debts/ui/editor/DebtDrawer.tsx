@@ -26,6 +26,7 @@ type DebtDrawerProps = {
   isSubmitting: boolean;
   onClose: () => void;
   customerName?: string;
+  customerCode?: string;
   returnFocusRef?: RefObject<HTMLElement | null>;
 } & (
   | {
@@ -43,7 +44,7 @@ type DebtDrawerProps = {
 );
 
 export function DebtDrawer(props: DebtDrawerProps) {
-  const { isSubmitting, mode = 'create', onClose, returnFocusRef, customerName } = props;
+  const { isSubmitting, mode = 'create', onClose, returnFocusRef, customerName, customerCode } = props;
   const { t } = useTranslation();
   const formatValidationError = useDebtValidationErrorFormatter();
   const hasPayments = props.mode === 'edit' && props.debt.paymentCount > 0;
@@ -129,8 +130,12 @@ export function DebtDrawer(props: DebtDrawerProps) {
               <Dialog.Title className="m-0 font-serif text-[1.55rem] font-medium leading-tight tracking-tight">
                 {t(mode === 'edit' ? 'debts.drawer.editTitle' : 'debts.drawer.createTitle')}
               </Dialog.Title>
-              {customerName ? (
-                <p className="mb-0 mt-1 text-[0.68rem] text-muted-foreground">{customerName}</p>
+              {customerName || customerCode ? (
+                <p className="mb-0 mt-1 text-[0.68rem] text-muted-foreground">
+                  {customerName}
+                  {customerName && customerCode ? ' · ' : null}
+                  {customerCode ? <bdi dir="ltr">{customerCode}</bdi> : null}
+                </p>
               ) : null}
             </div>
             <Dialog.Close asChild>
@@ -160,7 +165,7 @@ export function DebtDrawer(props: DebtDrawerProps) {
               })}
             >
               <div className="min-h-0 overflow-y-auto px-[25px] py-5 max-[520px]:px-[17px]">
-                <div className="grid gap-4">
+                <div className="grid gap-6">
                   {hasPayments ? (
                     <p
                       className="sr-only"
@@ -220,12 +225,8 @@ export function DebtDrawer(props: DebtDrawerProps) {
                       isSubmitting={isSubmitting}
                       mode={mode}
                       installmentPaymentsById={installmentPaymentsById}
+                      lockedSummary={hasPayments ? t('debts.drawer.paymentRestrictionsSummary') : undefined}
                     />
-                    {hasPayments ? (
-                      <p className="mb-0 mt-2 text-[0.68rem] leading-[1.4] text-muted-foreground" role="note">
-                        {t('debts.drawer.paymentRestrictionsSummary')}
-                      </p>
-                    ) : null}
                   </div>
                   {form.formState.errors.root?.message ? (
                     <p className="m-0 text-[0.72rem] font-bold leading-[1.35] text-status-overdue-foreground" role="alert">
@@ -237,7 +238,7 @@ export function DebtDrawer(props: DebtDrawerProps) {
               <footer className="grid grid-cols-2 gap-3 border-t border-border bg-background px-[25px] py-4 max-[520px]:px-[17px] max-[430px]:grid-cols-1">
                 <Dialog.Close asChild>
                   <button
-                    className="min-h-11 cursor-pointer rounded-[5px] border border-border bg-card px-[18px] text-[0.84rem] font-extrabold text-foreground transition duration-150 hover:bg-muted"
+                    className="min-h-11 cursor-pointer rounded-[5px] border border-border bg-card px-[18px] text-[0.72rem] font-semibold text-foreground transition duration-150 hover:bg-muted"
                     disabled={isSubmitting}
                     type="button"
                   >
@@ -245,7 +246,7 @@ export function DebtDrawer(props: DebtDrawerProps) {
                   </button>
                 </Dialog.Close>
                 <button
-                  className="min-h-11 cursor-pointer rounded-[5px] border-0 bg-primary px-[18px] text-[0.84rem] font-extrabold text-primary-foreground transition duration-150 hover:-translate-y-px hover:brightness-95 disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0"
+                  className="min-h-11 cursor-pointer rounded-[5px] border-0 bg-primary px-[18px] text-[0.72rem] font-semibold text-primary-foreground transition duration-150 hover:-translate-y-px hover:brightness-95 disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0"
                   disabled={isSubmitting}
                   type="submit"
                 >

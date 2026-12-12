@@ -12,6 +12,7 @@ export function DebtPlanFields({
   formatError,
   isPlanSelectionDisabled,
   isSubmitting,
+  lockedSummary,
   mode,
   installmentPaymentsById,
 }: {
@@ -19,6 +20,7 @@ export function DebtPlanFields({
   formatError: (error: string) => string;
   isPlanSelectionDisabled: boolean;
   isSubmitting: boolean;
+  lockedSummary?: string;
   mode: 'create' | 'edit';
   installmentPaymentsById: ReadonlyMap<string, PaidScheduleItemConstraint>;
 }) {
@@ -45,8 +47,8 @@ export function DebtPlanFields({
 
   return (
     <div className="grid gap-[13px]">
-      <fieldset className="m-0 grid gap-6 border-0 p-0" disabled={isSubmitting}>
-        <legend className="p-0 text-[0.73rem] font-bold leading-[1.3] text-card-foreground">
+      <fieldset className="m-0 border-0 p-0" disabled={isSubmitting}>
+        <legend className="mb-6 p-0 text-[0.73rem] font-bold leading-[1.3] text-card-foreground">
           {t('debts.form.paymentPlanLabel')}
         </legend>
         <div
@@ -77,7 +79,7 @@ export function DebtPlanFields({
                 className={[
                   'flex min-h-[66px] items-start gap-2.5 rounded-[5px] border px-3 py-3 text-start transition',
                   selected
-                    ? 'border-primary bg-accent/70 text-foreground'
+                    ? 'border-primary/40 bg-accent/70 text-foreground shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--primary)_30%,var(--border))]'
                     : 'border-border bg-card text-foreground hover:bg-muted',
                   isSubmitting || isPlanSelectionDisabled
                     ? 'cursor-not-allowed opacity-60'
@@ -112,6 +114,11 @@ export function DebtPlanFields({
         </div>
       </fieldset>
 
+      {lockedSummary ? (
+        <p className="m-0 text-[0.68rem] leading-[1.4] text-muted-foreground" role="note">
+          {lockedSummary}
+        </p>
+      ) : null}
       {paymentPlan === 'onePayment' ? (
         <>
           <FormInput<DebtDraft>
@@ -125,15 +132,18 @@ export function DebtPlanFields({
           <p className="m-0 mt-[-5px] text-[0.68rem] leading-[1.45] text-muted-foreground">
             {t('debts.form.onePaymentDefaultHelper')}
           </p>
+          <div aria-hidden="true" className="mt-1 border-t border-border" />
         </>
       ) : (
-        <InstallmentPlanFields
-          allowScheduleGeneration={mode === 'create'}
-          addInstallmentDisabled={addInstallmentDisabled}
-          formatError={formatError}
-          isSubmitting={isSubmitting}
-          installmentPaymentsById={installmentPaymentsById}
-        />
+        <div className="border-t border-border pt-5">
+          <InstallmentPlanFields
+            allowScheduleGeneration={mode === 'create'}
+            addInstallmentDisabled={addInstallmentDisabled}
+            formatError={formatError}
+            isSubmitting={isSubmitting}
+            installmentPaymentsById={installmentPaymentsById}
+          />
+        </div>
       )}
     </div>
   );
