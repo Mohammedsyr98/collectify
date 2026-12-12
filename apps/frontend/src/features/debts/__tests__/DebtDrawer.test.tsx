@@ -283,10 +283,14 @@ describe('DebtDrawer', () => {
 
     const drawer = screen.getByRole('dialog', { name: debtMessages.drawer.editTitle });
 
+    expect(drawer).toHaveTextContent(debtMessages.drawer.paidInstallmentAmountsNote);
+    expect(
+      within(drawer).getByRole('button', { name: debtMessages.form.splitAmountsEqually }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('note')).toHaveTextContent(
       debtMessages.drawer.installmentsWithPaymentsCannotBeRemoved,
     );
-    expect(within(drawer).getByLabelText(/Installment 1 amount · Min\. \$20\.00/)).toHaveValue(
+    expect(within(drawer).getByLabelText(/Installment 1 amount · Min\. USD 20\.00/)).toHaveValue(
       '40.00',
     );
     const paidInstallmentRemoveButton = within(drawer).getByRole('button', {

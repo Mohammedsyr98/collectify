@@ -26,8 +26,10 @@ type FormInputProps<
   'defaultValue' | 'name' | 'value'
 > & {
   endAdornment?: ReactNode;
+  frameClassName?: string;
   formatError?: FormErrorFormatter;
   icon?: ReactNode;
+  labelClassName?: string;
   label: string;
   name: TName;
 };
@@ -40,9 +42,11 @@ export function FormInput<
   >,
 >({
   endAdornment,
+  frameClassName,
   formatError,
   icon,
   label,
+  labelClassName,
   name,
   onBlur,
   onChange,
@@ -73,10 +77,12 @@ export function FormInput<
   return (
     <FormField
       error={error}
+      frameClassName={frameClassName}
       formatError={formatError}
       htmlFor={id}
       icon={icon}
       label={label}
+      labelClassName={labelClassName}
     >
       <input
         {...inputProps}

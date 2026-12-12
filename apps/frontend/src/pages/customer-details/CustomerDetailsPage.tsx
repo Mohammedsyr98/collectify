@@ -93,6 +93,8 @@ function CustomerDetailsContent({
   const BackIcon = metadata.direction === 'rtl' ? ArrowRight : ArrowLeft;
   const debtCreator = useDebtCreator({
     customerId: customer.id,
+    customerName: customer.name,
+    customerCode: customer.code,
     defaultCurrency,
   });
   const addDebtButtonRef = useRef<HTMLButtonElement>(null);
@@ -198,6 +200,8 @@ function CustomerDetailsContent({
           <CustomerFinancialSummary summaries={customer.financialSummary} />
           <CustomerDebtLedger
             customerId={customer.id}
+            customerName={customer.name}
+            customerCode={customer.code}
             addDebtButtonRef={addDebtButtonRef}
             onRecordPayment={openPaymentRecordingForScheduleItem}
           />

@@ -10,7 +10,7 @@ export type DebtEditor = {
   open: (debt: DebtResponse, returnFocusTarget: HTMLElement | null) => void;
 };
 
-export function useDebtEditor({ customerId }: { customerId: string }): DebtEditor {
+export function useDebtEditor({ customerId, customerName, customerCode }: { customerId: string; customerName?: string; customerCode?: string }): DebtEditor {
   const [debt, setDebt] = useState<DebtResponse | null>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const { isReplacing, replaceDebt } = useReplaceDebtMutation({
@@ -21,6 +21,8 @@ export function useDebtEditor({ customerId }: { customerId: string }): DebtEdito
   return {
     dialog: debt ? (
       <DebtDrawer
+        customerName={customerName}
+        customerCode={customerCode}
         debt={debt}
         isSubmitting={isReplacing}
         mode="edit"

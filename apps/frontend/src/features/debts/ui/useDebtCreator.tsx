@@ -12,9 +12,13 @@ export type DebtCreator = {
 
 export function useDebtCreator({
   customerId,
+  customerName,
+  customerCode,
   defaultCurrency,
 }: {
   customerId: string;
+  customerName?: string;
+  customerCode?: string;
   defaultCurrency: Currency;
 }): DebtCreator {
   const [isOpen, setIsOpen] = useState(false);
@@ -27,6 +31,8 @@ export function useDebtCreator({
   return {
     dialog: isOpen ? (
       <DebtDrawer
+        customerName={customerName}
+        customerCode={customerCode}
         defaultCurrency={defaultCurrency}
         isSubmitting={isCreating}
         onClose={() => setIsOpen(false)}

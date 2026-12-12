@@ -9,6 +9,7 @@ import {
   type FieldPathByValue,
   type FieldValues,
 } from 'react-hook-form';
+import { ChevronDown } from 'lucide-react';
 
 import { getFieldErrorId } from './fieldIds';
 import { FormField, type FormErrorFormatter } from './FormField';
@@ -32,10 +33,12 @@ type FormSelectProps<
   'defaultValue' | 'name' | 'value'
 > & {
   formatError?: FormErrorFormatter;
+  frameClassName?: string;
   icon?: ReactNode;
   label: string;
   name: TName;
   options: readonly FormSelectOption[];
+  showChevron?: boolean;
 };
 
 export function FormSelect<
@@ -46,10 +49,12 @@ export function FormSelect<
   >,
 >({
   formatError,
+  frameClassName,
   icon,
   label,
   name,
   options,
+  showChevron = false,
   onBlur,
   onChange,
   className,
@@ -65,7 +70,7 @@ export function FormSelect<
     .filter(Boolean)
     .join(' ');
   const selectClassName = [
-    'min-h-10 w-full cursor-pointer appearance-none border-0 bg-transparent py-0 pe-3 text-foreground outline-none disabled:cursor-not-allowed disabled:text-muted-foreground',
+    `min-h-10 w-full cursor-pointer appearance-none border-0 bg-transparent py-0 ${showChevron ? 'pe-9' : 'pe-3'} text-foreground outline-none disabled:cursor-not-allowed disabled:text-muted-foreground`,
     icon ? 'ps-9' : 'ps-3.5',
     className,
   ]
@@ -75,6 +80,7 @@ export function FormSelect<
   return (
     <FormField
       error={error}
+      frameClassName={frameClassName}
       formatError={formatError}
       htmlFor={id}
       icon={icon}
@@ -103,6 +109,7 @@ export function FormSelect<
           </option>
         ))}
       </select>
+      {showChevron ? <ChevronDown aria-hidden="true" className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={15} /> : null}
     </FormField>
   );
 }
