@@ -66,10 +66,10 @@ export function InstallmentSchedulePreview({
                   {t('debts.form.installmentNumberLabel')}
                 </th>
                 <th className="px-2 py-1 text-start font-bold" scope="col">
-                  {t('debts.form.installmentAmountLabel')}
-                </th>
-                <th className="px-2 py-1 text-start font-bold" scope="col">
                   {t('debts.form.installmentDueDateLabel')}
+                </th>
+                <th className="px-2 py-1 text-end font-bold" scope="col">
+                  {t('debts.form.installmentAmountLabel')}
                 </th>
               </tr>
             </thead>

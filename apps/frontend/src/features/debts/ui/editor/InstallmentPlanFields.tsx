@@ -126,7 +126,7 @@ export function InstallmentPlanFields({
     <div className="grid gap-[13px]">
       {mode === 'automatic' ? (
         <>
-          <div className="grid grid-cols-[0.85fr_0.85fr_1.2fr] items-start gap-2.5 max-[520px]:grid-cols-1">
+          <div className="grid grid-cols-[0.85fr_0.85fr_1.2fr] items-start gap-2.5 max-[520px]:grid-cols-2">
             <FormInput<DebtDraft>
               disabled={isSubmitting}
               formatError={formatError}
@@ -145,13 +145,15 @@ export function InstallmentPlanFields({
                 { label: t('debts.form.weeklyOption'), value: 'weekly' },
               ]}
             />
-            <FormInput<DebtDraft>
-              disabled={isSubmitting}
-              formatError={formatError}
-              label={t('debts.form.firstInstallmentDueDateLabel')}
-              name="installmentPlan.automatic.firstInstallmentDueDate"
-              type="date"
-            />
+            <div className="max-[520px]:col-span-2">
+              <FormInput<DebtDraft>
+                disabled={isSubmitting}
+                formatError={formatError}
+                label={t('debts.form.firstInstallmentDueDateLabel')}
+                name="installmentPlan.automatic.firstInstallmentDueDate"
+                type="date"
+              />
+            </div>
           </div>
           <InstallmentSchedulePreview
             currency={currency}
@@ -163,6 +165,20 @@ export function InstallmentPlanFields({
         </>
       ) : (
         <section className="grid gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="m-0 text-[0.82rem] font-extrabold text-foreground">
+              {t('debts.form.installmentScheduleLabel')}
+            </h3>
+            <button
+              aria-describedby="manual-installment-count-guidance"
+              className="min-h-9 shrink-0 cursor-pointer rounded-[4px] border border-border bg-background px-3 text-[0.72rem] font-bold text-primary transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
+              disabled={isAddDisabled}
+              onClick={() => append({ amount: '', dueDate: '' })}
+              type="button"
+            >
+              <span aria-hidden="true">+</span> {t('debts.form.addInstallment')}
+            </button>
+          </div>
           {allowScheduleGeneration ? (
             <button
               className="min-h-10 cursor-pointer rounded-[5px] border border-border bg-background px-3 text-[0.78rem] font-extrabold text-foreground transition duration-150 hover:bg-muted disabled:cursor-wait disabled:opacity-70"
@@ -287,15 +303,6 @@ export function InstallmentPlanFields({
               </div>
             </div>
           </div>
-          <button
-            aria-describedby="manual-installment-count-guidance"
-            className="min-h-10 cursor-pointer rounded-[5px] border border-border bg-background px-3 text-[0.78rem] font-extrabold text-foreground transition duration-150 hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
-            disabled={isAddDisabled}
-            onClick={() => append({ amount: '', dueDate: '' })}
-            type="button"
-          >
-            {t('debts.form.addInstallment')}
-          </button>
         </section>
       )}
     </div>
@@ -386,34 +393,21 @@ function ManualInstallmentSummary({
     <section
       aria-label={t('debts.form.installmentSummaryLabel')}
       aria-live="polite"
-      className="grid gap-2 rounded-[5px] border border-border bg-background p-3"
+      className="sticky top-0 z-10 grid gap-1 border-y border-border bg-card px-2.5 py-2"
     >
-      <h3 className="m-0 text-[0.78rem] font-black text-foreground">
-        {t('debts.form.installmentSummaryLabel')}
-      </h3>
       {summary === undefined ? (
-        <p className="m-0 text-[0.75rem] leading-[1.4] text-muted-foreground">
+        <p className="m-0 text-[0.7rem] leading-[1.4] text-muted-foreground">
           {t('debts.form.installmentSummaryUnavailable')}
         </p>
       ) : (
-        <dl className="m-0 grid gap-1 text-[0.75rem]">
-          <SummaryRow
-            label={t('debts.form.debtTotalLabel')}
-            value={formatCurrencyAmount(summary.debtTotal, currency, locale)}
-          />
-          <SummaryRow
-            label={t('debts.form.scheduleTotalLabel')}
-            value={formatCurrencyAmount(summary.scheduleTotal, currency, locale)}
-          />
-          <SummaryRow
-            label={
-              summary.difference.kind === 'remaining'
-                ? t('debts.form.remainingAmountLabel')
-                : t('debts.form.excessAmountLabel')
-            }
-            value={formatCurrencyAmount(summary.difference.amount, currency, locale)}
-          />
-        </dl>
+        <div className="flex items-center justify-between gap-3 text-[0.68rem]">
+          <span className="font-bold text-foreground">
+            {t('debts.form.scheduleTotalLabel')} <bdi dir="ltr">{formatCurrencyAmount(summary.scheduleTotal, currency, locale)}</bdi>
+          </span>
+          <span className={parseMoney(summary.difference.amount) === 0n ? 'font-bold text-primary' : 'font-bold text-status-overdue-foreground'}>
+            {t('debts.form.differenceLabel')} <bdi dir="ltr">{formatCurrencyAmount(summary.difference.amount, currency, locale)}</bdi>
+          </span>
+        </div>
       )}
       {planErrors.map((message) => (
         <p
@@ -431,17 +425,6 @@ function ManualInstallmentSummary({
 function parseSummaryAmount(value: string): string | undefined {
   const amount = value.trim() || '0';
   return /^\d+(?:\.\d{0,2})?$/.test(amount) ? amount : undefined;
-}
-
-function SummaryRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="m-0 font-bold text-foreground">
-        <bdi dir="ltr">{value}</bdi>
-      </dd>
-    </div>
-  );
 }
 
 function getManualDateBounds(

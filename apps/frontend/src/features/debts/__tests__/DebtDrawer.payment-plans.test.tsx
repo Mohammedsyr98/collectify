@@ -147,6 +147,15 @@ describe('DebtDrawer payment plans', () => {
       const table = drawer.getByRole('table', {
         name: debtMessages.form.installmentPreviewCaption,
       });
+      expect(
+        within(table)
+          .getAllByRole('columnheader')
+          .map((header) => header.textContent),
+      ).toEqual([
+        debtMessages.form.installmentNumberLabel,
+        debtMessages.form.installmentDueDateLabel,
+        debtMessages.form.installmentAmountLabel,
+      ]);
       let rows = within(table).getAllByRole('row');
 
       expect(rows).toHaveLength(3);
@@ -244,6 +253,16 @@ describe('DebtDrawer payment plans', () => {
         drawer.queryByRole('button', { name: debtMessages.form.splitAmountsEqually }),
       ).not.toBeInTheDocument();
       expect(drawer.queryByLabelText(debtMessages.form.installmentCountLabel)).not.toBeInTheDocument();
+      const addInstallmentButton = drawer.getByRole('button', {
+        name: debtMessages.form.addInstallment,
+      });
+      const firstDueDate = drawer.getByLabelText(installmentDueDateLabel(1));
+      expect(
+        Boolean(
+          addInstallmentButton.compareDocumentPosition(firstDueDate) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      ).toBe(true);
       expect(drawer.getByLabelText(installmentAmountLabel(1))).toHaveValue('33.33');
       expect(drawer.getByLabelText(installmentAmountLabel(2))).toHaveValue('33.33');
       expect(drawer.getByLabelText(installmentAmountLabel(3))).toHaveValue('33.35');
@@ -288,8 +307,8 @@ describe('DebtDrawer payment plans', () => {
       await user.click(drawer.getByRole('button', { name: debtMessages.form.customizeInstallments }));
 
       const initialSummary = drawer.getByRole('region', { name: debtMessages.form.installmentSummaryLabel });
-      expect(within(initialSummary).getByText('$0.00')).toBeInTheDocument();
-      expect(within(initialSummary).getByText(debtMessages.form.remainingAmountLabel)).toBeInTheDocument();
+      expect(within(initialSummary).getByText(debtMessages.form.scheduleTotalLabel).parentElement).toHaveTextContent('$0.00');
+      expect(within(initialSummary).getByText(debtMessages.form.differenceLabel).parentElement).toHaveTextContent('$0.00');
 
       const firstAmount = drawer.getByLabelText(installmentAmountLabel(1));
       const secondAmount = drawer.getByLabelText(installmentAmountLabel(2));
@@ -302,49 +321,43 @@ describe('DebtDrawer payment plans', () => {
       await user.type(thirdAmount, '40');
 
       let summary = drawer.getByRole('region', { name: debtMessages.form.installmentSummaryLabel });
-      expect(within(summary).getByText('$100.01')).toBeInTheDocument();
-      expect(within(summary).getByText('$90.00')).toBeInTheDocument();
-      expect(within(summary).getByText('$10.01')).toBeInTheDocument();
-      expect(within(summary).getByText(debtMessages.form.remainingAmountLabel)).toBeInTheDocument();
+      expect(within(summary).getByText(debtMessages.form.scheduleTotalLabel).parentElement).toHaveTextContent('$90.00');
+      expect(within(summary).getByText(debtMessages.form.differenceLabel).parentElement).toHaveTextContent('$10.01');
 
       await user.selectOptions(drawer.getByLabelText(debtMessages.form.currencyLabel), 'EUR');
       summary = drawer.getByRole('region', { name: debtMessages.form.installmentSummaryLabel });
-      expect(within(summary).getByText('€100.01')).toBeInTheDocument();
+      expect(within(summary).getByText(debtMessages.form.scheduleTotalLabel).parentElement).toHaveTextContent('€90.00');
       await user.selectOptions(drawer.getByLabelText(debtMessages.form.currencyLabel), 'USD');
 
       await user.clear(totalAmount);
 
       summary = drawer.getByRole('region', { name: debtMessages.form.installmentSummaryLabel });
-      expect(within(summary).getByText(debtMessages.form.debtTotalLabel).parentElement).toHaveTextContent('$0.00');
       expect(within(summary).getByText(debtMessages.form.scheduleTotalLabel).parentElement).toHaveTextContent('$90.00');
-      expect(within(summary).getByText(debtMessages.form.excessAmountLabel).parentElement).toHaveTextContent('$90.00');
+      expect(within(summary).getByText(debtMessages.form.differenceLabel).parentElement).toHaveTextContent('$90.00');
 
       await user.type(totalAmount, '95');
 
       summary = drawer.getByRole('region', { name: debtMessages.form.installmentSummaryLabel });
-      expect(within(summary).getByText('$95.00')).toBeInTheDocument();
-      expect(within(summary).getByText('$5.00')).toBeInTheDocument();
+      expect(within(summary).getByText(debtMessages.form.scheduleTotalLabel).parentElement).toHaveTextContent('$90.00');
+      expect(within(summary).getByText(debtMessages.form.differenceLabel).parentElement).toHaveTextContent('$5.00');
       expect(firstAmount).toHaveValue('20');
       expect(secondAmount).toHaveValue('30.0');
       expect(thirdAmount).toHaveValue('40');
 
       await user.clear(thirdAmount);
       summary = drawer.getByRole('region', { name: debtMessages.form.installmentSummaryLabel });
-      expect(within(summary).getByText('$50.00')).toBeInTheDocument();
-      expect(within(summary).getByText('$45.00')).toBeInTheDocument();
-      expect(within(summary).getByText(debtMessages.form.remainingAmountLabel)).toBeInTheDocument();
+      expect(within(summary).getByText(debtMessages.form.scheduleTotalLabel).parentElement).toHaveTextContent('$50.00');
+      expect(within(summary).getByText(debtMessages.form.differenceLabel).parentElement).toHaveTextContent('$45.00');
 
       await user.type(thirdAmount, '60.');
       summary = drawer.getByRole('region', { name: debtMessages.form.installmentSummaryLabel });
-      expect(within(summary).getByText('$110.00')).toBeInTheDocument();
-      expect(within(summary).getByText('$15.00')).toBeInTheDocument();
-      expect(within(summary).getByText(debtMessages.form.excessAmountLabel)).toBeInTheDocument();
+      expect(within(summary).getByText(debtMessages.form.scheduleTotalLabel).parentElement).toHaveTextContent('$110.00');
+      expect(within(summary).getByText(debtMessages.form.differenceLabel).parentElement).toHaveTextContent('$15.00');
 
       await user.type(thirdAmount, '01');
       summary = drawer.getByRole('region', { name: debtMessages.form.installmentSummaryLabel });
-      expect(within(summary).getByText('$110.01')).toBeInTheDocument();
-      expect(within(summary).getByText('$15.01')).toBeInTheDocument();
-      expect(within(summary).getByText(debtMessages.form.excessAmountLabel)).toBeInTheDocument();
+      expect(within(summary).getByText(debtMessages.form.scheduleTotalLabel).parentElement).toHaveTextContent('$110.01');
+      expect(within(summary).getByText(debtMessages.form.differenceLabel).parentElement).toHaveTextContent('$15.01');
       expect(firstAmount).toHaveValue('20');
       expect(secondAmount).toHaveValue('30.0');
       expect(thirdAmount).toHaveValue('60.01');
