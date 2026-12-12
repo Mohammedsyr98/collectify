@@ -8,6 +8,7 @@ export function FormField({
   children,
   error,
   formatError,
+  frameClassName,
   htmlFor,
   icon,
   label,
@@ -16,6 +17,7 @@ export function FormField({
   children: ReactNode;
   error?: string;
   formatError?: FormErrorFormatter;
+  frameClassName?: string;
   htmlFor: string;
   icon?: ReactNode;
   label: string;
@@ -36,7 +38,7 @@ export function FormField({
       >
         {label}
       </label>
-      <div className={inputFrameClassName}>
+      <div className={[inputFrameClassName, frameClassName].filter(Boolean).join(' ')}>
         {icon ? (
           <span className="pointer-events-none absolute start-3 inline-flex text-muted-foreground">
             {icon}

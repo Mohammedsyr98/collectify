@@ -53,14 +53,14 @@ export function InstallmentSchedulePreview({
           <span className="text-end text-[0.68rem] text-muted-foreground">
             {schedulePreview.scheduleItems.length} {t('debts.form.installmentsOption').toLowerCase()} ·{' '}
             <bdi dir="ltr" className="font-bold text-foreground">
-              {formatCurrencyAmount(totalAmount, currency, locale)}
+              {formatCurrencyAmount(totalAmount, currency, locale, 'code')}
             </bdi>
           </span>
         </div>
         <div className="max-h-[205px] overflow-auto">
           <table className="w-full border-collapse text-start text-[0.75rem]">
             <caption className="sr-only">{t('debts.form.installmentPreviewCaption')}</caption>
-            <thead className="text-muted-foreground">
+            <thead className="sr-only">
               <tr>
                 <th className="px-2 py-1 text-start font-bold" scope="col">
                   {t('debts.form.installmentNumberLabel')}
@@ -86,7 +86,7 @@ export function InstallmentSchedulePreview({
                   </td>
                   <td className="px-2 py-2 text-end font-bold">
                     <bdi dir="ltr">
-                      {formatCurrencyAmount(scheduleItem.amount, currency, locale)}
+                      {formatCurrencyAmount(scheduleItem.amount, currency, locale, 'code')}
                     </bdi>
                   </td>
                 </tr>

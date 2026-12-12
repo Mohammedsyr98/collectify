@@ -118,7 +118,7 @@ export function DebtDrawer(props: DebtDrawerProps) {
             returnFocusRef.current.focus();
           }}
         >
-          <header className="flex min-h-[104px] items-center justify-between gap-3 border-b border-border px-5 py-4">
+          <header className="flex min-h-[104px] items-center justify-between gap-3 border-b border-border px-[25px] py-4 max-[520px]:px-[17px]">
             <Dialog.Description className="sr-only" id="debt-drawer-description">
               {t(descriptionKey)}
             </Dialog.Description>
@@ -136,7 +136,7 @@ export function DebtDrawer(props: DebtDrawerProps) {
             <Dialog.Close asChild>
               <button
                 aria-label={t('debts.drawer.close')}
-                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[5px] border border-border bg-background text-muted-foreground transition duration-150 hover:bg-muted hover:text-foreground disabled:cursor-wait disabled:opacity-70"
+                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[5px] border border-border bg-card text-muted-foreground transition duration-150 hover:bg-muted hover:text-foreground disabled:cursor-wait disabled:opacity-70"
                 disabled={isSubmitting}
                 type="button"
               >
@@ -159,11 +159,11 @@ export function DebtDrawer(props: DebtDrawerProps) {
                 return props.onSubmit(request);
               })}
             >
-              <div className="min-h-0 overflow-y-auto px-5 py-5">
+              <div className="min-h-0 overflow-y-auto px-[25px] py-5 max-[520px]:px-[17px]">
                 <div className="grid gap-4">
                   {hasPayments ? (
                     <p
-                      className="m-0 rounded-[5px] border border-border bg-background p-3 text-[0.78rem] leading-[1.45] text-muted-foreground"
+                      className="sr-only"
                       id="debt-payment-restriction-notice"
                       role="note"
                     >
@@ -179,6 +179,7 @@ export function DebtDrawer(props: DebtDrawerProps) {
                     </h2>
                     <FormInput<DebtDraft>
                       autoComplete="off"
+                      frameClassName="bg-card"
                       label={t('debts.form.descriptionLabel')}
                       name="description"
                       placeholder={t('debts.form.descriptionPlaceholder')}
@@ -188,6 +189,7 @@ export function DebtDrawer(props: DebtDrawerProps) {
                     <div className="grid grid-cols-[minmax(0,1fr)_minmax(110px,0.36fr)] items-start gap-3 max-[430px]:grid-cols-1">
                       <FormInput<DebtDraft>
                         autoComplete="off"
+                        frameClassName="bg-card"
                         label={t('debts.form.totalAmountLabel')}
                         name="totalAmount"
                         disabled={isSubmitting || isFullyPaid}
@@ -197,6 +199,7 @@ export function DebtDrawer(props: DebtDrawerProps) {
                         formatError={formatValidationError}
                       />
                       <FormSelect<DebtDraft>
+                        frameClassName="bg-card"
                         label={t('debts.form.currencyLabel')}
                         name="currency"
                         disabled={isSubmitting || hasPayments}
@@ -218,6 +221,11 @@ export function DebtDrawer(props: DebtDrawerProps) {
                       mode={mode}
                       installmentPaymentsById={installmentPaymentsById}
                     />
+                    {hasPayments ? (
+                      <p className="mb-0 mt-2 text-[0.68rem] leading-[1.4] text-muted-foreground" role="note">
+                        {t('debts.drawer.paymentRestrictionsSummary')}
+                      </p>
+                    ) : null}
                   </div>
                   {form.formState.errors.root?.message ? (
                     <p className="m-0 text-[0.72rem] font-bold leading-[1.35] text-status-overdue-foreground" role="alert">
@@ -226,10 +234,10 @@ export function DebtDrawer(props: DebtDrawerProps) {
                   ) : null}
                 </div>
               </div>
-              <footer className="grid grid-cols-2 gap-3 border-t border-border bg-card px-5 py-4 max-[430px]:grid-cols-1">
+              <footer className="grid grid-cols-2 gap-3 border-t border-border bg-background px-[25px] py-4 max-[520px]:px-[17px] max-[430px]:grid-cols-1">
                 <Dialog.Close asChild>
                   <button
-                    className="min-h-11 cursor-pointer rounded-[5px] border border-border bg-background px-[18px] text-[0.84rem] font-extrabold text-foreground transition duration-150 hover:bg-muted"
+                    className="min-h-11 cursor-pointer rounded-[5px] border border-border bg-card px-[18px] text-[0.84rem] font-extrabold text-foreground transition duration-150 hover:bg-muted"
                     disabled={isSubmitting}
                     type="button"
                   >

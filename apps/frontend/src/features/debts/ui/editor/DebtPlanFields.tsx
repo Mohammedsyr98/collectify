@@ -45,7 +45,7 @@ export function DebtPlanFields({
 
   return (
     <div className="grid gap-[13px]">
-      <fieldset className="m-0 grid gap-[5px] border-0 p-0" disabled={isSubmitting}>
+      <fieldset className="m-0 grid gap-6 border-0 p-0" disabled={isSubmitting}>
         <legend className="p-0 text-[0.73rem] font-bold leading-[1.3] text-card-foreground">
           {t('debts.form.paymentPlanLabel')}
         </legend>
@@ -77,8 +77,8 @@ export function DebtPlanFields({
                 className={[
                   'flex min-h-[66px] items-start gap-2.5 rounded-[5px] border px-3 py-3 text-start transition',
                   selected
-                    ? 'border-primary bg-primary/5 text-foreground'
-                    : 'border-border bg-background text-foreground hover:bg-muted',
+                    ? 'border-primary bg-accent/70 text-foreground'
+                    : 'border-border bg-card text-foreground hover:bg-muted',
                   isSubmitting || isPlanSelectionDisabled
                     ? 'cursor-not-allowed opacity-60'
                     : 'cursor-pointer',
@@ -113,13 +113,19 @@ export function DebtPlanFields({
       </fieldset>
 
       {paymentPlan === 'onePayment' ? (
-        <FormInput<DebtDraft>
-          disabled={isSubmitting}
-          formatError={formatError}
-          label={t('debts.form.dueDateLabel')}
-          name="onePayment.dueDate"
-          type="date"
-        />
+        <>
+          <FormInput<DebtDraft>
+            disabled={isSubmitting}
+            frameClassName="bg-card"
+            formatError={formatError}
+            label={t('debts.form.dueDateLabel')}
+            name="onePayment.dueDate"
+            type="date"
+          />
+          <p className="m-0 mt-[-5px] text-[0.68rem] leading-[1.45] text-muted-foreground">
+            {t('debts.form.onePaymentDefaultHelper')}
+          </p>
+        </>
       ) : (
         <InstallmentPlanFields
           allowScheduleGeneration={mode === 'create'}

@@ -38,6 +38,7 @@ export const debtResources = {
             'This debt is paid in full. Currency, plan, total, and installment amounts are locked; due dates remain editable. You can’t add installments. Create a new debt for any additional amount.',
           installmentsWithPaymentsCannotBeRemoved:
             'Installments with recorded payments cannot be removed.',
+          paymentRestrictionsSummary: 'Payments have been recorded. Currency and payment plan are locked.',
         },
         errors: debtApiErrorTranslations.en,
         form: {
@@ -74,6 +75,9 @@ export const debtResources = {
           monthlyOption: 'Monthly',
           onePaymentOption: 'One payment',
           onePaymentOptionDescription: 'A single amount due on one date.',
+          onePaymentDefaultHelper: 'One payment is the default. Add a due date to save this debt.',
+          backToAutomaticSchedule: 'Back to automatic schedule',
+          resetSchedule: 'Reset schedule',
           paymentPlanLabel: 'Payment plan',
           removeInstallment: 'Remove installment {{number}}',
           splitAmountsEqually: 'Split amounts equally',
@@ -145,6 +149,7 @@ export const debtResources = {
             'Bu borç tamamen ödendi. Para birimi, plan, toplam ve taksit tutarları kilitli; vade tarihleri düzenlenebilir. Yeni taksit ekleyemezsiniz. Ek tutar için yeni bir borç oluşturun.',
           installmentsWithPaymentsCannotBeRemoved:
             'Kaydedilmiş ödemesi olan taksitler kaldırılamaz.',
+          paymentRestrictionsSummary: 'Ödeme kaydı var. Para birimi ve ödeme planı kilitlidir.',
         },
         form: {
           cancel: 'İptal',
@@ -180,6 +185,9 @@ export const debtResources = {
           monthlyOption: 'Aylık',
           onePaymentOption: 'Tek ödeme',
           onePaymentOptionDescription: 'Tek bir tarihte ödenecek tek tutar.',
+          onePaymentDefaultHelper: 'Varsayılan plan tek ödemedir. Borcu kaydetmek için vade tarihi ekleyin.',
+          backToAutomaticSchedule: 'Otomatik plana dön',
+          resetSchedule: 'Planı sıfırla',
           paymentPlanLabel: 'Ödeme planı',
           removeInstallment: '{{number}}. taksiti kaldır',
           splitAmountsEqually: 'Taksit tutarlarını eşit böl',
@@ -252,6 +260,7 @@ export const debtResources = {
             'تم سداد هذا الدين بالكامل. العملة والخطة والإجمالي ومبالغ الأقساط مقفلة، ويمكن تعديل تواريخ الاستحقاق. لا يمكن إضافة أقساط. أنشئ دينًا جديدًا لأي مبلغ إضافي.',
           installmentsWithPaymentsCannotBeRemoved:
             'لا يمكن إزالة الأقساط التي لديها مدفوعات مسجلة.',
+          paymentRestrictionsSummary: 'تم تسجيل دفعات. العملة وخطة الدفع مقفلتان.',
         },
         form: {
           cancel: 'إلغاء',
@@ -287,6 +296,9 @@ export const debtResources = {
           monthlyOption: 'شهريًا',
           onePaymentOption: 'دفعة واحدة',
           onePaymentOptionDescription: 'مبلغ واحد مستحق في تاريخ واحد.',
+          onePaymentDefaultHelper: 'الدفعة الواحدة هي الخيار الافتراضي. أضف تاريخ استحقاق لحفظ هذا الدين.',
+          backToAutomaticSchedule: 'العودة إلى الجدول التلقائي',
+          resetSchedule: 'إعادة ضبط الجدول',
           paymentPlanLabel: 'خطة الدفع',
           removeInstallment: 'إزالة القسط {{number}}',
           splitAmountsEqually: 'قسّم مبالغ الأقساط بالتساوي',

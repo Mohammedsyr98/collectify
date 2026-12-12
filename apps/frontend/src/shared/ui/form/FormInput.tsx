@@ -26,6 +26,7 @@ type FormInputProps<
   'defaultValue' | 'name' | 'value'
 > & {
   endAdornment?: ReactNode;
+  frameClassName?: string;
   formatError?: FormErrorFormatter;
   icon?: ReactNode;
   labelClassName?: string;
@@ -41,6 +42,7 @@ export function FormInput<
   >,
 >({
   endAdornment,
+  frameClassName,
   formatError,
   icon,
   label,
@@ -75,6 +77,7 @@ export function FormInput<
   return (
     <FormField
       error={error}
+      frameClassName={frameClassName}
       formatError={formatError}
       htmlFor={id}
       icon={icon}

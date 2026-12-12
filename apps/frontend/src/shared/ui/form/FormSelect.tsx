@@ -32,6 +32,7 @@ type FormSelectProps<
   'defaultValue' | 'name' | 'value'
 > & {
   formatError?: FormErrorFormatter;
+  frameClassName?: string;
   icon?: ReactNode;
   label: string;
   name: TName;
@@ -46,6 +47,7 @@ export function FormSelect<
   >,
 >({
   formatError,
+  frameClassName,
   icon,
   label,
   name,
@@ -75,6 +77,7 @@ export function FormSelect<
   return (
     <FormField
       error={error}
+      frameClassName={frameClassName}
       formatError={formatError}
       htmlFor={id}
       icon={icon}

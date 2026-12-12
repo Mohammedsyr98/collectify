@@ -4,10 +4,11 @@ export function formatCurrencyAmount(
   amount: string,
   currency: Currency,
   locale: string,
+  currencyDisplay: 'code' | 'symbol' = 'symbol',
 ): string {
   const formatter = new Intl.NumberFormat(locale, {
     currency,
-    currencyDisplay: 'symbol',
+    currencyDisplay,
     maximumFractionDigits: 2,
     minimumFractionDigits: 2,
     style: 'currency',
