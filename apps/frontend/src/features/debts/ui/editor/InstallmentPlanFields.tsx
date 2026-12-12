@@ -204,7 +204,7 @@ export function InstallmentPlanFields({
                   {t('debts.form.backToAutomaticSchedule')}
                 </button>
                 <button
-                  className="cursor-pointer border-0 bg-transparent p-0 text-muted-foreground transition-colors hover:text-foreground focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
+                  className="cursor-pointer border-0 bg-transparent p-0 font-medium text-card-foreground/80 transition-colors hover:text-foreground focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
                   disabled={isSubmitting || schedulePreview === undefined}
                   onClick={resetSchedule}
                   type="button"
