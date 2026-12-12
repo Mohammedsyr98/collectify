@@ -95,7 +95,8 @@
 .customer-history-row:hover { background: color-mix(in srgb, var(--muted), transparent 45%); }
 .customer-history-row td:nth-child(1), .customer-history-row td:nth-child(3) { white-space: nowrap; }
 /* rtl-allow-physical -- numeric labels and values share the LTR numeral edge in both directions. */
-.customer-debt-table-head > span.text-end, .customer-history-table th.text-end, .customer-history-row td.text-end { text-align: right; }
+.customer-debt-table-head > span:nth-child(3), .customer-debt-table-head > span:nth-child(4), .customer-debt-table-head > span:nth-child(6), .customer-history-table th:nth-child(5), .customer-history-row td:nth-child(5) { text-align: right; }
+.customer-debt-table-head > span:nth-child(7), .customer-history-table th:nth-child(6) { text-align: end; }
 .customer-history-debt { display: block; overflow: hidden; color: var(--foreground); font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .customer-history-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .customer-history-load-more { min-height: 30px; }
