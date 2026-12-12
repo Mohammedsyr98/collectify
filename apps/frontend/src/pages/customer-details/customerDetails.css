@@ -17,6 +17,7 @@
 .customer-summary-metric span { color: var(--muted-foreground); font-size: .62rem; }
 .customer-summary-metric bdi { justify-self: start; overflow: hidden; color: var(--foreground); font-size: .82rem; font-weight: 700; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
 .customer-summary-metric.is-emphasized { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--border); padding-top: 7px; }
+:dir(rtl) .customer-summary-metric.is-emphasized { justify-content: flex-start; gap: 12px; }
 .customer-summary-metric.is-emphasized bdi { font-size: 1rem; font-weight: 800; }
 .customer-ledger, .customer-history { min-width: 0; overflow: hidden; }
 .customer-ledger-add { min-height: 30px; padding: 0 9px; border: 1px solid var(--border); border-radius: 4px; background: var(--card); color: var(--foreground); font-size: .68rem; font-weight: 600; }
