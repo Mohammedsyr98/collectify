@@ -27,6 +27,7 @@ export function DebtPlanFields({
   const { t } = useTranslation();
   const { control, setValue } = useFormContext<DebtDraft>();
   const paymentPlan = useWatch({ control, name: 'paymentPlan' });
+  const installmentMode = useWatch({ control, name: 'installmentPlan.mode' });
   const onePaymentDueDate = useWatch({
     control,
     name: 'onePayment.dueDate',
@@ -135,7 +136,7 @@ export function DebtPlanFields({
           <div aria-hidden="true" className="mt-1 border-t border-border" />
         </>
       ) : (
-        <div className="border-t border-border pt-5">
+        <div className={installmentMode === 'manual' ? 'border-t border-border pt-5' : ''}>
           <InstallmentPlanFields
             allowScheduleGeneration={mode === 'create'}
             addInstallmentDisabled={addInstallmentDisabled}
