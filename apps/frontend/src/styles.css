@@ -2,6 +2,32 @@
 @import '@collectify/design-tokens/css';
 @import '@collectify/design-tokens/tailwind.css';
 
+.debt-installment-grid {
+  container-type: inline-size;
+}
+
+@container (max-width: 500px) {
+  .debt-installment-columns-edit {
+    grid-template-columns: 76px minmax(145px, 1.1fr) minmax(120px, 1fr) 28px;
+  }
+
+  .debt-installment-state-heading,
+  .debt-installment-remove-heading {
+    display: none;
+  }
+
+  .debt-installment-state {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .debt-installment-columns-edit .debt-installment-remove {
+    grid-column: 4;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+}
+
 :root {
   color: var(--foreground);
   background: var(--background);

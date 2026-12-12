@@ -164,8 +164,8 @@ export function DebtDrawer(props: DebtDrawerProps) {
                 return props.onSubmit(request);
               })}
             >
-              <div className="min-h-0 overflow-y-auto px-[25px] py-5 max-[520px]:px-[17px]">
-                <div className="grid gap-6">
+              <div className="min-h-0 overflow-y-auto px-[25px] max-[520px]:px-[17px]">
+                <div className="grid gap-6 py-5">
                   {hasPayments ? (
                     <p
                       className="sr-only"
@@ -194,7 +194,7 @@ export function DebtDrawer(props: DebtDrawerProps) {
                     <div className="grid grid-cols-[minmax(0,1fr)_minmax(110px,0.36fr)] items-start gap-3 max-[430px]:grid-cols-1">
                       <FormInput<DebtDraft>
                         autoComplete="off"
-                        frameClassName="bg-card"
+                        frameClassName={isFullyPaid ? 'bg-muted/70' : 'bg-card'}
                         label={t('debts.form.totalAmountLabel')}
                         name="totalAmount"
                         disabled={isSubmitting || isFullyPaid}
@@ -204,10 +204,11 @@ export function DebtDrawer(props: DebtDrawerProps) {
                         formatError={formatValidationError}
                       />
                       <FormSelect<DebtDraft>
-                        frameClassName="bg-card"
+                        frameClassName={hasPayments ? 'bg-muted/70' : 'bg-card'}
                         label={t('debts.form.currencyLabel')}
                         name="currency"
                         disabled={isSubmitting || hasPayments}
+                        showChevron
                         options={[
                           { label: 'TRY', value: 'TRY' },
                           { label: 'USD', value: 'USD' },
@@ -225,6 +226,7 @@ export function DebtDrawer(props: DebtDrawerProps) {
                       isSubmitting={isSubmitting}
                       mode={mode}
                       installmentPaymentsById={installmentPaymentsById}
+                      savedScheduleItems={props.mode === 'edit' ? props.debt.scheduleItems : []}
                       lockedSummary={hasPayments ? t('debts.drawer.paymentRestrictionsSummary') : undefined}
                     />
                   </div>

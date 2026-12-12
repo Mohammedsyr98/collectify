@@ -110,7 +110,7 @@ export function InstallmentSchedulePreview({
         </div>
       </section>
       <button
-        className="justify-self-start cursor-pointer border-0 bg-transparent p-0 text-[0.7rem] font-bold text-primary underline underline-offset-4 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-70"
+        className="justify-self-start cursor-pointer rounded-sm border-0 bg-transparent px-1.5 py-1 text-[0.7rem] font-semibold text-primary transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-70"
         disabled={disabled}
         onClick={onCustomize}
         type="button"

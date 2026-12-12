@@ -2,6 +2,8 @@ import { useRef } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import type { DebtResponse } from '@collectify/contracts';
+
 import type { PaidScheduleItemConstraint } from '../../model/debt-draft';
 import { FormInput } from '@/shared/ui/form';
 import type { DebtDraft } from '../../model/debt-draft';
@@ -15,6 +17,7 @@ export function DebtPlanFields({
   lockedSummary,
   mode,
   installmentPaymentsById,
+  savedScheduleItems,
 }: {
   addInstallmentDisabled: boolean;
   formatError: (error: string) => string;
@@ -23,6 +26,7 @@ export function DebtPlanFields({
   lockedSummary?: string;
   mode: 'create' | 'edit';
   installmentPaymentsById: ReadonlyMap<string, PaidScheduleItemConstraint>;
+  savedScheduleItems: DebtResponse['scheduleItems'];
 }) {
   const { t } = useTranslation();
   const { control, setValue } = useFormContext<DebtDraft>();
@@ -143,6 +147,7 @@ export function DebtPlanFields({
             formatError={formatError}
             isSubmitting={isSubmitting}
             installmentPaymentsById={installmentPaymentsById}
+            savedScheduleItems={savedScheduleItems}
           />
         </div>
       )}

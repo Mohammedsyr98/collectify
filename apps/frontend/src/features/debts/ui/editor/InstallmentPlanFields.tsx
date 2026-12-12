@@ -1,14 +1,17 @@
 import { useEffect } from 'react';
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { X } from 'lucide-react';
 
 import {
   allocateInstallmentAmounts,
   getInstallmentDueDateRange,
+  isValidDateOnly,
   summarizeDebtPlanAmounts,
   type InstallmentDueDateRange,
 } from '@collectify/domain/debt-plan';
 import { parseMoney } from '@collectify/domain/money';
+import type { DebtResponse } from '@collectify/contracts';
 
 import { formatCurrencyAmount, useLocalization } from '@/shared/localization';
 import { FormInput, FormSelect } from '@/shared/ui/form';
@@ -20,18 +23,29 @@ import {
 } from '../../model/debt-draft';
 import { InstallmentSchedulePreview } from './InstallmentSchedulePreview';
 
+const businessDateFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+
+function getIstanbulBusinessDate(at = new Date()): string {
+  const parts = businessDateFormatter.formatToParts(at);
+  return `${parts.find((part) => part.type === 'year')?.value}-${parts.find((part) => part.type === 'month')?.value}-${parts.find((part) => part.type === 'day')?.value}`;
+}
+
 export function InstallmentPlanFields({
   allowScheduleGeneration,
   addInstallmentDisabled,
   formatError,
   isSubmitting,
   installmentPaymentsById,
+  savedScheduleItems,
 }: {
   allowScheduleGeneration: boolean;
   addInstallmentDisabled: boolean;
   formatError: (error: string) => string;
   isSubmitting: boolean;
   installmentPaymentsById: ReadonlyMap<string, PaidScheduleItemConstraint>;
+  savedScheduleItems: DebtResponse['scheduleItems'];
 }) {
   const { t } = useTranslation();
   const { locale } = useLocalization();
@@ -150,6 +164,7 @@ export function InstallmentPlanFields({
               formatError={formatError}
               label={t('debts.form.frequencyLabel')}
               name="installmentPlan.automatic.frequency"
+              showChevron
               options={[
                 { label: t('debts.form.monthlyOption'), value: 'monthly' },
                 { label: t('debts.form.weeklyOption'), value: 'weekly' },
@@ -196,7 +211,7 @@ export function InstallmentPlanFields({
             {allowScheduleGeneration ? (
               <>
                 <button
-                  className="cursor-pointer border-0 bg-transparent p-0 text-primary underline underline-offset-2 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-70"
+                  className="cursor-pointer rounded-sm border-0 bg-transparent px-1.5 py-1 text-[0.7rem] font-semibold text-primary transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-70"
                   disabled={isSubmitting}
                   onClick={reset}
                   type="button"
@@ -204,7 +219,7 @@ export function InstallmentPlanFields({
                   {t('debts.form.backToAutomaticSchedule')}
                 </button>
                 <button
-                  className="cursor-pointer border-0 bg-transparent p-0 font-medium text-card-foreground/80 transition-colors hover:text-foreground focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
+                  className="cursor-pointer rounded-sm border-0 bg-transparent px-1.5 py-1 text-[0.7rem] font-semibold text-card-foreground/80 transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
                   disabled={isSubmitting || schedulePreview === undefined}
                   onClick={resetSchedule}
                   type="button"
@@ -220,24 +235,24 @@ export function InstallmentPlanFields({
           >
             {manualCountGuidance}
           </p>
-          <div className="overflow-x-auto">
-            <div className="min-w-[510px]">
+          <ManualInstallmentSummary
+            currency={currency}
+            formatError={formatError}
+            planErrors={manualPlanErrors}
+            scheduleItems={manualScheduleItems}
+            totalAmount={totalAmount}
+          />
+          <div className="min-w-0">
+            <div className="debt-installment-grid">
               <div className={allowScheduleGeneration
-                ? 'grid grid-cols-[88px_minmax(120px,1fr)_minmax(120px,1fr)_30px] gap-2 px-2 pb-1.5 text-[0.62rem] font-bold text-muted-foreground'
-                : 'grid grid-cols-[88px_minmax(120px,1fr)_minmax(120px,1fr)_86px_30px] gap-2 px-2 pb-1.5 text-[0.62rem] font-bold text-muted-foreground'}>
+                ? 'debt-installment-columns grid grid-cols-[76px_minmax(145px,1.1fr)_minmax(120px,1fr)_28px] gap-2 px-2 pb-1.5 text-[0.68rem] font-bold text-muted-foreground'
+                : 'debt-installment-columns debt-installment-columns-edit grid grid-cols-[76px_minmax(145px,1.1fr)_minmax(120px,1fr)_80px_28px] gap-2 px-2 pb-1.5 text-[0.68rem] font-bold text-muted-foreground'}>
                 <span>{t('debts.form.installmentNumberLabel')}</span>
                 <span>{t('debts.form.installmentDueDateLabel')}</span>
-                <span className="text-end">{t('debts.form.installmentAmountLabel')}</span>
-                {!allowScheduleGeneration ? <span>{t('debts.form.installmentStateLabel')}</span> : null}
-                <span />
+                <span className="text-end">{t('debts.form.installmentAmountHeading', { currency })}</span>
+                {!allowScheduleGeneration ? <span className="debt-installment-state-heading">{t('debts.form.installmentStateLabel')}</span> : null}
+                <span className="debt-installment-remove-heading" />
               </div>
-              <ManualInstallmentSummary
-                currency={currency}
-                formatError={formatError}
-                planErrors={manualPlanErrors}
-                scheduleItems={manualScheduleItems}
-                totalAmount={totalAmount}
-              />
               <div className="grid gap-1.5">
             {fields.map((field, index) => {
               const dateBounds = getManualDateBounds(manualScheduleItems, index);
@@ -261,24 +276,37 @@ export function InstallmentPlanFields({
                   }),
               );
 
+              const dueDate = manualScheduleItems?.[index]?.dueDate ?? '';
+              const savedItem = field.savedScheduleItemId
+                ? savedScheduleItems.find((item) => item.id === field.savedScheduleItemId)
+                : undefined;
+              const timing = dueDate === savedItem?.dueDate ? savedItem.timing : getTiming(dueDate);
+              const timingLabel = timing === 'overdue'
+                ? t('debts.form.installmentTimingOverdue')
+                : timing === 'dueToday'
+                  ? t('debts.form.installmentTimingDueToday')
+                  : timing === 'upcoming'
+                    ? t('debts.form.installmentTimingUpcoming')
+                    : undefined;
+              const isPartiallyPaid = installmentPayment?.paymentState === 'partiallyPaid';
               const status = installmentPayment?.paymentState === 'paid'
                 ? t('debts.form.installmentStatePaid')
-                : installmentPayment?.paymentState === 'partiallyPaid'
+                : isPartiallyPaid
                   ? t('debts.form.installmentStatePartiallyPaid')
-                  : t('debts.form.installmentStateUpcoming');
+                  : timingLabel ?? '—';
 
               return (
                 <div className={allowScheduleGeneration
-                  ? 'grid grid-cols-[88px_minmax(120px,1fr)_minmax(120px,1fr)_30px] items-center gap-2 rounded-[4px] border border-border bg-card px-2 py-1'
-                  : 'grid grid-cols-[88px_minmax(120px,1fr)_minmax(120px,1fr)_86px_30px] items-center gap-2 rounded-[4px] border border-border bg-card px-2 py-1'} key={field.id}>
-                  <span className="text-[0.68rem] font-bold text-foreground">
+                  ? 'debt-installment-columns grid grid-cols-[76px_minmax(145px,1.1fr)_minmax(120px,1fr)_28px] items-center gap-2 border-b border-border px-2 py-2 first:border-t'
+                  : 'debt-installment-columns debt-installment-columns-edit grid grid-cols-[76px_minmax(145px,1.1fr)_minmax(120px,1fr)_80px_28px] items-center gap-2 border-b border-border px-2 py-2 first:border-t'} key={field.id}>
+                  <span className="debt-installment-number min-w-0 text-[0.68rem] font-bold text-foreground">
                     {t('debts.form.installmentNumberLabel')} {index + 1}
                   </span>
                   <FormInput<DebtDraft>
                     disabled={isSubmitting}
                     formatError={formatError}
-                    className="min-h-[28px]"
-                    frameClassName="!min-h-[34px] bg-card"
+                    className="min-h-[34px] min-w-0 text-[0.85rem] tabular-nums"
+                    frameClassName="!min-h-[38px] min-w-0 bg-card"
                     label={t('debts.form.installmentDueDateFieldLabel', { number: index + 1 })}
                     labelClassName="sr-only"
                     max={dateBounds.latestDueDate}
@@ -289,21 +317,31 @@ export function InstallmentPlanFields({
                   <FormInput<DebtDraft>
                     className={
                       fullyPaidAmount
-                        ? 'min-h-[28px] text-end read-only:cursor-not-allowed read-only:text-muted-foreground'
-                        : 'min-h-[28px] text-end'
+                        ? 'min-h-[34px] min-w-0 text-end text-[0.85rem] font-medium tabular-nums read-only:cursor-not-allowed read-only:text-muted-foreground'
+                        : 'min-h-[34px] min-w-0 text-end text-[0.85rem] font-medium tabular-nums'
                     }
-                    frameClassName="!min-h-[34px] bg-card"
+                    frameClassName={fullyPaidAmount ? '!min-h-[38px] min-w-0 bg-muted opacity-75' : '!min-h-[38px] min-w-0 bg-card'}
                     disabled={isSubmitting}
                     formatError={formatError}
                     inputMode="decimal"
                     label={amountLabel}
                     labelClassName="sr-only"
-                    icon={<bdi dir="ltr" className="text-[0.62rem] font-semibold">{currency}</bdi>}
                     name={`installmentPlan.manual.scheduleItems.${index}.amount`}
                     readOnly={fullyPaidAmount}
                     type="text"
                   />
-                  {!allowScheduleGeneration ? <span className="text-[0.65rem] text-muted-foreground">{status}</span> : null}
+                  {!allowScheduleGeneration ? (
+                    <span className="debt-installment-state grid min-w-0 justify-items-start gap-0.5 text-[0.68rem] font-medium leading-tight">
+                      <span className={timing === 'overdue' && installmentPayment?.paymentState !== 'paid' && !isPartiallyPaid ? 'text-status-overdue-foreground' : 'text-muted-foreground'}>
+                        {status}
+                      </span>
+                      {isPartiallyPaid && timingLabel ? (
+                        <span className={timing === 'overdue' ? 'text-status-overdue-foreground' : 'text-muted-foreground'}>
+                          {timingLabel}
+                        </span>
+                      ) : null}
+                    </span>
+                  ) : null}
                   <button
                     aria-describedby={
                       installmentHasPayments
@@ -311,27 +349,27 @@ export function InstallmentPlanFields({
                         : 'manual-installment-count-guidance'
                     }
                     aria-label={t('debts.form.removeInstallment', { number: index + 1 })}
-                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[4px] border-0 bg-transparent text-[1.1rem] text-muted-foreground transition hover:text-status-overdue-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                    className="debt-installment-remove inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[4px] border-0 bg-transparent text-muted-foreground transition hover:bg-status-overdue/10 hover:text-status-overdue-foreground focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40"
                     disabled={
                       isSubmitting || fields.length <= 2 || installmentHasPayments
                     }
                     onClick={() => remove(index)}
                     type="button"
                   >
-                    <span aria-hidden="true">×</span>
+                  <X aria-hidden="true" size={15} />
                   </button>
                 </div>
               );
             })}
               </div>
               {installmentPaymentsById.size > 0 ? (
-                <p className="m-0 mt-2 text-[0.65rem] leading-[1.35] text-muted-foreground">
+                <p className="m-0 mt-3 text-[0.68rem] leading-[1.55] text-muted-foreground">
                   {t('debts.drawer.paidInstallmentAmountsNote')} {t('debts.drawer.installmentsWithPaymentsCannotBeRemoved')}
                 </p>
               ) : null}
               {!allowScheduleGeneration ? (
                 <button
-                  className="mt-2 border-0 bg-transparent p-0 text-[0.65rem] font-semibold text-muted-foreground underline underline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="mt-2 cursor-pointer rounded-sm border-0 bg-transparent px-1.5 py-1 text-[0.7rem] font-semibold text-primary transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
                   disabled={isSplitDisabled}
                   onClick={splitAmountsEqually}
                   type="button"
@@ -442,10 +480,10 @@ function ManualInstallmentSummary({
           <span className="font-bold text-foreground">
             {t('debts.form.scheduleTotalLabel')} <bdi dir="ltr">{formatCurrencyAmount(summary.scheduleTotal, currency, locale, 'code')}</bdi>
           </span>
-          <span className={parseMoney(summary.difference.amount) === 0n ? 'font-bold text-primary' : 'font-bold text-status-overdue-foreground'}>
+          <span className={parseMoney(summary.difference.amount) === 0n ? 'font-medium text-primary' : 'font-bold text-status-overdue-foreground'}>
             {parseMoney(summary.difference.amount) === 0n
               ? t('debts.form.amountsMatch')
-              : <>{t('debts.form.differenceLabel')} <bdi dir="ltr">{formatCurrencyAmount(summary.difference.amount, currency, locale, 'code')}</bdi></>}
+              : <bdi dir="auto">{t(summary.difference.kind === 'remaining' ? 'debts.form.remainingAmountLabel' : 'debts.form.excessAmountLabel', { amount: formatCurrencyAmount(summary.difference.amount, currency, locale, 'code') })}</bdi>}
           </span>
         </div>
       )}
@@ -465,6 +503,12 @@ function ManualInstallmentSummary({
 function parseSummaryAmount(value: string): string | undefined {
   const amount = value.trim() || '0';
   return /^\d+(?:\.\d{0,2})?$/.test(amount) ? amount : undefined;
+}
+
+function getTiming(value: string): 'upcoming' | 'dueToday' | 'overdue' | undefined {
+  if (!isValidDateOnly(value)) return undefined;
+  const businessDate = getIstanbulBusinessDate();
+  return value > businessDate ? 'upcoming' : value < businessDate ? 'overdue' : 'dueToday';
 }
 
 function getManualDateBounds(

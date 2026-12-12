@@ -210,6 +210,30 @@ describe('DebtDrawer saved payment plans', () => {
   });
 
   describe('saved installment schedules', () => {
+    it('shows each saved unpaid installment timing from the ledger', () => {
+      const debt: typeof savedInstallmentDebt = {
+        ...savedInstallmentDebt,
+        scheduleItems: savedInstallmentDebt.scheduleItems.map((item, index) => ({
+          ...item,
+          timing: (['overdue', 'dueToday', 'upcoming'] as const)[index],
+        })),
+      };
+      renderWithAppProviders(
+        <DebtDrawer
+          debt={debt}
+          isSubmitting={false}
+          mode="edit"
+          onClose={vi.fn()}
+          onSubmit={vi.fn(async () => undefined)}
+        />,
+      );
+
+      const drawer = within(screen.getByRole('dialog', { name: debtMessages.drawer.editTitle }));
+      expect(drawer.getByText(debtMessages.form.installmentTimingOverdue)).toBeInTheDocument();
+      expect(drawer.getByText(debtMessages.form.installmentTimingDueToday)).toBeInTheDocument();
+      expect(drawer.getByText(debtMessages.form.installmentTimingUpcoming)).toBeInTheDocument();
+    });
+
   it('renders saved installments without automatic schedule controls', () => {
     renderWithAppProviders(
       <DebtDrawer

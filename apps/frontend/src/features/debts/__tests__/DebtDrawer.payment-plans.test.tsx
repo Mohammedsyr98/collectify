@@ -404,7 +404,7 @@ describe('DebtDrawer payment plans', () => {
 
       let summary = drawer.getByRole('region', { name: debtMessages.form.installmentSummaryLabel });
       expect(within(summary).getByText(debtMessages.form.scheduleTotalLabel).parentElement).toHaveTextContent('USD 90.00');
-      expect(within(summary).getByText(debtMessages.form.differenceLabel).parentElement).toHaveTextContent('USD 10.01');
+      expect(within(summary).getByText(/remaining/).parentElement).toHaveTextContent('USD 10.01 remaining');
 
       await user.selectOptions(drawer.getByLabelText(debtMessages.form.currencyLabel), 'EUR');
       summary = drawer.getByRole('region', { name: debtMessages.form.installmentSummaryLabel });
@@ -415,13 +415,13 @@ describe('DebtDrawer payment plans', () => {
 
       summary = drawer.getByRole('region', { name: debtMessages.form.installmentSummaryLabel });
       expect(within(summary).getByText(debtMessages.form.scheduleTotalLabel).parentElement).toHaveTextContent('USD 90.00');
-      expect(within(summary).getByText(debtMessages.form.differenceLabel).parentElement).toHaveTextContent('USD 90.00');
+      expect(within(summary).getByText(/excess/).parentElement).toHaveTextContent('USD 90.00 excess');
 
       await user.type(totalAmount, '95');
 
       summary = drawer.getByRole('region', { name: debtMessages.form.installmentSummaryLabel });
       expect(within(summary).getByText(debtMessages.form.scheduleTotalLabel).parentElement).toHaveTextContent('USD 90.00');
-      expect(within(summary).getByText(debtMessages.form.differenceLabel).parentElement).toHaveTextContent('USD 5.00');
+      expect(within(summary).getByText(/remaining/).parentElement).toHaveTextContent('USD 5.00 remaining');
       expect(firstAmount).toHaveValue('20');
       expect(secondAmount).toHaveValue('30.0');
       expect(thirdAmount).toHaveValue('40');
@@ -429,17 +429,17 @@ describe('DebtDrawer payment plans', () => {
       await user.clear(thirdAmount);
       summary = drawer.getByRole('region', { name: debtMessages.form.installmentSummaryLabel });
       expect(within(summary).getByText(debtMessages.form.scheduleTotalLabel).parentElement).toHaveTextContent('USD 50.00');
-      expect(within(summary).getByText(debtMessages.form.differenceLabel).parentElement).toHaveTextContent('USD 45.00');
+      expect(within(summary).getByText(/remaining/).parentElement).toHaveTextContent('USD 45.00 remaining');
 
       await user.type(thirdAmount, '60.');
       summary = drawer.getByRole('region', { name: debtMessages.form.installmentSummaryLabel });
       expect(within(summary).getByText(debtMessages.form.scheduleTotalLabel).parentElement).toHaveTextContent('USD 110.00');
-      expect(within(summary).getByText(debtMessages.form.differenceLabel).parentElement).toHaveTextContent('USD 15.00');
+      expect(within(summary).getByText(/excess/).parentElement).toHaveTextContent('USD 15.00 excess');
 
       await user.type(thirdAmount, '01');
       summary = drawer.getByRole('region', { name: debtMessages.form.installmentSummaryLabel });
       expect(within(summary).getByText(debtMessages.form.scheduleTotalLabel).parentElement).toHaveTextContent('USD 110.01');
-      expect(within(summary).getByText(debtMessages.form.differenceLabel).parentElement).toHaveTextContent('USD 15.01');
+      expect(within(summary).getByText(/excess/).parentElement).toHaveTextContent('USD 15.01 excess');
       expect(firstAmount).toHaveValue('20');
       expect(secondAmount).toHaveValue('30.0');
       expect(thirdAmount).toHaveValue('60.01');
