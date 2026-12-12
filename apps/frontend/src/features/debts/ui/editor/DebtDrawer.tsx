@@ -101,7 +101,7 @@ export function DebtDrawer(props: DebtDrawerProps) {
               ? 'debt-drawer-description debt-payment-restriction-notice'
               : 'debt-drawer-description'
           }
-          className="fixed inset-y-0 end-0 z-10 grid w-full max-w-[460px] content-start gap-4 overflow-y-auto border-s border-border bg-card p-5 shadow-[var(--shadow-md)]"
+          className="fixed inset-y-0 end-0 z-10 grid w-full max-w-[580px] grid-rows-[auto_minmax(0,1fr)] overflow-hidden border-s border-border bg-card shadow-[var(--shadow-md)]"
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             (event.currentTarget as HTMLElement)
@@ -117,56 +117,28 @@ export function DebtDrawer(props: DebtDrawerProps) {
             returnFocusRef.current.focus();
           }}
         >
-          <div className="flex items-center justify-between gap-3">
-            <Dialog.Title className="m-0 text-[1.15rem] font-black leading-tight tracking-normal">
-              {t(
-                mode === 'edit'
-                  ? 'debts.drawer.editTitle'
-                  : 'debts.drawer.createTitle',
-              )}
+          <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+            <Dialog.Description className="sr-only" id="debt-drawer-description">
+              {t(descriptionKey)}
+            </Dialog.Description>
+            <Dialog.Title className="m-0 font-serif text-[1.45rem] font-medium leading-tight tracking-tight">
+              {t(mode === 'edit' ? 'debts.drawer.editTitle' : 'debts.drawer.createTitle')}
             </Dialog.Title>
             <Dialog.Close asChild>
               <button
                 aria-label={t('debts.drawer.close')}
-                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[5px] border border-border bg-background text-muted-foreground transition duration-150 hover:bg-muted hover:text-foreground disabled:cursor-wait disabled:opacity-70"
+                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[5px] border border-border bg-background text-muted-foreground transition duration-150 hover:bg-muted hover:text-foreground disabled:cursor-wait disabled:opacity-70"
                 disabled={isSubmitting}
                 type="button"
               >
                 <X aria-hidden="true" size={16} strokeWidth={2.5} />
               </button>
             </Dialog.Close>
-          </div>
-          <Dialog.Description
-            className="sr-only"
-            id="debt-drawer-description"
-          >
-            {t(
-              descriptionKey,
-            )}
-          </Dialog.Description>
-
-          {hasPayments ? (
-            <p
-              className="m-0 rounded-[5px] border border-border bg-background p-3 text-[0.78rem] leading-[1.45] text-muted-foreground"
-              id="debt-payment-restriction-notice"
-              role="note"
-            >
-              {t(
-                isFullyPaid
-                  ? 'debts.drawer.fullyPaidRestrictions'
-                  : 'debts.drawer.paymentRestrictions',
-              )}
-              {installmentPaymentsById.size > 0 ? (
-                <span className="block">
-                  {t('debts.drawer.installmentsWithPaymentsCannotBeRemoved')}
-                </span>
-              ) : null}
-            </p>
-          ) : null}
+          </header>
 
           <FormProvider {...form}>
             <form
-              className="grid gap-[13px]"
+              className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto]"
               noValidate
               onSubmit={form.handleSubmit((request) => {
                 if (props.mode === 'edit') {
@@ -178,61 +150,76 @@ export function DebtDrawer(props: DebtDrawerProps) {
                 return props.onSubmit(request);
               })}
             >
-              <FormInput<DebtDraft>
-                autoComplete="off"
-                icon={<FileText aria-hidden="true" size={16} strokeWidth={2.2} />}
-                label={t('debts.form.descriptionLabel')}
-                name="description"
-                placeholder={t('debts.form.descriptionPlaceholder')}
-                type="text"
-                formatError={formatValidationError}
-              />
-              <FormInput<DebtDraft>
-                autoComplete="off"
-                icon={
-                  <CircleDollarSign
-                    aria-hidden="true"
-                    size={16}
-                    strokeWidth={2.2}
-                  />
-                }
-                label={t('debts.form.totalAmountLabel')}
-                name="totalAmount"
-                disabled={isSubmitting || isFullyPaid}
-                placeholder={t('debts.form.totalAmountPlaceholder')}
-                type="text"
-                inputMode="decimal"
-                formatError={formatValidationError}
-              />
-              <FormSelect<DebtDraft>
-                icon={<CircleDollarSign aria-hidden="true" size={16} strokeWidth={2.2} />}
-                label={t('debts.form.currencyLabel')}
-                name="currency"
-                disabled={isSubmitting || hasPayments}
-                options={[
-                  { label: 'TRY', value: 'TRY' },
-                  { label: 'USD', value: 'USD' },
-                  { label: 'EUR', value: 'EUR' },
-                ]}
-                formatError={formatValidationError}
-              />
-              <DebtPlanFields
-                addInstallmentDisabled={isFullyPaid}
-                formatError={formatValidationError}
-                isPlanSelectionDisabled={hasPayments}
-                isSubmitting={isSubmitting}
-                mode={mode}
-                installmentPaymentsById={installmentPaymentsById}
-              />
-              {form.formState.errors.root?.message ? (
-                <p
-                  className="m-0 text-[0.72rem] font-bold leading-[1.35] text-status-overdue-foreground"
-                  role="alert"
-                >
-                  {formatValidationError(form.formState.errors.root.message)}
-                </p>
-              ) : null}
-              <div className="grid grid-cols-2 gap-3 max-[430px]:grid-cols-1">
+              <div className="min-h-0 overflow-y-auto px-5 py-4">
+                <div className="grid gap-4">
+                  {hasPayments ? (
+                    <p
+                      className="m-0 rounded-[5px] border border-border bg-background p-3 text-[0.78rem] leading-[1.45] text-muted-foreground"
+                      id="debt-payment-restriction-notice"
+                      role="note"
+                    >
+                      {t(isFullyPaid ? 'debts.drawer.fullyPaidRestrictions' : 'debts.drawer.paymentRestrictions')}
+                      {installmentPaymentsById.size > 0 ? (
+                        <span className="block">{t('debts.drawer.installmentsWithPaymentsCannotBeRemoved')}</span>
+                      ) : null}
+                    </p>
+                  ) : null}
+                  <section aria-labelledby="debt-details-heading" className="grid gap-3">
+                    <h2 className="m-0 text-[0.82rem] font-extrabold text-foreground" id="debt-details-heading">
+                      {t('debts.drawer.detailsHeading')}
+                    </h2>
+                    <FormInput<DebtDraft>
+                      autoComplete="off"
+                      icon={<FileText aria-hidden="true" size={16} strokeWidth={2.2} />}
+                      label={t('debts.form.descriptionLabel')}
+                      name="description"
+                      placeholder={t('debts.form.descriptionPlaceholder')}
+                      type="text"
+                      formatError={formatValidationError}
+                    />
+                    <div className="grid grid-cols-[minmax(0,1fr)_minmax(110px,0.36fr)] items-start gap-3 max-[430px]:grid-cols-1">
+                      <FormInput<DebtDraft>
+                        autoComplete="off"
+                        icon={<CircleDollarSign aria-hidden="true" size={16} strokeWidth={2.2} />}
+                        label={t('debts.form.totalAmountLabel')}
+                        name="totalAmount"
+                        disabled={isSubmitting || isFullyPaid}
+                        placeholder={t('debts.form.totalAmountPlaceholder')}
+                        type="text"
+                        inputMode="decimal"
+                        formatError={formatValidationError}
+                      />
+                      <FormSelect<DebtDraft>
+                        label={t('debts.form.currencyLabel')}
+                        name="currency"
+                        disabled={isSubmitting || hasPayments}
+                        options={[
+                          { label: 'TRY', value: 'TRY' },
+                          { label: 'USD', value: 'USD' },
+                          { label: 'EUR', value: 'EUR' },
+                        ]}
+                        formatError={formatValidationError}
+                      />
+                    </div>
+                  </section>
+                  <div className="border-t border-border pt-4">
+                    <DebtPlanFields
+                      addInstallmentDisabled={isFullyPaid}
+                      formatError={formatValidationError}
+                      isPlanSelectionDisabled={hasPayments}
+                      isSubmitting={isSubmitting}
+                      mode={mode}
+                      installmentPaymentsById={installmentPaymentsById}
+                    />
+                  </div>
+                  {form.formState.errors.root?.message ? (
+                    <p className="m-0 text-[0.72rem] font-bold leading-[1.35] text-status-overdue-foreground" role="alert">
+                      {formatValidationError(form.formState.errors.root.message)}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+              <footer className="grid grid-cols-2 gap-3 border-t border-border bg-card px-5 py-4 max-[430px]:grid-cols-1">
                 <Dialog.Close asChild>
                   <button
                     className="min-h-11 cursor-pointer rounded-[5px] border border-border bg-background px-[18px] text-[0.84rem] font-extrabold text-foreground transition duration-150 hover:bg-muted"
@@ -249,7 +236,7 @@ export function DebtDrawer(props: DebtDrawerProps) {
                 >
                   {isSubmitting ? t('debts.form.saving') : t('debts.form.save')}
                 </button>
-              </div>
+              </footer>
             </form>
           </FormProvider>
         </Dialog.Content>

@@ -29,6 +29,7 @@ export const debtResources = {
           editInstallmentDescription: 'Edit this installment debt for this customer.',
           editTitle: 'Edit debt',
           createTitle: 'Add debt',
+          detailsHeading: 'Debt details',
           paymentRestrictions:
             'Currency and payment plan are locked. Keep the total at least the amount paid. Partially paid installments cannot go below the amount received; fully paid amounts are locked, but due dates remain editable.',
           fullyPaidRestrictions:
@@ -62,8 +63,10 @@ export const debtResources = {
           installmentSummaryUnavailable: 'Enter valid amounts to calculate the summary.',
           installmentsUnavailable: 'This amount cannot be split into installments.',
           installmentsOption: 'Installments',
+          installmentsOptionDescription: 'Split the balance across scheduled dates.',
           monthlyOption: 'Monthly',
           onePaymentOption: 'One payment',
+          onePaymentOptionDescription: 'A single amount due on one date.',
           paymentPlanLabel: 'Payment plan',
           removeInstallment: 'Remove installment {{number}}',
           splitAmountsEqually: 'Split amounts equally',
@@ -125,6 +128,7 @@ export const debtResources = {
           editInstallmentDescription: 'Bu müşterinin taksitli borcunu düzenleyin.',
           editTitle: 'Borcu düzenle',
           createTitle: 'Borç ekle',
+          detailsHeading: 'Borç detayları',
           paymentRestrictions:
             'Para birimi ve ödeme planı kilitlidir. Toplam, alınan tutardan düşük olamaz. Kısmen ödenmiş taksit alınan tutarın altına indirilemez; tamamen ödenmiş taksidin tutarı kilitli, vadesi düzenlenebilir.',
           fullyPaidRestrictions:
@@ -157,8 +161,10 @@ export const debtResources = {
           installmentSummaryUnavailable: 'Özeti hesaplamak için geçerli tutarlar girin.',
           installmentsUnavailable: 'Bu tutar taksitlere bölünemez.',
           installmentsOption: 'Taksitler',
+          installmentsOptionDescription: 'Bakiyeyi planlanan tarihlere bölün.',
           monthlyOption: 'Aylık',
           onePaymentOption: 'Tek ödeme',
+          onePaymentOptionDescription: 'Tek bir tarihte ödenecek tek tutar.',
           paymentPlanLabel: 'Ödeme planı',
           removeInstallment: '{{number}}. taksiti kaldır',
           splitAmountsEqually: 'Taksit tutarlarını eşit böl',
@@ -221,6 +227,7 @@ export const debtResources = {
           editInstallmentDescription: 'حرّر الدين المقسّط لهذا العميل.',
           editTitle: 'تحرير الدين',
           createTitle: 'إضافة دين',
+          detailsHeading: 'تفاصيل الدين',
           paymentRestrictions:
             'العملة وخطة الدفع مقفلتان. يجب ألا يقل الإجمالي عن المبلغ المدفوع. لا يمكن خفض مبلغ القسط المدفوع جزئيًا عن المبلغ المستلم؛ مبلغ القسط المسدد بالكامل مقفل مع إمكانية تعديل تاريخ استحقاقه.',
           fullyPaidRestrictions:
@@ -253,8 +260,10 @@ export const debtResources = {
           installmentSummaryUnavailable: 'أدخل مبالغ صحيحة لحساب الملخص.',
           installmentsUnavailable: 'لا يمكن تقسيم هذا المبلغ إلى أقساط.',
           installmentsOption: 'أقساط',
+          installmentsOptionDescription: 'قسّم الرصيد على مواعيد الدفع المحددة.',
           monthlyOption: 'شهريًا',
           onePaymentOption: 'دفعة واحدة',
+          onePaymentOptionDescription: 'مبلغ واحد مستحق في تاريخ واحد.',
           paymentPlanLabel: 'خطة الدفع',
           removeInstallment: 'إزالة القسط {{number}}',
           splitAmountsEqually: 'قسّم مبالغ الأقساط بالتساوي',

@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 
 import type { PaidScheduleItemConstraint } from '../../model/debt-draft';
 import { FormInput } from '@/shared/ui/form';
-import { SegmentedControl } from '@/shared/ui/segmented-control';
 import type { DebtDraft } from '../../model/debt-draft';
 import { InstallmentPlanFields } from './InstallmentPlanFields';
 
@@ -51,22 +50,67 @@ export function DebtPlanFields({
         <legend className="p-0 text-[0.73rem] font-bold leading-[1.3] text-card-foreground">
           {t('debts.form.paymentPlanLabel')}
         </legend>
-        <SegmentedControl
-          ariaLabel={t('debts.form.paymentPlanLabel')}
-          disabled={isSubmitting || isPlanSelectionDisabled}
-          onChange={selectPaymentPlan}
-          options={[
+        <div
+          aria-label={t('debts.form.paymentPlanLabel')}
+          aria-disabled={isSubmitting || isPlanSelectionDisabled || undefined}
+          className="grid grid-cols-2 gap-2 max-[430px]:grid-cols-1"
+          role="group"
+        >
+          {([
             {
-              label: t('debts.form.onePaymentOption'),
               value: 'onePayment',
+              label: t('debts.form.onePaymentOption'),
+              description: t('debts.form.onePaymentOptionDescription'),
             },
             {
-              label: t('debts.form.installmentsOption'),
               value: 'installment',
+              label: t('debts.form.installmentsOption'),
+              description: t('debts.form.installmentsOptionDescription'),
             },
-          ]}
-          value={paymentPlan}
-        />
+          ] as const).map((option) => {
+            const selected = paymentPlan === option.value;
+
+            return (
+              <button
+                aria-describedby={`debt-plan-${option.value}-description`}
+                aria-label={option.label}
+                aria-pressed={selected}
+                className={[
+                  'flex min-h-[66px] items-start gap-2.5 rounded-[5px] border px-3 py-3 text-start transition',
+                  selected
+                    ? 'border-primary bg-primary/5 text-foreground'
+                    : 'border-border bg-background text-foreground hover:bg-muted',
+                  isSubmitting || isPlanSelectionDisabled
+                    ? 'cursor-not-allowed opacity-60'
+                    : 'cursor-pointer',
+                ].join(' ')}
+                disabled={isSubmitting || isPlanSelectionDisabled}
+                key={option.value}
+                onClick={() => selectPaymentPlan(option.value)}
+                type="button"
+              >
+                <span
+                  aria-hidden="true"
+                  className={[
+                    'mt-0.5 inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border',
+                    selected ? 'border-primary' : 'border-muted-foreground/60',
+                  ].join(' ')}
+                >
+                  {selected ? <span className="h-2 w-2 rounded-full bg-primary" /> : null}
+                </span>
+                <span className="grid gap-1">
+                  <span className="text-[0.76rem] font-extrabold leading-tight">{option.label}</span>
+                  <span
+                    className="text-[0.68rem] leading-[1.35] text-muted-foreground"
+                    id={`debt-plan-${option.value}-description`}
+                  >
+                    {option.description}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </fieldset>
 
       {paymentPlan === 'onePayment' ? (
