@@ -82,7 +82,7 @@ export function DebtCard({
           <span className="customer-currency-cell" role="cell">
             {debt.currency}
           </span>
-          <bdi className="customer-money-cell" dir="ltr" role="cell">
+          <bdi className="customer-money-cell text-end" dir="ltr" role="cell">
             {formatCustomerDetailsAmount(debt.totalAmount, debt.currency, locale)}
           </bdi>
           <div className="customer-paid-cell" role="cell">

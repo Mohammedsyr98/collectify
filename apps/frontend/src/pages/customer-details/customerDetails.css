@@ -1,4 +1,5 @@
 .customer-details-page { padding: 26px 40px 28px; }
+.customer-details-page button:not(:disabled) { cursor: pointer; }
 .customer-details-content { gap: 12px; }
 .customer-details-header { min-height: 80px; }
 .customer-back-link { width: fit-content; display: flex; align-items: center; gap: 6px; margin: 0 0 -8px; color: var(--muted-foreground); font-size: .62rem; font-weight: 600; text-decoration: none; }
@@ -31,7 +32,8 @@
 .customer-debt-table { min-width: 900px; }
 .customer-debt-table-head, .customer-debt-row { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(60px, .5fr) minmax(100px, .9fr) minmax(105px, 1fr) minmax(132px, 1.08fr) minmax(100px, .9fr) minmax(154px, 1.25fr); align-items: center; }
 .customer-debt-table-head { min-height: 34px; background: var(--muted); color: var(--muted-foreground); }
-.customer-debt-table-head > span { padding: 0 10px; font-size: .6875rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+.customer-debt-table-head > span { padding: 0 8px; font-size: .6875rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+.customer-debt-table-head > span.text-end { text-align: end; }
 .customer-debt-table-head > span:first-child { padding-inline-start: 17px; }
 .customer-debt-group { display: block; border-top: 1px solid color-mix(in srgb, var(--border), transparent 25%); }
 .customer-debt-group:first-of-type { border-top: 1px solid var(--border); }
@@ -48,7 +50,7 @@
 .customer-debt-name { overflow: hidden; margin: 0 0 3px; color: var(--foreground); font-size: .75rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .customer-debt-plan { color: var(--muted-foreground); font-size: .6875rem; }
 .customer-currency-cell { padding: 0 8px; color: var(--muted-foreground); font-size: .6875rem; font-weight: 700; }
-.customer-money-cell { display: block; padding: 0 8px; color: var(--foreground); font-size: .75rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.customer-money-cell { display: block; color: var(--foreground); font-size: .75rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .customer-paid-cell { min-width: 0; display: grid; justify-items: end; gap: 4px; padding: 0 8px; }
 .customer-debt-progress { width: 100%; height: 3px; border: 0; appearance: none; background: var(--muted); }
 .customer-debt-progress::-webkit-progress-bar { border-radius: 9px; background: var(--muted); }
@@ -72,6 +74,7 @@
 .customer-installment-head { min-height: 29px; background: color-mix(in srgb, var(--muted), transparent 25%); color: var(--muted-foreground); }
 .customer-installment-head > span { padding: 0 8px; font-size: .6875rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 .customer-installment-row { min-height: 42px; border-top: 1px solid color-mix(in srgb, var(--border), transparent 20%); color: var(--foreground); font-size: .75rem; }
+.customer-installment-row:hover { background: color-mix(in srgb, var(--muted), transparent 45%); }
 .customer-installment-row > * { overflow: hidden; padding: 0 8px; text-overflow: ellipsis; white-space: nowrap; }
 .customer-installment-date { display: grid; gap: 1px; }
 .customer-installment-row bdi { font-variant-numeric: tabular-nums; }
@@ -80,6 +83,7 @@
 .customer-history-scroll { overflow-x: auto; }
 .customer-history-table { width: 100%; min-width: 870px; border-collapse: collapse; table-layout: fixed; text-align: start; }
 .customer-history-table th { height: 34px; padding: 0 12px; border-bottom: 1px solid var(--border); background: var(--muted); color: var(--muted-foreground); font-size: .6875rem; font-weight: 800; letter-spacing: .07em; text-align: start; text-transform: uppercase; white-space: nowrap; }
+.customer-history-table th.text-end { text-align: end; }
 .customer-history-table th:first-child, .customer-history-table td:first-child { padding-inline-start: 17px; }
 .customer-history-table th:last-child, .customer-history-table td:last-child { padding-inline-end: 12px; }
 .customer-history-table th:nth-child(1) { width: 12%; }
